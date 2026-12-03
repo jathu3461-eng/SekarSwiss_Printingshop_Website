@@ -9,7 +9,7 @@ export default async function GalleryPage() {
 
   return (
     <div>
-      <section className="bg-gradient-to-r from-[#36000d] via-[#800020] to-[#4d0013] py-12 text-white">
+      <section className="bg-gradient-to-r from-[#7a0000] via-[#e00000] to-[#990000] py-12 text-white">
         <div className="container-x text-center animate-fade-up">
           <span className="badge bg-amber-300 text-[#3b0008]">Showcase</span>
           <h1 className="mt-2 font-serif text-3xl font-extrabold sm:text-4xl">Our Printing Gallery</h1>

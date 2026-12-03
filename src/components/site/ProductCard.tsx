@@ -69,7 +69,7 @@ export function ProductCard({ product }: { product: ProductCardData }) {
   return (
     <Tilt3D intensity={12} className="h-full rounded-2xl">
       <div className="card group flex h-full flex-col overflow-hidden transition duration-300 hover:border-amber-400 hover:shadow-card-hover shine-on-hover">
-        <div className="h-1.5 w-full bg-gradient-to-r from-[#800020] via-amber-400 to-[#4d0013]" />
+        <div className="h-1.5 w-full bg-gradient-to-r from-[#fe0000] via-amber-400 to-[#b80000]" />
         <Link href={`/product/${product.slug}`} className="relative aspect-square overflow-hidden bg-brand-900/5">
           <Img
             src={mainImg}

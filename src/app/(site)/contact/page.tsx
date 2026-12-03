@@ -15,7 +15,7 @@ export default async function ContactPage() {
 
   return (
     <div>
-      <section className="bg-gradient-to-r from-[#36000d] via-[#800020] to-[#4d0013] py-12 text-white">
+      <section className="bg-gradient-to-r from-[#7a0000] via-[#e00000] to-[#990000] py-12 text-white">
         <div className="container-x text-center animate-fade-up">
           <span className="badge bg-amber-300 text-[#3b0008]">Get In Touch</span>
           <h1 className="mt-2 font-serif text-3xl font-extrabold sm:text-4xl">Contact &amp; Request a Quote</h1>
@@ -27,7 +27,7 @@ export default async function ContactPage() {
         <div className="grid gap-8 lg:grid-cols-12">
           <Reveal3D className="space-y-4 lg:col-span-5">
             <Tilt3D intensity={8} className="rounded-2xl">
-              <div className="card space-y-4 bg-gradient-to-br from-[#4d0013] to-[#800020] p-6 text-white shine-on-hover">
+              <div className="card space-y-4 bg-gradient-to-br from-[#8a0000] to-[#e00000] p-6 text-white shine-on-hover">
                 <h2 className="font-serif text-xl font-bold text-amber-200">SEKAR SWISS</h2>
                 <div className="space-y-3 text-sm text-rose-100">
                   <a href={`tel:${s.phone.replace(/\s/g, "")}`} className="flex items-center gap-3 hover:text-white">

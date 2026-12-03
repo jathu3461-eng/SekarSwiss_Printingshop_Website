@@ -15,7 +15,7 @@ export async function Header() {
 
   return (
     <header className="sticky top-0 z-40 no-print">
-      <div className="border-b border-amber-300/30 bg-gradient-to-r from-[#36000d] via-[#800020] to-[#4d0013] text-white">
+      <div className="border-b border-amber-300/30 bg-gradient-to-r from-[#8a0000] via-[#e00000] to-[#b80000] text-white">
         <div className="container-x flex h-9 items-center justify-between gap-4 text-xs sm:text-sm">
           <div className="flex items-center gap-4 sm:gap-6">
             <a href={`tel:${s.phone.replace(/\s/g, "")}`} className="flex items-center gap-1.5 hover:opacity-80">

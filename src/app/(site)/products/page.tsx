@@ -25,7 +25,7 @@ export default async function ProductsPage() {
 
   return (
     <div>
-      <section className="relative overflow-hidden bg-gradient-to-r from-[#36000d] via-[#800020] to-[#4d0013] py-12 text-white">
+      <section className="relative overflow-hidden bg-gradient-to-r from-[#7a0000] via-[#e00000] to-[#990000] py-12 text-white">
         <div aria-hidden className="pointer-events-none absolute -right-16 -top-16 h-64 w-64 rounded-full bg-amber-300/20 blur-3xl" />
         <div className="container-x text-center animate-fade-up">
           <span className="badge bg-amber-300 text-[#3b0008]">Full Catalogue</span>
@@ -45,7 +45,7 @@ export default async function ProductsPage() {
               <Reveal3D key={c.id} delay={(idx % 3) * 80}>
                 <Tilt3D intensity={10} className="h-full rounded-2xl">
                   <div className="card flex h-full flex-col overflow-hidden transition hover:border-amber-400 hover:shadow-card-hover shine-on-hover">
-                    <div className="h-1.5 w-full bg-gradient-to-r from-[#800020] via-amber-400 to-[#4d0013]" />
+                    <div className="h-1.5 w-full bg-gradient-to-r from-[#fe0000] via-amber-400 to-[#b80000]" />
                     <Link href={`/category/${c.slug}`} className="aspect-[16/10] overflow-hidden bg-brand-900/10">
                       <Img src={c.image} alt={c.name} className="h-full w-full object-cover transition duration-500 hover:scale-108" />
                     </Link>

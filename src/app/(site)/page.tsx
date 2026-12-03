@@ -13,11 +13,11 @@ import { formatPrice } from "@/lib/utils";
 export const dynamic = "force-dynamic";
 
 const CAT_ACCENTS = [
-  "from-[#800020] via-amber-400 to-[#4d0013]",
-  "from-[#660019] via-amber-500 to-[#36000d]",
-  "from-[#9a1738] via-rose-300 to-[#660019]",
-  "from-[#4d0013] via-amber-400 to-[#800020]",
-  "from-[#730020] via-amber-300 to-[#3b000f]",
+  "from-[#fe0000] via-amber-400 to-[#b80000]",
+  "from-[#e00000] via-amber-500 to-[#8a0000]",
+  "from-[#fe0000] via-orange-400 to-[#b80000]",
+  "from-[#b80000] via-amber-400 to-[#fe0000]",
+  "from-[#e00000] via-amber-300 to-[#7a0000]",
 ];
 
 export default async function HomePage() {
@@ -112,11 +112,11 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* Featured products in warm maroon-blush silk section */}
+      {/* Featured products in warm logo-red silk section */}
       {featured.length > 0 && (
-        <section className="relative mt-16 overflow-hidden bg-gradient-to-br from-[#f6dfe5] via-[#faf0f2] to-[#f4e4dc] py-16">
+        <section className="relative mt-16 overflow-hidden bg-gradient-to-br from-[#ffe5e5] via-[#fff3f3] to-[#ffefe6] py-16">
           <div aria-hidden className="pointer-events-none absolute -left-20 top-10 h-72 w-72 rounded-full bg-amber-300/25 blur-3xl" />
-          <div aria-hidden className="pointer-events-none absolute -right-20 bottom-10 h-72 w-72 rounded-full bg-[#800020]/15 blur-3xl" />
+          <div aria-hidden className="pointer-events-none absolute -right-20 bottom-10 h-72 w-72 rounded-full bg-[#fe0000]/15 blur-3xl" />
           <div className="container-x relative">
             <Reveal3D>
               <h2 className="section-title">Featured Designs</h2>
@@ -139,9 +139,9 @@ export default async function HomePage() {
       <section className="container-x mt-16 grid gap-6 md:grid-cols-2">
         <Reveal3D>
           <Tilt3D intensity={8} className="h-full rounded-3xl">
-            <div className="relative flex h-full items-center justify-between gap-4 overflow-hidden rounded-3xl bg-gradient-to-br from-[#4d0013] via-[#730020] to-[#36000d] p-6 text-white shadow-2xl sm:p-8 shine-on-hover">
+            <div className="relative flex h-full items-center justify-between gap-4 overflow-hidden rounded-3xl bg-gradient-to-br from-[#8a0000] via-[#c80000] to-[#5c0000] p-6 text-white shadow-2xl sm:p-8 shine-on-hover">
               <div className="z-10">
-                <span className="badge bg-amber-300 text-[#2b000a]">Special Offer</span>
+                <span className="badge bg-amber-300 text-[#3d0000]">Special Offer</span>
                 <h3 className="mt-2 font-serif text-2xl font-extrabold sm:text-3xl">
                   {offer ? offer.title : "Flat 20% OFF"}
                 </h3>
@@ -163,7 +163,7 @@ export default async function HomePage() {
 
         <Reveal3D delay={90}>
           <Tilt3D intensity={8} className="h-full rounded-3xl">
-            <div className="flex h-full items-center justify-between gap-4 rounded-3xl bg-gradient-to-br from-[#800020] via-[#660019] to-[#3d000f] p-6 text-white shadow-2xl sm:p-8 shine-on-hover">
+            <div className="flex h-full items-center justify-between gap-4 rounded-3xl bg-gradient-to-br from-[#e00000] via-[#b80000] to-[#7a0000] p-6 text-white shadow-2xl sm:p-8 shine-on-hover">
               <div>
                 <span className="badge bg-white/20 text-amber-200">Custom Printing</span>
                 <h3 className="mt-2 font-serif text-2xl font-extrabold sm:text-3xl">Request a Quote</h3>
@@ -180,8 +180,8 @@ export default async function HomePage() {
         </Reveal3D>
       </section>
 
-      {/* Deep Velvet Maroon Why Choose Us Section */}
-      <section className="relative mt-16 overflow-hidden bg-gradient-to-br from-[#2b000a] via-[#5c0018] to-[#240008] py-16 text-white">
+      {/* Deep Velvet Logo-Red Why Choose Us Section */}
+      <section className="relative mt-16 overflow-hidden bg-gradient-to-br from-[#470000] via-[#8a0000] to-[#330000] py-16 text-white">
         <div aria-hidden className="pointer-events-none absolute -left-24 top-0 h-80 w-80 rounded-full bg-amber-400/15 blur-3xl" />
         <div aria-hidden className="pointer-events-none absolute -right-24 bottom-0 h-80 w-80 rounded-full bg-rose-500/20 blur-3xl" />
         <div className="container-x relative">

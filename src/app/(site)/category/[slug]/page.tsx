@@ -47,7 +47,7 @@ export default async function CategoryPage({ params }: { params: Promise<{ slug:
       </nav>
 
       <Reveal3D>
-        <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#36000d] via-[#800020] to-[#4d0013] p-6 text-white shadow-2xl sm:p-10">
+        <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#7a0000] via-[#e00000] to-[#990000] p-6 text-white shadow-2xl sm:p-10">
           <div aria-hidden className="pointer-events-none absolute -right-16 -top-16 h-64 w-64 rounded-full bg-amber-300/20 blur-3xl" />
           <div className="relative grid items-center gap-6 md:grid-cols-12">
             <div className="md:col-span-8">
@@ -80,7 +80,7 @@ export default async function CategoryPage({ params }: { params: Promise<{ slug:
                     href={`/category/${category.slug}/${sub.slug}`}
                     className="card group flex h-full flex-col overflow-hidden transition hover:border-amber-400 hover:shadow-card-hover shine-on-hover"
                   >
-                    <div className="h-1.5 w-full bg-gradient-to-r from-[#800020] via-amber-400 to-[#4d0013]" />
+                    <div className="h-1.5 w-full bg-gradient-to-r from-[#fe0000] via-amber-400 to-[#b80000]" />
                     <div className="aspect-square overflow-hidden bg-brand-900/10">
                       <Img src={sub.image || category.image} alt={sub.name} className="h-full w-full object-cover transition duration-500 group-hover:scale-110" />
                     </div>

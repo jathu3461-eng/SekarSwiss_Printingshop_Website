@@ -31,7 +31,7 @@ export function HeroSlider({ slides }: { slides: Slide[] }) {
   const current = slides[i];
 
   return (
-    <section className="relative overflow-hidden bg-[#2b000a] text-white">
+    <section className="relative overflow-hidden bg-[#3d0000] text-white">
       {/* Seamless full-bleed background photography */}
       <div className="absolute inset-0">
         {slides.map((s, idx) => (
@@ -50,9 +50,9 @@ export function HeroSlider({ slides }: { slides: Slide[] }) {
             />
           </div>
         ))}
-        {/* Royal maroon & metallic gold seamless blend (no harsh box edge) */}
-        <div className="absolute inset-0 bg-gradient-to-r from-[#2b000a] via-[#5c0018]/92 via-48% to-[#2b000a]/20" />
-        <div className="absolute inset-0 bg-gradient-to-t from-[#240008]/90 via-transparent to-[#2b000a]/45" />
+        {/* Pure logo-red & gold seamless blend */}
+        <div className="absolute inset-0 bg-gradient-to-r from-[#3d0000] via-[#990000]/92 via-48% to-[#3d0000]/20" />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#2e0000]/90 via-transparent to-[#3d0000]/45" />
       </div>
 
       {/* Subtle 3D ambient glow & rotating golden mandala */}

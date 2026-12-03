@@ -57,7 +57,7 @@ export default async function SubcategoryPage({
       </nav>
 
       <Reveal3D>
-        <div className="flex flex-col justify-between gap-4 rounded-3xl bg-gradient-to-r from-[#36000d] via-[#800020] to-[#4d0013] p-6 text-white shadow-xl sm:flex-row sm:items-end sm:p-8">
+        <div className="flex flex-col justify-between gap-4 rounded-3xl bg-gradient-to-r from-[#7a0000] via-[#e00000] to-[#990000] p-6 text-white shadow-xl sm:flex-row sm:items-end sm:p-8">
           <div>
             <span className="badge bg-amber-300 text-[#3b0008]">{category.name}</span>
             <h1 className="mt-2 font-serif text-3xl font-extrabold">{subcategory.name}</h1>

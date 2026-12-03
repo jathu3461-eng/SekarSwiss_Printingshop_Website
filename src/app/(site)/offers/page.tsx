@@ -14,7 +14,7 @@ export default async function OffersPage() {
 
   return (
     <div>
-      <section className="relative overflow-hidden bg-gradient-to-r from-[#36000d] via-[#800020] to-[#4d0013] py-12 text-white">
+      <section className="relative overflow-hidden bg-gradient-to-r from-[#7a0000] via-[#e00000] to-[#990000] py-12 text-white">
         <div className="container-x text-center animate-fade-up">
           <span className="badge bg-amber-300 text-[#3b0008]">Exclusive Deals</span>
           <h1 className="mt-2 font-serif text-3xl font-extrabold sm:text-4xl">Special Offers</h1>
@@ -32,7 +32,7 @@ export default async function OffersPage() {
             {offers.map((o, idx) => (
               <Reveal3D key={o.id} delay={idx * 80}>
                 <Tilt3D intensity={10} className="h-full rounded-2xl">
-                  <div className="card flex h-full flex-col justify-between gap-4 bg-gradient-to-br from-[#4d0013] via-[#800020] to-[#36000d] p-6 text-white sm:flex-row sm:items-center shine-on-hover">
+                  <div className="card flex h-full flex-col justify-between gap-4 bg-gradient-to-br from-[#8a0000] via-[#e00000] to-[#7a0000] p-6 text-white sm:flex-row sm:items-center shine-on-hover">
                     <div>
                       {o.percent > 0 && <span className="badge bg-amber-300 text-[#3b0008]">{o.percent}% OFF</span>}
                       <h2 className="mt-2 font-serif text-2xl font-bold">{o.title}</h2>

@@ -14,7 +14,7 @@ export default async function AboutPage() {
   return (
     <div className="container-x py-10">
       <Reveal3D>
-        <div className="relative grid items-center gap-8 overflow-hidden rounded-3xl bg-gradient-to-br from-[#36000d] via-[#800020] to-[#4d0013] p-6 text-white shadow-2xl sm:p-10 lg:grid-cols-12">
+        <div className="relative grid items-center gap-8 overflow-hidden rounded-3xl bg-gradient-to-br from-[#7a0000] via-[#e00000] to-[#990000] p-6 text-white shadow-2xl sm:p-10 lg:grid-cols-12">
           <div aria-hidden className="pointer-events-none absolute -right-20 -top-20 h-72 w-72 rounded-full bg-amber-300/20 blur-3xl" />
           <div className="relative lg:col-span-7">
             <span className="badge bg-amber-300 text-[#3b0008]">About SEKAR SWISS</span>
@@ -59,7 +59,7 @@ export default async function AboutPage() {
 
       <Reveal3D delay={120}>
         <Tilt3D intensity={7} className="mt-12 rounded-3xl">
-          <div className="rounded-3xl bg-gradient-to-r from-[#4d0013] via-[#800020] to-[#36000d] p-8 text-center text-white shadow-2xl shine-on-hover">
+          <div className="rounded-3xl bg-gradient-to-r from-[#8a0000] via-[#e00000] to-[#7a0000] p-8 text-center text-white shadow-2xl shine-on-hover">
             <Award className="mx-auto h-10 w-10 text-amber-300 animate-float" />
             <h2 className="mt-2 font-serif text-2xl font-bold">Have a custom printing idea?</h2>
             <p className="mt-1 text-sm text-rose-100">Send us your requirement and we will prepare a quotation.</p>
