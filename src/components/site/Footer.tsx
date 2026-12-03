@@ -1,0 +1,116 @@
+import Link from "next/link";
+import { Mail, MapPin, Phone } from "lucide-react";
+import { getNavCategories } from "@/lib/queries";
+import { getSettings } from "@/lib/settings";
+import { whatsappLink } from "@/lib/utils";
+import { Img } from "@/components/ui/Img";
+import { FacebookIcon, InstagramIcon, TiktokIcon, WhatsAppIcon, YoutubeIcon } from "@/components/ui/icons";
+
+export async function Footer() {
+  const [cats, s] = await Promise.all([getNavCategories(), getSettings()]);
+  const waHref = whatsappLink(s.whatsapp, `Hello ${s.siteName}, I would like to enquire about printing.`);
+
+  return (
+    <footer className="mt-16 bg-gradient-to-b from-brand-800 to-brand-900 text-white no-print">
+      <div className="container-x grid gap-10 py-12 sm:grid-cols-2 lg:grid-cols-4">
+        <div>
+          <div className="inline-block rounded-xl bg-white p-2.5 shadow">
+            <Img src="/images/brand/logo-full.jpg" alt="SEKAR SWISS" className="h-14 w-auto" />
+          </div>
+          <p className="mt-4 text-sm text-brand-100/90">{s.tagline}</p>
+          <p className="mt-2 text-xs text-brand-200/80">{s.openingHours}</p>
+        </div>
+
+        <div>
+          <h3 className="text-base font-bold">Quick Links</h3>
+          <ul className="mt-3 space-y-2 text-sm text-brand-100">
+            {[
+              ["Home", "/"],
+              ["Products", "/products"],
+              ["Track Order", "/track"],
+              ["About Us", "/about"],
+              ["Gallery", "/gallery"],
+              ["Offers", "/offers"],
+              ["Contact Us", "/contact"],
+            ].map(([label, href]) => (
+              <li key={href}>
+                <Link href={href} className="hover:text-white hover:underline">
+                  {label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <div>
+          <h3 className="text-base font-bold">Our Services</h3>
+          <ul className="mt-3 space-y-2 text-sm text-brand-100">
+            {cats.map((c) => (
+              <li key={c.id}>
+                <Link href={`/category/${c.slug}`} className="hover:text-white hover:underline">
+                  {c.name}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <div>
+          <h3 className="text-base font-bold">Contact Us</h3>
+          <ul className="mt-3 space-y-2.5 text-sm text-brand-100">
+            <li>
+              <a href={`tel:${s.phone.replace(/\s/g, "")}`} className="flex items-center gap-2 hover:text-white">
+                <Phone className="h-4 w-4 shrink-0" /> {s.phone}
+              </a>
+            </li>
+            <li>
+              <a href={`mailto:${s.email}`} className="flex items-center gap-2 hover:text-white">
+                <Mail className="h-4 w-4 shrink-0" /> {s.email}
+              </a>
+            </li>
+            <li className="flex items-start gap-2">
+              <MapPin className="mt-0.5 h-4 w-4 shrink-0" /> {s.address}
+            </li>
+          </ul>
+          <h4 className="mt-5 text-sm font-semibold">Follow Us</h4>
+          <div className="mt-2.5 flex items-center gap-2.5">
+            {s.facebook && (
+              <a href={s.facebook} target="_blank" rel="noreferrer" aria-label="Facebook" className="rounded-full bg-[#1877F2] p-2 hover:scale-110 transition">
+                <FacebookIcon className="h-4 w-4" />
+              </a>
+            )}
+            {s.instagram && (
+              <a href={s.instagram} target="_blank" rel="noreferrer" aria-label="Instagram" className="rounded-full bg-gradient-to-tr from-[#F58529] via-[#DD2A7B] to-[#8134AF] p-2 hover:scale-110 transition">
+                <InstagramIcon className="h-4 w-4" />
+              </a>
+            )}
+            {s.youtube && (
+              <a href={s.youtube} target="_blank" rel="noreferrer" aria-label="YouTube" className="rounded-full bg-[#FF0000] p-2 hover:scale-110 transition">
+                <YoutubeIcon className="h-4 w-4" />
+              </a>
+            )}
+            {s.tiktok && (
+              <a href={s.tiktok} target="_blank" rel="noreferrer" aria-label="TikTok" className="rounded-full bg-black p-2 hover:scale-110 transition">
+                <TiktokIcon className="h-4 w-4" />
+              </a>
+            )}
+            <a href={waHref} target="_blank" rel="noreferrer" aria-label="WhatsApp" className="rounded-full bg-[#25D366] p-2 hover:scale-110 transition">
+              <WhatsAppIcon className="h-4 w-4" />
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <div className="border-t border-white/15">
+        <div className="container-x flex flex-col items-center justify-between gap-2 py-4 text-xs text-brand-200 sm:flex-row">
+          <p>© {new Date().getFullYear()} {s.siteName}. All Rights Reserved.</p>
+          <div className="flex gap-4">
+            <Link href="/privacy" className="hover:text-white">Privacy Policy</Link>
+            <span>|</span>
+            <Link href="/terms" className="hover:text-white">Terms &amp; Conditions</Link>
+          </div>
+        </div>
+      </div>
+    </footer>
+  );
+}

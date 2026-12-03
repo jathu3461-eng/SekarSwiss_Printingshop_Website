@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fff1f2"/>
+      <stop offset="1" stop-color="#ffd9de"/>
+    </linearGradient>
+  </defs>
+  <rect width="600" height="600" fill="url(#g)"/>
+  <g transform="translate(300 290) rotate(-8)">
+    <rect x="-120" y="-160" width="240" height="320" rx="10" fill="#fff" stroke="#e8c27a" stroke-width="4"/>
+    <rect x="-100" y="-140" width="200" height="280" rx="6" fill="none" stroke="#C90018" stroke-width="2" stroke-dasharray="6 6"/>
+    <circle cx="0" cy="-40" r="38" fill="none" stroke="#C90018" stroke-width="3"/>
+    <path d="M-20 -40 q20 -40 40 0 q-20 40 -40 0z" fill="#C90018" opacity=".8"/>
+    <rect x="-70" y="30" width="140" height="8" rx="4" fill="#e8c27a"/>
+    <rect x="-50" y="52" width="100" height="6" rx="3" fill="#f3d9a4"/>
+    <rect x="-60" y="70" width="120" height="6" rx="3" fill="#f3d9a4"/>
+  </g>
+  <text x="300" y="540" text-anchor="middle" font-family="Georgia,serif" font-size="30" fill="#C90018" letter-spacing="4">SEKAR SWISS</text>
+</svg>

@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#fffbeb"/>
+      <stop offset="100%" stop-color="#ffe4e6"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f6d365"/>
+      <stop offset="100%" stop-color="#c99738"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="800" fill="url(#bg)"/>
+  <circle cx="680" cy="120" r="180" fill="#c90018" opacity="0.06"/>
+  <circle cx="120" cy="680" r="200" fill="#c90018" opacity="0.06"/>
+  <g transform="translate(400 365)"><rect x="-130" y="-80" width="260" height="220" rx="14" fill="#c90018"/><rect x="-142" y="-115" width="284" height="55" rx="10" fill="#a80015"/><rect x="-20" y="-115" width="40" height="255" fill="url(#gold)"/><circle cx="0" cy="-130" r="24" fill="url(#gold)"/></g>
+  <text x="400" y="705" text-anchor="middle" font-family="Georgia,serif" font-size="28" font-weight="bold" fill="#c90018">Return Gifts</text>
+  <text x="400" y="742" text-anchor="middle" font-family="Arial,sans-serif" font-size="18" fill="#666">Wedding & Ceremony Favours</text>
+</svg>

@@ -1,0 +1,199 @@
+// SEKAR SWISS – database schema
+// Local dev uses SQLite. For production change provider to "postgresql"
+// and set DATABASE_URL to your Neon/Supabase connection string.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model AdminUser {
+  id             String    @id @default(cuid())
+  email          String    @unique
+  name           String    @default("Admin")
+  passwordHash   String
+  failedAttempts Int       @default(0)
+  lockedUntil    DateTime?
+  lastLogin      DateTime?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+}
+
+model Category {
+  id            String        @id @default(cuid())
+  name          String
+  slug          String        @unique
+  description   String        @default("")
+  image         String        @default("")
+  sortOrder     Int           @default(0)
+  active        Boolean       @default(true)
+  showOnHome    Boolean       @default(true)
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+  subcategories Subcategory[]
+  products      Product[]
+}
+
+model Subcategory {
+  id          String    @id @default(cuid())
+  categoryId  String
+  category    Category  @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  name        String
+  slug        String
+  description String    @default("")
+  image       String    @default("")
+  sortOrder   Int       @default(0)
+  active      Boolean   @default(true)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  products    Product[]
+
+  @@unique([categoryId, slug])
+}
+
+model Product {
+  id               String         @id @default(cuid())
+  code             String         @unique
+  name             String
+  slug             String         @unique
+  categoryId       String
+  category         Category       @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  subcategoryId    String?
+  subcategory      Subcategory?   @relation(fields: [subcategoryId], references: [id], onDelete: SetNull)
+  shortDescription String         @default("")
+  description      String         @default("")
+  price            Float          @default(0)
+  // FIXED = exact price, FROM = "From Rs. x", REQUEST = price on request
+  priceType        String         @default("FIXED")
+  // e.g. "per card", "per piece", "per 100"
+  priceUnit        String         @default("per piece")
+  minQty           Int            @default(1)
+  // MADE_TO_ORDER = always orderable, PHYSICAL = tracked quantity
+  stockMode        String         @default("MADE_TO_ORDER")
+  stockQty         Int            @default(0)
+  lowStockAt       Int            @default(10)
+  available        Boolean        @default(true)
+  published        Boolean        @default(true)
+  featured         Boolean        @default(false)
+  // JSON string: [{ "name": "Paper", "values": ["Matt","Glossy"] }]
+  options          String         @default("[]")
+  sortOrder        Int            @default(0)
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @updatedAt
+  images           ProductImage[]
+  orderItems       OrderItem[]
+}
+
+model ProductImage {
+  id        String   @id @default(cuid())
+  productId String
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  url       String
+  alt       String   @default("")
+  sortOrder Int      @default(0)
+  isMain    Boolean  @default(false)
+  createdAt DateTime @default(now())
+}
+
+model Order {
+  id           String               @id @default(cuid())
+  orderNo      String               @unique
+  name         String
+  phone        String
+  whatsapp     String               @default("")
+  email        String
+  address      String               @default("")
+  requiredDate DateTime?
+  delivery     String               @default("PICKUP")
+  notes        String               @default("")
+  fileUrl      String               @default("")
+  status       String               @default("NEW")
+  estTotal     Float                @default(0)
+  adminNotes   String               @default("")
+  emailSent    Boolean              @default(false)
+  createdAt    DateTime             @default(now())
+  updatedAt    DateTime             @updatedAt
+  items        OrderItem[]
+  history      OrderStatusHistory[]
+}
+
+model OrderItem {
+  id            String   @id @default(cuid())
+  orderId       String
+  order         Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  productId     String?
+  product       Product? @relation(fields: [productId], references: [id], onDelete: SetNull)
+  productCode   String
+  nameSnapshot  String
+  imageSnapshot String   @default("")
+  priceSnapshot Float
+  priceType     String   @default("FIXED")
+  qty           Int
+  options       String   @default("")
+}
+
+model OrderStatusHistory {
+  id        String   @id @default(cuid())
+  orderId   String
+  order     Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  status    String
+  note      String   @default("")
+  createdAt DateTime @default(now())
+}
+
+model Quotation {
+  id        String   @id @default(cuid())
+  name      String
+  phone     String
+  email     String
+  subject   String   @default("")
+  message   String
+  fileUrl   String   @default("")
+  status    String   @default("NEW")
+  createdAt DateTime @default(now())
+}
+
+model Offer {
+  id          String    @id @default(cuid())
+  title       String
+  subtitle    String    @default("")
+  percent     Int       @default(0)
+  image       String    @default("")
+  link        String    @default("/products")
+  startsAt    DateTime?
+  endsAt      DateTime?
+  active      Boolean   @default(true)
+  sortOrder   Int       @default(0)
+  createdAt   DateTime  @default(now())
+}
+
+model GalleryImage {
+  id        String   @id @default(cuid())
+  url       String
+  caption   String   @default("")
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+}
+
+model HeroSlide {
+  id         String   @id @default(cuid())
+  image      String
+  kicker     String   @default("")
+  title      String
+  highlight  String   @default("")
+  subtitle   String   @default("")
+  buttonText String   @default("Explore Our Products")
+  link       String   @default("/products")
+  sortOrder  Int      @default(0)
+  active     Boolean  @default(true)
+  createdAt  DateTime @default(now())
+}
+
+model Setting {
+  key   String @id
+  value String
+}

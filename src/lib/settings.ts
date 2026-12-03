@@ -1,0 +1,39 @@
+import { cache } from "react";
+import { prisma } from "./db";
+
+export const DEFAULT_SETTINGS = {
+  siteName: "SEKAR SWISS",
+  tagline: "Your Ideas… Our Print Perfection!",
+  phone: "+41 79 524 95 85",
+  whatsapp: "+41795249585",
+  email: "sekarswiss.ch@gmail.com",
+  orderEmail: "jathuthana76@gmail.com",
+  smtpUser: "jathuthana76@gmail.com",
+  smtpPass: "",
+  address: "Switzerland",
+  website: "www.sekarswiss.ch",
+  currency: "Rs.",
+  facebook: "",
+  instagram: "",
+  youtube: "",
+  tiktok: "",
+  mapEmbed: "",
+  openingHours: "Mon – Sat: 9:00 AM – 7:00 PM",
+  deliveryNote: "Fast Delivery",
+  aboutTitle: "Trusted printing partner for every celebration",
+  aboutText:
+    "SEKAR SWISS (Sekar Offset Printers (P) Ltd – சேகர் தமிழ் பதிப்பகம்) creates premium invitation cards, flyers, gift bags and custom printing for weddings, puberty ceremonies, birthdays, temple events and businesses.\n\nEvery card is designed with care, printed on quality paper and finished by experienced craftspeople, so your special day starts with a beautiful first impression.",
+  orderNote: "Prices shown are estimates. Our team will contact you to confirm the final design and quotation.",
+};
+
+export type SiteSettings = typeof DEFAULT_SETTINGS;
+export type SettingKey = keyof SiteSettings;
+
+export const getSettings = cache(async (): Promise<SiteSettings> => {
+  const rows = await prisma.setting.findMany();
+  const s: SiteSettings = { ...DEFAULT_SETTINGS };
+  for (const r of rows) {
+    if (r.key in s) (s as Record<string, string>)[r.key] = r.value;
+  }
+  return s;
+});
