@@ -14,7 +14,7 @@ export function slugify(input: string) {
     .slice(0, 80) || "item";
 }
 
-export function formatPrice(amount: number, currency = "Rs.") {
+export function formatPrice(amount: number, currency = "CHF") {
   const n = Number.isInteger(amount)
     ? amount.toLocaleString("en-US")
     : amount.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -23,7 +23,7 @@ export function formatPrice(amount: number, currency = "Rs.") {
 
 export type PriceInfo = { price: number; priceType: string; priceUnit?: string };
 
-export function priceLabel(p: PriceInfo, currency = "Rs.") {
+export function priceLabel(p: PriceInfo, currency = "CHF") {
   if (p.priceType === "REQUEST") return "Price on request";
   const base = formatPrice(p.price, currency);
   return p.priceType === "FROM" ? `From ${base}` : base;

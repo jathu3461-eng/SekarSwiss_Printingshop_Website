@@ -13,7 +13,7 @@ export const DEFAULT_SETTINGS = {
   brevoApiKey: "",
   address: "Switzerland",
   website: "www.sekarswiss.ch",
-  currency: "Rs.",
+  currency: "CHF",
   facebook: "",
   instagram: "",
   youtube: "",

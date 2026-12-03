@@ -24,7 +24,7 @@ async function main() {
     orderEmail: "jathuthana76@gmail.com",
     address: "Switzerland",
     website: "www.sekarswiss.ch",
-    currency: "Rs.",
+    currency: "CHF",
     deliveryNote: "Fast Delivery",
     openingHours: "Mon – Sat: 9:00 AM – 7:00 PM",
   };
