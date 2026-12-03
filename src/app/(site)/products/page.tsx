@@ -24,59 +24,64 @@ export default async function ProductsPage() {
   ]);
 
   return (
-    <div className="container-x py-10">
-      <Reveal3D>
-        <div className="text-center">
-          <h1 className="section-title">All Product Categories</h1>
-          <p className="mx-auto mt-2 max-w-2xl text-sm text-gray-600">
-            Select a category to view all available subcategories and designs.
+    <div>
+      <section className="relative overflow-hidden bg-gradient-to-r from-[#36000d] via-[#800020] to-[#4d0013] py-12 text-white">
+        <div aria-hidden className="pointer-events-none absolute -right-16 -top-16 h-64 w-64 rounded-full bg-amber-300/20 blur-3xl" />
+        <div className="container-x text-center animate-fade-up">
+          <span className="badge bg-amber-300 text-[#3b0008]">Full Catalogue</span>
+          <h1 className="mt-2 font-serif text-3xl font-extrabold sm:text-4xl">All Product Categories</h1>
+          <p className="mx-auto mt-2 max-w-2xl text-sm text-rose-100">
+            Select a category to view all available subcategories, 3D previews and designs.
           </p>
         </div>
-      </Reveal3D>
+      </section>
 
-      <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-        {cats.map((c, idx) => {
-          const priced = c.products.filter((p) => p.priceType !== "REQUEST" && p.price > 0);
-          const min = priced.length ? Math.min(...priced.map((p) => p.price)) : null;
-          return (
-            <Reveal3D key={c.id} delay={(idx % 3) * 80}>
-              <Tilt3D intensity={9} className="h-full rounded-2xl">
-                <div className="card flex h-full flex-col overflow-hidden transition hover:shadow-card-hover shine-on-hover">
-                  <Link href={`/category/${c.slug}`} className="aspect-[16/10] overflow-hidden bg-brand-50">
-                    <Img src={c.image} alt={c.name} className="h-full w-full object-cover transition duration-500 hover:scale-105" />
-                  </Link>
-                  <div className="flex flex-1 flex-col p-5">
-                    <div className="flex items-start justify-between gap-2">
-                      <h2 className="font-serif text-xl font-bold text-gray-900">{c.name}</h2>
-                      {min !== null && <span className="badge bg-brand-50 text-brand-700">From {formatPrice(min, s.currency)}</span>}
-                    </div>
-                    {c.description && <p className="mt-2 text-sm text-gray-600">{c.description}</p>}
-
-                    {c.subcategories.length > 0 && (
-                      <div className="mt-4 flex flex-wrap gap-1.5">
-                        {c.subcategories.map((sub) => (
-                          <Link
-                            key={sub.id}
-                            href={`/category/${c.slug}/${sub.slug}`}
-                            className="rounded-full border border-brand-100 bg-brand-50/70 px-3 py-1 text-xs font-medium text-brand-700 hover:bg-brand-600 hover:text-white transition"
-                          >
-                            {sub.name}
-                          </Link>
-                        ))}
+      <div className="container-x py-10">
+        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          {cats.map((c, idx) => {
+            const priced = c.products.filter((p) => p.priceType !== "REQUEST" && p.price > 0);
+            const min = priced.length ? Math.min(...priced.map((p) => p.price)) : null;
+            return (
+              <Reveal3D key={c.id} delay={(idx % 3) * 80}>
+                <Tilt3D intensity={10} className="h-full rounded-2xl">
+                  <div className="card flex h-full flex-col overflow-hidden transition hover:border-amber-400 hover:shadow-card-hover shine-on-hover">
+                    <div className="h-1.5 w-full bg-gradient-to-r from-[#800020] via-amber-400 to-[#4d0013]" />
+                    <Link href={`/category/${c.slug}`} className="aspect-[16/10] overflow-hidden bg-brand-900/10">
+                      <Img src={c.image} alt={c.name} className="h-full w-full object-cover transition duration-500 hover:scale-108" />
+                    </Link>
+                    <div className="flex flex-1 flex-col p-5">
+                      <div className="flex items-start justify-between gap-2">
+                        <h2 className="font-serif text-xl font-bold text-gray-900">{c.name}</h2>
+                        {min !== null && <span className="badge bg-amber-100 text-amber-900">From {formatPrice(min, s.currency)}</span>}
                       </div>
-                    )}
+                      {c.description && <p className="mt-2 text-sm text-gray-600">{c.description}</p>}
 
-                    <div className="mt-auto pt-5">
-                      <Link href={`/category/${c.slug}`} className="btn-primary w-full">
-                        View Details <ArrowRight className="h-4 w-4" />
-                      </Link>
+                      {c.subcategories.length > 0 && (
+                        <div className="mt-4 flex flex-wrap gap-1.5">
+                          {c.subcategories.map((sub) => (
+                            <Link
+                              key={sub.id}
+                              href={`/category/${c.slug}/${sub.slug}`}
+                              className="rounded-full border border-brand-200 bg-brand-50 px-3 py-1 text-xs font-medium text-brand-700 hover:bg-brand-600 hover:text-white transition"
+                            >
+                              {sub.name}
+                            </Link>
+                          ))}
+                        </div>
+                      )}
+
+                      <div className="mt-auto pt-5">
+                        <Link href={`/category/${c.slug}`} className="btn-primary w-full">
+                          View Details <ArrowRight className="h-4 w-4" />
+                        </Link>
+                      </div>
                     </div>
                   </div>
-                </div>
-              </Tilt3D>
-            </Reveal3D>
-          );
-        })}
+                </Tilt3D>
+              </Reveal3D>
+            );
+          })}
+        </div>
       </div>
     </div>
   );

@@ -8,16 +8,22 @@ export default async function GalleryPage() {
   const images = await prisma.galleryImage.findMany({ orderBy: [{ sortOrder: "asc" }, { createdAt: "desc" }] });
 
   return (
-    <div className="container-x py-10">
-      <div className="text-center">
-        <h1 className="section-title">Our Printing Gallery</h1>
-        <p className="mt-2 text-sm text-gray-600">Recent invitation cards, flyers, gift bags and custom prints.</p>
+    <div>
+      <section className="bg-gradient-to-r from-[#36000d] via-[#800020] to-[#4d0013] py-12 text-white">
+        <div className="container-x text-center animate-fade-up">
+          <span className="badge bg-amber-300 text-[#3b0008]">Showcase</span>
+          <h1 className="mt-2 font-serif text-3xl font-extrabold sm:text-4xl">Our Printing Gallery</h1>
+          <p className="mt-2 text-sm text-rose-100">Recent invitation cards, flyers, gift bags and custom prints.</p>
+        </div>
+      </section>
+
+      <div className="container-x py-8">
+        {images.length === 0 ? (
+          <div className="card p-10 text-center text-gray-500">Gallery photos will appear here soon.</div>
+        ) : (
+          <GalleryGrid items={images} />
+        )}
       </div>
-      {images.length === 0 ? (
-        <div className="card mt-8 p-10 text-center text-gray-500">Gallery photos will appear here soon.</div>
-      ) : (
-        <GalleryGrid items={images} />
-      )}
     </div>
   );
 }

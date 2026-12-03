@@ -67,34 +67,37 @@ export function ProductCard({ product }: { product: ProductCardData }) {
   }
 
   return (
-    <Tilt3D intensity={9} className="h-full rounded-2xl">
-      <div className="card group flex h-full flex-col overflow-hidden transition duration-300 hover:shadow-card-hover shine-on-hover">
-        <Link href={`/product/${product.slug}`} className="relative aspect-square overflow-hidden bg-brand-50">
+    <Tilt3D intensity={12} className="h-full rounded-2xl">
+      <div className="card group flex h-full flex-col overflow-hidden transition duration-300 hover:border-amber-400 hover:shadow-card-hover shine-on-hover">
+        <div className="h-1.5 w-full bg-gradient-to-r from-[#800020] via-amber-400 to-[#4d0013]" />
+        <Link href={`/product/${product.slug}`} className="relative aspect-square overflow-hidden bg-brand-900/5">
           <Img
             src={mainImg}
             alt={product.name}
-            className="h-full w-full object-cover transition duration-500 group-hover:scale-108"
+            className="h-full w-full object-cover transition duration-500 group-hover:scale-110"
           />
           {!orderable ? (
-            <span className="badge absolute left-2.5 top-2.5 bg-gray-900/85 text-white">Out of stock</span>
+            <span className="badge absolute left-2.5 top-2.5 bg-gray-900/90 text-white">Out of stock</span>
           ) : product.featured ? (
-            <span className="badge absolute left-2.5 top-2.5 bg-brand-600 text-white shadow">Featured</span>
+            <span className="badge absolute left-2.5 top-2.5 bg-gradient-to-r from-amber-400 to-amber-500 text-[#3b0008] shadow">
+              Featured
+            </span>
           ) : null}
-          <span className="badge absolute right-2.5 top-2.5 bg-white/90 text-gray-700 backdrop-blur">{product.code}</span>
+          <span className="badge absolute right-2.5 top-2.5 bg-white/95 text-brand-700 shadow backdrop-blur">{product.code}</span>
         </Link>
 
-        <div className="flex flex-1 flex-col p-3.5 sm:p-4">
-          <p className="text-[11px] font-medium uppercase tracking-wide text-gray-400">
+        <div className="flex flex-1 flex-col bg-gradient-to-b from-white to-[#fff8f6] p-3.5 sm:p-4">
+          <p className="text-[11px] font-semibold uppercase tracking-wide text-amber-700">
             {product.subcategory?.name || product.category.name}
           </p>
           <Link href={`/product/${product.slug}`} className="mt-1 line-clamp-2 font-semibold text-gray-900 hover:text-brand-600">
             {product.name}
           </Link>
-          <p className="mt-1.5 text-sm font-bold text-brand-600">
-            {priceLabel(product, s.currency)}{" "}
-            {product.priceType !== "REQUEST" && <span className="text-xs font-normal text-gray-500">{product.priceUnit}</span>}
-          </p>
-          {product.minQty > 1 && <p className="text-[11px] text-gray-500">Min. order: {product.minQty}</p>}
+          <div className="mt-2 inline-flex w-fit items-baseline gap-1.5 rounded-lg bg-brand-50 px-2.5 py-1">
+            <span className="text-sm font-extrabold text-brand-700">{priceLabel(product, s.currency)}</span>
+            {product.priceType !== "REQUEST" && <span className="text-[11px] text-gray-500">{product.priceUnit}</span>}
+          </div>
+          {product.minQty > 1 && <p className="mt-1 text-[11px] text-gray-500">Min. order: {product.minQty}</p>}
 
           <div className="mt-auto grid grid-cols-2 gap-1.5 pt-3">
             <button onClick={addToCart} disabled={!orderable} className="btn-outline btn-sm px-2">

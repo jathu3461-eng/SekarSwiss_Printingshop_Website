@@ -12,6 +12,14 @@ import { formatPrice } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
 
+const CAT_ACCENTS = [
+  "from-[#800020] via-amber-400 to-[#4d0013]",
+  "from-[#660019] via-amber-500 to-[#36000d]",
+  "from-[#9a1738] via-rose-300 to-[#660019]",
+  "from-[#4d0013] via-amber-400 to-[#800020]",
+  "from-[#730020] via-amber-300 to-[#3b000f]",
+];
+
 export default async function HomePage() {
   const [slides, categories, featured, offers, s] = await Promise.all([
     prisma.heroSlide.findMany({ where: { active: true }, orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }] }),
@@ -24,24 +32,24 @@ export default async function HomePage() {
   const offer = offers[0];
 
   const features = [
-    { icon: Truck, title: s.deliveryNote || "Fast Delivery", sub: "Reliable & On-Time" },
-    { icon: ShieldCheck, title: "Premium Quality", sub: "Sharp Offset & Foil Prints" },
-    { icon: Headphones, title: "24/7 Support", sub: "WhatsApp & Phone Help" },
-    { icon: Tag, title: "Best Prices", sub: "Direct Print House Rates" },
+    { icon: Truck, title: s.deliveryNote || "Fast Delivery", sub: "Reliable & On-Time", badgeBg: "from-brand-600 to-rose-500" },
+    { icon: ShieldCheck, title: "Premium Quality", sub: "Sharp Offset & Foil Prints", badgeBg: "from-amber-500 to-orange-600" },
+    { icon: Headphones, title: "24/7 Support", sub: "WhatsApp & Phone Help", badgeBg: "from-teal-500 to-emerald-600" },
+    { icon: Tag, title: "Best Prices", sub: "Direct Print House Rates", badgeBg: "from-purple-600 to-pink-600" },
   ];
 
   return (
     <div>
       <HeroSlider slides={slides} />
 
-      {/* Feature strip */}
-      <section className="container-x -mt-4 relative z-20 sm:-mt-6">
+      {/* Colourful 3D Feature strip */}
+      <section className="container-x -mt-5 relative z-20 sm:-mt-7">
         <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
           {features.map((f, idx) => (
             <Reveal3D key={f.title} delay={idx * 70}>
-              <Tilt3D intensity={8} className="rounded-2xl">
-                <div className="card flex items-center gap-3 p-3.5 sm:p-5 shine-on-hover">
-                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-brand-50 text-brand-600 shadow-inner">
+              <Tilt3D intensity={10} className="rounded-2xl">
+                <div className="card flex items-center gap-3 border-amber-300/60 bg-white/95 p-3.5 sm:p-5 shine-on-hover">
+                  <div className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br ${f.badgeBg} text-white shadow-lg`}>
                     <f.icon className="h-5 w-5 sm:h-6 sm:w-6" />
                   </div>
                   <div>
@@ -56,7 +64,7 @@ export default async function HomePage() {
       </section>
 
       {/* Dynamic main categories (Our Products) */}
-      <section className="container-x mt-14">
+      <section className="container-x mt-16">
         <Reveal3D>
           <h2 className="section-title">Our Products</h2>
           <p className="mx-auto mt-2 max-w-xl text-center text-sm text-gray-600">
@@ -67,47 +75,52 @@ export default async function HomePage() {
         <div className="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
           {categories.map((c, idx) => (
             <Reveal3D key={c.id} delay={(idx % 5) * 70}>
-              <Tilt3D intensity={11} className="h-full rounded-2xl">
+              <Tilt3D intensity={13} className="h-full rounded-2xl">
                 <Link
                   href={`/category/${c.slug}`}
-                  className="card group flex h-full flex-col items-center p-4 text-center transition duration-300 hover:shadow-card-hover shine-on-hover"
+                  className="card group flex h-full flex-col items-center overflow-hidden p-0 text-center transition duration-300 hover:border-amber-400 hover:shadow-card-hover shine-on-hover"
                 >
-                  <div className="aspect-square w-full overflow-hidden rounded-2xl bg-brand-50">
-                    <Img src={c.image} alt={c.name} className="h-full w-full object-cover transition duration-500 group-hover:scale-110" />
+                  <div className={`h-1.5 w-full bg-gradient-to-r ${CAT_ACCENTS[idx % CAT_ACCENTS.length]}`} />
+                  <div className="flex w-full flex-1 flex-col items-center p-4">
+                    <div className="aspect-square w-full overflow-hidden rounded-2xl shadow-md">
+                      <Img src={c.image} alt={c.name} className="h-full w-full object-cover transition duration-500 group-hover:scale-110" />
+                    </div>
+                    <h3 className="mt-3 font-serif text-base font-bold text-gray-900 group-hover:text-brand-600 sm:text-lg">
+                      {c.name}
+                    </h3>
+                    <p className="mt-0.5 text-xs text-gray-500">
+                      {c.minPrice !== null ? (
+                        <>From <span className="font-bold text-brand-600">{formatPrice(c.minPrice, s.currency)}</span></>
+                      ) : (
+                        `${c.productCount} designs`
+                      )}
+                    </p>
+                    <span className="btn-primary btn-sm mt-auto pt-0 w-full mt-3">
+                      View Details <ArrowRight className="h-3.5 w-3.5" />
+                    </span>
                   </div>
-                  <h3 className="mt-3 font-serif text-base font-bold text-gray-900 group-hover:text-brand-600 sm:text-lg">
-                    {c.name}
-                  </h3>
-                  <p className="mt-0.5 text-xs text-gray-500">
-                    {c.minPrice !== null ? (
-                      <>From <span className="font-bold text-brand-600">{formatPrice(c.minPrice, s.currency)}</span></>
-                    ) : (
-                      `${c.productCount} designs`
-                    )}
-                  </p>
-                  <span className="btn-primary btn-sm mt-3 w-full">
-                    View Details <ArrowRight className="h-3.5 w-3.5" />
-                  </span>
                 </Link>
               </Tilt3D>
             </Reveal3D>
           ))}
         </div>
 
-        <div className="mt-8 text-center">
+        <div className="mt-9 text-center">
           <Link href="/products" className="btn-primary shine-on-hover">
             View All Products <ArrowRight className="h-4 w-4" />
           </Link>
         </div>
       </section>
 
-      {/* Featured products */}
+      {/* Featured products in warm maroon-blush silk section */}
       {featured.length > 0 && (
-        <section className="mt-16 bg-blush py-14">
-          <div className="container-x">
+        <section className="relative mt-16 overflow-hidden bg-gradient-to-br from-[#f6dfe5] via-[#faf0f2] to-[#f4e4dc] py-16">
+          <div aria-hidden className="pointer-events-none absolute -left-20 top-10 h-72 w-72 rounded-full bg-amber-300/25 blur-3xl" />
+          <div aria-hidden className="pointer-events-none absolute -right-20 bottom-10 h-72 w-72 rounded-full bg-[#800020]/15 blur-3xl" />
+          <div className="container-x relative">
             <Reveal3D>
               <h2 className="section-title">Featured Designs</h2>
-              <p className="mx-auto mt-2 max-w-xl text-center text-sm text-gray-600">
+              <p className="mx-auto mt-2 max-w-xl text-center text-sm text-gray-700">
                 Hand-picked wedding invitations, ceremony cards, flyers &amp; gift bags ready to customise.
               </p>
             </Reveal3D>
@@ -123,81 +136,90 @@ export default async function HomePage() {
       )}
 
       {/* Offer + Request a Quote banners */}
-      <section className="container-x mt-14 grid gap-6 md:grid-cols-2">
+      <section className="container-x mt-16 grid gap-6 md:grid-cols-2">
         <Reveal3D>
-          <Tilt3D intensity={7} className="h-full rounded-3xl">
-            <div className="relative flex h-full items-center justify-between gap-4 overflow-hidden rounded-3xl bg-gradient-to-r from-brand-50 to-brand-100 p-6 shadow-card sm:p-8 shine-on-hover">
+          <Tilt3D intensity={8} className="h-full rounded-3xl">
+            <div className="relative flex h-full items-center justify-between gap-4 overflow-hidden rounded-3xl bg-gradient-to-br from-[#4d0013] via-[#730020] to-[#36000d] p-6 text-white shadow-2xl sm:p-8 shine-on-hover">
               <div className="z-10">
-                <span className="badge bg-brand-600 text-white">Special Offer</span>
-                <h3 className="mt-2 font-serif text-2xl font-extrabold text-gray-900 sm:text-3xl">
+                <span className="badge bg-amber-300 text-[#2b000a]">Special Offer</span>
+                <h3 className="mt-2 font-serif text-2xl font-extrabold sm:text-3xl">
                   {offer ? offer.title : "Flat 20% OFF"}
                 </h3>
-                <p className="mt-1 text-sm text-gray-700">
+                <p className="mt-1 text-sm text-rose-100">
                   {offer ? offer.subtitle : "On selected wedding cards & bulk printing packages"}
                 </p>
-                <Link href={offer?.link || "/offers"} className="btn-primary btn-sm mt-4">
+                <Link href={offer?.link || "/offers"} className="btn-gold btn-sm mt-4">
                   Shop Now <ArrowRight className="h-3.5 w-3.5" />
                 </Link>
               </div>
               <Img
-                src={offer?.image || "/images/seed/offer-gift.svg"}
+                src={offer?.image || "/images/seed/offer-gift.jpg"}
                 alt="Special offer"
-                className="h-28 w-28 shrink-0 rounded-2xl object-cover shadow-lg sm:h-36 sm:w-36 animate-float"
+                className="h-28 w-28 shrink-0 rounded-2xl border-2 border-amber-300/60 object-cover shadow-2xl sm:h-36 sm:w-36 animate-float"
               />
             </div>
           </Tilt3D>
         </Reveal3D>
 
         <Reveal3D delay={90}>
-          <Tilt3D intensity={7} className="h-full rounded-3xl">
-            <div className="flex h-full items-center justify-between gap-4 rounded-3xl bg-gradient-to-r from-brand-600 to-brand-700 p-6 text-white shadow-card sm:p-8 shine-on-hover">
+          <Tilt3D intensity={8} className="h-full rounded-3xl">
+            <div className="flex h-full items-center justify-between gap-4 rounded-3xl bg-gradient-to-br from-[#800020] via-[#660019] to-[#3d000f] p-6 text-white shadow-2xl sm:p-8 shine-on-hover">
               <div>
-                <h3 className="font-serif text-2xl font-extrabold sm:text-3xl">Request a Quote</h3>
-                <p className="mt-1.5 text-sm text-brand-100">
-                  Need custom sizes, foil stamping or bulk pricing? Fill the form and get your custom printing quote today!
+                <span className="badge bg-white/20 text-amber-200">Custom Printing</span>
+                <h3 className="mt-2 font-serif text-2xl font-extrabold sm:text-3xl">Request a Quote</h3>
+                <p className="mt-1.5 text-sm text-rose-100">
+                  Need custom sizes, gold foil stamping or bulk pricing? Fill the form and get your custom quote today!
                 </p>
                 <Link href="/contact" className="btn-light btn-sm mt-4">
                   Get Quote <ArrowRight className="h-3.5 w-3.5" />
                 </Link>
               </div>
-              <Award className="hidden h-20 w-20 shrink-0 text-white/30 sm:block animate-float" />
+              <Award className="hidden h-20 w-20 shrink-0 text-amber-300/60 sm:block animate-float" />
             </div>
           </Tilt3D>
         </Reveal3D>
       </section>
 
-      {/* Why Choose Us */}
-      <section className="container-x mt-16">
-        <Reveal3D>
-          <h2 className="section-title">Why Choose SEKAR SWISS</h2>
-        </Reveal3D>
-        <div className="mt-8 grid gap-5 sm:grid-cols-3">
-          {[
-            {
-              title: "Tamil & Multilingual Typesetting",
-              desc: "Expert Tamil, English, German and French invitation wording with proof approval before printing.",
-            },
-            {
-              title: "Custom Design & Foil Finishing",
-              desc: "Gold foil, laser-cut gatefolds, velvet boxes and custom logo gift bags crafted to perfection.",
-            },
-            {
-              title: "Easy Online & WhatsApp Ordering",
-              desc: "Browse designs, choose your quantity, submit your order and track progress step by step.",
-            },
-          ].map((item, idx) => (
-            <Reveal3D key={item.title} delay={idx * 80}>
-              <Tilt3D intensity={8} className="h-full rounded-2xl">
-                <div className="card h-full p-6 shine-on-hover">
-                  <span className="flex h-9 w-9 items-center justify-center rounded-full bg-brand-600 text-sm font-bold text-white shadow">
-                    0{idx + 1}
-                  </span>
-                  <h3 className="mt-4 font-serif text-lg font-bold text-gray-900">{item.title}</h3>
-                  <p className="mt-2 text-sm text-gray-600">{item.desc}</p>
-                </div>
-              </Tilt3D>
-            </Reveal3D>
-          ))}
+      {/* Deep Velvet Maroon Why Choose Us Section */}
+      <section className="relative mt-16 overflow-hidden bg-gradient-to-br from-[#2b000a] via-[#5c0018] to-[#240008] py-16 text-white">
+        <div aria-hidden className="pointer-events-none absolute -left-24 top-0 h-80 w-80 rounded-full bg-amber-400/15 blur-3xl" />
+        <div aria-hidden className="pointer-events-none absolute -right-24 bottom-0 h-80 w-80 rounded-full bg-rose-500/20 blur-3xl" />
+        <div className="container-x relative">
+          <Reveal3D>
+            <h2 className="flex items-center justify-center gap-4 text-center font-serif text-2xl font-bold text-amber-200 sm:text-3xl">
+              <span className="h-0.5 w-10 bg-amber-400 sm:w-20" />
+              Why Choose SEKAR SWISS
+              <span className="h-0.5 w-10 bg-amber-400 sm:w-20" />
+            </h2>
+          </Reveal3D>
+          <div className="mt-10 grid gap-5 sm:grid-cols-3">
+            {[
+              {
+                title: "Tamil & Multilingual Typesetting",
+                desc: "Expert Tamil, English, German and French invitation wording with proof approval before printing.",
+              },
+              {
+                title: "Custom Design & Foil Finishing",
+                desc: "Gold foil, laser-cut gatefolds, velvet boxes and custom logo gift bags crafted to perfection.",
+              },
+              {
+                title: "Easy Online & WhatsApp Ordering",
+                desc: "Browse designs, choose your quantity, submit your order and track progress step by step.",
+              },
+            ].map((item, idx) => (
+              <Reveal3D key={item.title} delay={idx * 80}>
+                <Tilt3D intensity={10} className="h-full rounded-2xl">
+                  <div className="card-dark h-full p-6 shine-on-hover">
+                    <span className="flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-br from-amber-300 to-amber-500 text-sm font-extrabold text-[#3b0008] shadow-lg">
+                      0{idx + 1}
+                    </span>
+                    <h3 className="mt-4 font-serif text-lg font-bold text-amber-100">{item.title}</h3>
+                    <p className="mt-2 text-sm text-rose-100/85">{item.desc}</p>
+                  </div>
+                </Tilt3D>
+              </Reveal3D>
+            ))}
+          </div>
         </div>
       </section>
     </div>

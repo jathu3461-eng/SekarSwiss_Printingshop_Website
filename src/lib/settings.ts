@@ -10,6 +10,7 @@ export const DEFAULT_SETTINGS = {
   orderEmail: "jathuthana76@gmail.com",
   smtpUser: "jathuthana76@gmail.com",
   smtpPass: "",
+  brevoApiKey: "",
   address: "Switzerland",
   website: "www.sekarswiss.ch",
   currency: "Rs.",

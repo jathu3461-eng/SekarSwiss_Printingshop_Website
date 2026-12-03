@@ -9,7 +9,9 @@ export default async function AdminSettingsPage({
   searchParams: Promise<{ saved?: string; err?: string }>;
 }) {
   const [{ saved, err }, s] = await Promise.all([searchParams, getSettings()]);
+  const brevoReady = Boolean(s.brevoApiKey || process.env.BREVO_API_KEY);
   const smtpReady = Boolean((s.smtpUser || process.env.SMTP_USER) && (s.smtpPass || process.env.SMTP_PASS));
+  const emailReady = brevoReady || smtpReady;
 
   return (
     <div className="max-w-4xl space-y-8">
@@ -28,17 +30,21 @@ export default async function AdminSettingsPage({
         <div className="rounded-xl bg-red-50 p-3 text-sm text-red-700">
           {err === "wrong"
             ? "Current password is incorrect."
-            : err === "smtp"
-              ? "SMTP is not configured yet. Add SMTP_USER and SMTP_PASS (Gmail App Password) in .env and restart the server."
-              : "New password must be at least 8 characters."}
+            : err === "short"
+              ? "New password must be at least 8 characters."
+              : err === "NOT_CONFIGURED"
+                ? "Email is not configured yet. Enter a Brevo API Key or Gmail App Password below and save."
+                : err === "SMTP_BLOCKED"
+                  ? "Your current Wi-Fi/network blocks Gmail SMTP ports (465 & 587). Either paste a free Brevo API Key below (uses HTTPS, works on every network) or try on mobile hotspot / deployed Vercel server."
+                  : err}
         </div>
       )}
 
-      <div className={`card space-y-4 p-5 ${smtpReady ? "border-green-200 bg-green-50/50" : "border-amber-200 bg-amber-50/70"}`}>
+      <div className={`card space-y-4 p-5 ${emailReady ? "border-green-200 bg-green-50/50" : "border-amber-200 bg-amber-50/70"}`}>
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <p className="text-sm font-bold text-gray-900">
-              Email Delivery Status: {smtpReady ? "Active (Gmail SMTP)" : "Needs Gmail App Password"}
+              Email Delivery Status: {brevoReady ? "Active (Brevo HTTPS)" : smtpReady ? "Active (Gmail SMTP)" : "Not Configured"}
             </p>
             <p className="text-xs text-gray-600">
               Company orders go to <b>{s.orderEmail}</b> and customers get a confirmation email automatically.
@@ -49,7 +55,7 @@ export default async function AdminSettingsPage({
           </form>
         </div>
 
-        <form action={updateSettingsAction} className="grid gap-3 border-t border-black/10 pt-4 sm:grid-cols-3">
+        <form action={updateSettingsAction} className="grid gap-3 border-t border-black/10 pt-4 sm:grid-cols-2">
           <div>
             <label className="label text-xs">Sender Gmail</label>
             <input name="smtpUser" defaultValue={s.smtpUser || "jathuthana76@gmail.com"} className="input py-2 text-sm" />
@@ -63,8 +69,17 @@ export default async function AdminSettingsPage({
             </label>
             <input name="smtpPass" type="password" placeholder={s.smtpPass ? "Saved (enter new to change)" : "Paste 16-char app password"} className="input py-2 text-sm" />
           </div>
-          <div className="flex items-end">
-            <button className="btn-primary btn-sm w-full py-2.5">Save Email Setup</button>
+          <div className="sm:col-span-2">
+            <label className="label text-xs">
+              Brevo API Key (HTTPS – works even if Wi-Fi blocks Gmail SMTP){" "}
+              <a href="https://app.brevo.com/settings/keys/api" target="_blank" rel="noreferrer" className="text-brand-600 underline">
+                Free key here
+              </a>
+            </label>
+            <div className="flex flex-col gap-2 sm:flex-row">
+              <input name="brevoApiKey" type="password" placeholder={s.brevoApiKey ? "Saved (enter new to change)" : "xkeysib-… (optional if SMTP works)"} className="input py-2 text-sm flex-1" />
+              <button className="btn-primary btn-sm px-6 py-2.5">Save Email Setup</button>
+            </div>
           </div>
         </form>
       </div>

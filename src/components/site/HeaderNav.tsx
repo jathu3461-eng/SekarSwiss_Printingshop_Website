@@ -54,7 +54,7 @@ export function HeaderNav({ categories }: { categories: NavCat[] }) {
   }
 
   return (
-    <div className={cn("bg-white/95 backdrop-blur transition-shadow", scrolled && "shadow-md")}>
+    <div className={cn("border-b border-amber-200/60 bg-[#fff9f7]/95 backdrop-blur transition-shadow", scrolled && "shadow-lg shadow-brand-900/10")}>
       <div className="container-x flex h-16 items-center justify-between gap-3 sm:h-20">
         <Link href="/" className="flex shrink-0 items-center" aria-label="SEKAR SWISS home">
           <Img

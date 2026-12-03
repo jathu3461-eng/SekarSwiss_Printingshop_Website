@@ -57,10 +57,11 @@ export default async function SubcategoryPage({
       </nav>
 
       <Reveal3D>
-        <div className="flex flex-col justify-between gap-4 border-b border-gray-100 pb-6 sm:flex-row sm:items-end">
+        <div className="flex flex-col justify-between gap-4 rounded-3xl bg-gradient-to-r from-[#36000d] via-[#800020] to-[#4d0013] p-6 text-white shadow-xl sm:flex-row sm:items-end sm:p-8">
           <div>
-            <h1 className="font-serif text-3xl font-extrabold text-gray-900">{subcategory.name}</h1>
-            {subcategory.description && <p className="mt-1 text-sm text-gray-600">{subcategory.description}</p>}
+            <span className="badge bg-amber-300 text-[#3b0008]">{category.name}</span>
+            <h1 className="mt-2 font-serif text-3xl font-extrabold">{subcategory.name}</h1>
+            {subcategory.description && <p className="mt-1 text-sm text-rose-100">{subcategory.description}</p>}
           </div>
           <div className="flex flex-wrap gap-2 text-xs">
             {[
@@ -71,8 +72,8 @@ export default async function SubcategoryPage({
               <Link
                 key={label}
                 href={val ? `?sort=${val}` : "?"}
-                className={`rounded-full border px-3.5 py-1.5 font-medium transition ${
-                  (sort || "") === val ? "border-brand-600 bg-brand-600 text-white" : "border-gray-200 text-gray-700 hover:border-brand-400"
+                className={`rounded-full border px-3.5 py-1.5 font-semibold transition ${
+                  (sort || "") === val ? "border-amber-300 bg-amber-300 text-[#3b0008]" : "border-white/30 bg-white/10 text-white hover:bg-white/20"
                 }`}
               >
                 {label}

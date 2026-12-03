@@ -5,7 +5,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireAdmin } from "@/lib/auth";
 import { prisma } from "@/lib/db";
-import { sendMail, sendOrderEmails, sendStatusEmail } from "@/lib/email";
+import { sendMailResult, sendOrderEmails, sendStatusEmail } from "@/lib/email";
 import { getSettings } from "@/lib/settings";
 import { deleteUpload, filesFrom, saveUpload } from "@/lib/upload";
 import { slugify } from "@/lib/utils";
@@ -450,6 +450,10 @@ export async function updateSettingsAction(fd: FormData) {
   if (smtpPass) {
     await prisma.setting.upsert({ where: { key: "smtpPass" }, update: { value: smtpPass }, create: { key: "smtpPass", value: smtpPass } });
   }
+  const brevoApiKey = String(fd.get("brevoApiKey") ?? "").trim();
+  if (brevoApiKey) {
+    await prisma.setting.upsert({ where: { key: "brevoApiKey" }, update: { value: brevoApiKey }, create: { key: "brevoApiKey", value: brevoApiKey } });
+  }
   refreshAll();
 }
 
@@ -468,10 +472,10 @@ export async function changePasswordAction(fd: FormData) {
 export async function sendTestEmailAction() {
   await requireAdmin();
   const s = await getSettings();
-  const ok = await sendMail({
+  const res = await sendMailResult({
     to: s.orderEmail,
     subject: "SEKAR SWISS – Test Order Email",
     html: `<h2 style="color:#C90018">Email Setup Working!</h2><p>This is a test email from your SEKAR SWISS website to <b>${s.orderEmail}</b>.</p>`,
   });
-  redirect(ok ? "/admin/settings?saved=testmail" : "/admin/settings?err=smtp");
+  redirect(res.ok ? "/admin/settings?saved=testmail" : `/admin/settings?err=${encodeURIComponent(res.error || "smtp")}`);
 }

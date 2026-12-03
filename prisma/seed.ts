@@ -44,7 +44,7 @@ async function main() {
       name: "Invitation Cards",
       slug: "invitation-cards",
       description: "Traditional & modern cards for weddings, puberty ceremonies, anthiyedy, birthdays and family events.",
-      image: "/images/seed/wedding-1.svg",
+      image: "/images/seed/wedding-1.jpg",
       sortOrder: 1,
       active: true,
       showOnHome: true,
@@ -55,7 +55,7 @@ async function main() {
       name: "Flyers",
       slug: "flyers",
       description: "Vibrant full-colour flyers and leaflets for businesses, temple festivals and promotions.",
-      image: "/images/seed/flyer-1.svg",
+      image: "/images/seed/flyer-1.jpg",
       sortOrder: 2,
       active: true,
       showOnHome: true,
@@ -66,7 +66,7 @@ async function main() {
       name: "Gift Bags",
       slug: "gift-bags",
       description: "Custom printed paper and boutique gift bags with your logo or wedding monogram.",
-      image: "/images/seed/giftbag-1.svg",
+      image: "/images/seed/giftbag-1.jpg",
       sortOrder: 3,
       active: true,
       showOnHome: true,
@@ -77,7 +77,7 @@ async function main() {
       name: "Business Cards",
       slug: "business-cards",
       description: "Sharp, durable business cards with matt, gloss or gold-foil finishes.",
-      image: "/images/seed/business-1.svg",
+      image: "/images/seed/business-1.jpg",
       sortOrder: 4,
       active: true,
       showOnHome: true,
@@ -88,7 +88,7 @@ async function main() {
       name: "Stickers",
       slug: "stickers",
       description: "Custom round, square and die-cut stickers for packaging, thank-you notes and events.",
-      image: "/images/seed/sticker-1.svg",
+      image: "/images/seed/sticker-1.jpg",
       sortOrder: 5,
       active: true,
       showOnHome: true,
@@ -97,12 +97,12 @@ async function main() {
 
   // Subcategories for Invitation Cards
   const subData = [
-    { name: "Wedding Invitation Cards", slug: "wedding", image: "/images/seed/wedding-1.svg", description: "Royal Tamil, Hindu, Christian & modern wedding invitation designs." },
-    { name: "Puberty Ceremony Invitations", slug: "puberty", image: "/images/seed/puberty-1.svg", description: "Graceful floral & traditional puberty (Saamathiya) invitation cards." },
-    { name: "Anthiyedy Ceremony Invitations", slug: "anthiyedy", image: "/images/seed/anthiyedy-1.svg", description: "Respectful remembrance & Anthiyedy ceremony invitation cards." },
-    { name: "Birthday Invitations", slug: "birthday", image: "/images/seed/birthday-1.svg", description: "Fun and colourful invitations for kids and milestone birthdays." },
-    { name: "Engagement Invitations", slug: "engagement", image: "/images/seed/wedding-2.svg", description: "Elegant engagement & nichayathartham cards." },
-    { name: "Anniversary & Custom Invitations", slug: "custom", image: "/images/seed/wedding-3.svg", description: "House warming, anniversary & bespoke invitation cards." },
+    { name: "Wedding Invitation Cards", slug: "wedding", image: "/images/seed/wedding-1.jpg", description: "Royal Tamil, Hindu, Christian & modern wedding invitation designs." },
+    { name: "Puberty Ceremony Invitations", slug: "puberty", image: "/images/seed/puberty-1.jpg", description: "Graceful floral & traditional puberty (Saamathiya) invitation cards." },
+    { name: "Anthiyedy Ceremony Invitations", slug: "anthiyedy", image: "/images/seed/anthiyedy-1.jpg", description: "Respectful remembrance & Anthiyedy ceremony invitation cards." },
+    { name: "Birthday Invitations", slug: "birthday", image: "/images/seed/birthday-1.jpg", description: "Fun and colourful invitations for kids and milestone birthdays." },
+    { name: "Engagement Invitations", slug: "engagement", image: "/images/seed/wedding-2.jpg", description: "Elegant engagement & nichayathartham cards." },
+    { name: "Anniversary & Custom Invitations", slug: "custom", image: "/images/seed/wedding-3.jpg", description: "House warming, anniversary & bespoke invitation cards." },
   ];
   const subs: Record<string, string> = {};
   for (let i = 0; i < subData.length; i++) {
@@ -114,16 +114,16 @@ async function main() {
 
   // Subcategories for Flyers & Gift Bags
   const flyerBiz = await prisma.subcategory.create({
-    data: { categoryId: flyers.id, name: "Business & Promo Flyers", slug: "business-flyers", image: "/images/seed/flyer-1.svg", sortOrder: 1 },
+    data: { categoryId: flyers.id, name: "Business & Promo Flyers", slug: "business-flyers", image: "/images/seed/flyer-1.jpg", sortOrder: 1 },
   });
   const flyerFest = await prisma.subcategory.create({
-    data: { categoryId: flyers.id, name: "Temple & Event Flyers", slug: "event-flyers", image: "/images/seed/flyer-2.svg", sortOrder: 2 },
+    data: { categoryId: flyers.id, name: "Temple & Event Flyers", slug: "event-flyers", image: "/images/seed/flyer-2.jpg", sortOrder: 2 },
   });
   const bagWed = await prisma.subcategory.create({
-    data: { categoryId: bags.id, name: "Wedding & Ceremony Bags", slug: "wedding-bags", image: "/images/seed/giftbag-2.svg", sortOrder: 1 },
+    data: { categoryId: bags.id, name: "Wedding & Ceremony Bags", slug: "wedding-bags", image: "/images/seed/giftbag-2.jpg", sortOrder: 1 },
   });
   const bagLogo = await prisma.subcategory.create({
-    data: { categoryId: bags.id, name: "Custom Logo Bags", slug: "custom-logo-bags", image: "/images/seed/giftbag-1.svg", sortOrder: 2 },
+    data: { categoryId: bags.id, name: "Custom Logo Bags", slug: "custom-logo-bags", image: "/images/seed/giftbag-1.jpg", sortOrder: 2 },
   });
 
   const paperOpt = JSON.stringify([
@@ -149,9 +149,9 @@ async function main() {
       featured: true,
       options: paperOpt,
       images: [
-        { url: "/images/seed/wedding-1.svg", alt: "Front view", isMain: true, sortOrder: 1 },
-        { url: "/images/seed/wedding-1-open.svg", alt: "Inside spread", isMain: false, sortOrder: 2 },
-        { url: "/images/seed/wedding-1-envelope.svg", alt: "Matching envelope", isMain: false, sortOrder: 3 },
+        { url: "/images/seed/wedding-1.jpg", alt: "Front view", isMain: true, sortOrder: 1 },
+        { url: "/images/seed/wedding-1-open.jpg", alt: "Inside spread", isMain: false, sortOrder: 2 },
+        { url: "/images/seed/wedding-1-envelope.jpg", alt: "Matching envelope", isMain: false, sortOrder: 3 },
       ],
     },
     {
@@ -171,8 +171,8 @@ async function main() {
       featured: true,
       options: paperOpt,
       images: [
-        { url: "/images/seed/wedding-2.svg", alt: "Laser-cut front", isMain: true, sortOrder: 1 },
-        { url: "/images/seed/wedding-1-open.svg", alt: "Inside view", isMain: false, sortOrder: 2 },
+        { url: "/images/seed/wedding-2.jpg", alt: "Laser-cut front", isMain: true, sortOrder: 1 },
+        { url: "/images/seed/wedding-1-open.jpg", alt: "Inside view", isMain: false, sortOrder: 2 },
       ],
     },
     {
@@ -192,8 +192,8 @@ async function main() {
       featured: true,
       options: paperOpt,
       images: [
-        { url: "/images/seed/wedding-3.svg", alt: "Velvet box card", isMain: true, sortOrder: 1 },
-        { url: "/images/seed/wedding-1-envelope.svg", alt: "Envelope detail", isMain: false, sortOrder: 2 },
+        { url: "/images/seed/wedding-3.jpg", alt: "Velvet box card", isMain: true, sortOrder: 1 },
+        { url: "/images/seed/wedding-1-envelope.jpg", alt: "Envelope detail", isMain: false, sortOrder: 2 },
       ],
     },
     {
@@ -212,7 +212,7 @@ async function main() {
       stockQty: 400,
       featured: true,
       options: paperOpt,
-      images: [{ url: "/images/seed/puberty-1.svg", alt: "Puberty card", isMain: true, sortOrder: 1 }],
+      images: [{ url: "/images/seed/puberty-1.jpg", alt: "Puberty card", isMain: true, sortOrder: 1 }],
     },
     {
       code: "SS-P-0005",
@@ -230,7 +230,7 @@ async function main() {
       stockQty: 500,
       featured: false,
       options: JSON.stringify([{ name: "Language", values: ["Tamil", "English", "Tamil + English"] }]),
-      images: [{ url: "/images/seed/anthiyedy-1.svg", alt: "Anthiyedy card", isMain: true, sortOrder: 1 }],
+      images: [{ url: "/images/seed/anthiyedy-1.jpg", alt: "Anthiyedy card", isMain: true, sortOrder: 1 }],
     },
     {
       code: "SS-P-0006",
@@ -248,7 +248,7 @@ async function main() {
       stockQty: 300,
       featured: false,
       options: paperOpt,
-      images: [{ url: "/images/seed/birthday-1.svg", alt: "Birthday card", isMain: true, sortOrder: 1 }],
+      images: [{ url: "/images/seed/birthday-1.jpg", alt: "Birthday card", isMain: true, sortOrder: 1 }],
     },
     {
       code: "SS-P-0007",
@@ -266,7 +266,7 @@ async function main() {
       stockQty: 1000,
       featured: true,
       options: JSON.stringify([{ name: "Size", values: ["A5", "A4", "DL"] }]),
-      images: [{ url: "/images/seed/flyer-1.svg", alt: "Business flyer", isMain: true, sortOrder: 1 }],
+      images: [{ url: "/images/seed/flyer-1.jpg", alt: "Business flyer", isMain: true, sortOrder: 1 }],
     },
     {
       code: "SS-P-0008",
@@ -284,7 +284,7 @@ async function main() {
       stockQty: 1000,
       featured: false,
       options: JSON.stringify([{ name: "Size", values: ["A5", "A4"] }]),
-      images: [{ url: "/images/seed/flyer-2.svg", alt: "Event flyer", isMain: true, sortOrder: 1 }],
+      images: [{ url: "/images/seed/flyer-2.jpg", alt: "Event flyer", isMain: true, sortOrder: 1 }],
     },
     {
       code: "SS-P-0009",
@@ -303,8 +303,8 @@ async function main() {
       featured: true,
       options: JSON.stringify([{ name: "Bag Size", values: ["Small", "Medium", "Large"] }]),
       images: [
-        { url: "/images/seed/giftbag-1.svg", alt: "Red gift bag", isMain: true, sortOrder: 1 },
-        { url: "/images/seed/giftbag-2.svg", alt: "White & gold bag", isMain: false, sortOrder: 2 },
+        { url: "/images/seed/giftbag-1.jpg", alt: "Red gift bag", isMain: true, sortOrder: 1 },
+        { url: "/images/seed/giftbag-2.jpg", alt: "White & gold bag", isMain: false, sortOrder: 2 },
       ],
     },
     {
@@ -323,7 +323,7 @@ async function main() {
       stockQty: 500,
       featured: false,
       options: JSON.stringify([{ name: "Bag Size", values: ["Medium", "Large"] }]),
-      images: [{ url: "/images/seed/giftbag-2.svg", alt: "Wedding gift bag", isMain: true, sortOrder: 1 }],
+      images: [{ url: "/images/seed/giftbag-2.jpg", alt: "Wedding gift bag", isMain: true, sortOrder: 1 }],
     },
     {
       code: "SS-P-0011",
@@ -341,7 +341,7 @@ async function main() {
       stockQty: 1000,
       featured: true,
       options: JSON.stringify([{ name: "Finish", values: ["Matt", "Glossy", "Spot UV"] }]),
-      images: [{ url: "/images/seed/business-1.svg", alt: "Business cards", isMain: true, sortOrder: 1 }],
+      images: [{ url: "/images/seed/business-1.jpg", alt: "Business cards", isMain: true, sortOrder: 1 }],
     },
     {
       code: "SS-P-0012",
@@ -359,7 +359,7 @@ async function main() {
       stockQty: 2000,
       featured: true,
       options: JSON.stringify([{ name: "Diameter", values: ["3.5 cm", "5 cm", "7 cm"] }]),
-      images: [{ url: "/images/seed/sticker-1.svg", alt: "Custom stickers", isMain: true, sortOrder: 1 }],
+      images: [{ url: "/images/seed/sticker-1.jpg", alt: "Custom stickers", isMain: true, sortOrder: 1 }],
     },
   ];
 
@@ -377,7 +377,7 @@ async function main() {
   await prisma.heroSlide.createMany({
     data: [
       {
-        image: "/images/seed/hero-1.svg",
+        image: "/images/seed/hero-1.jpg",
         kicker: "Your Ideas…",
         title: "Our Print",
         highlight: "Perfection!",
@@ -414,7 +414,7 @@ async function main() {
       title: "Flat 20% OFF on Wedding Packages",
       subtitle: "Book 200+ wedding invitation cards & get 20% off matching gift bags",
       percent: 20,
-      image: "/images/seed/offer-gift.svg",
+      image: "/images/seed/offer-gift.jpg",
       link: "/category/invitation-cards/wedding",
       active: true,
       sortOrder: 1,
@@ -423,12 +423,12 @@ async function main() {
 
   await prisma.galleryImage.createMany({
     data: [
-      { url: "/images/seed/wedding-1.svg", caption: "Royal Crimson & Gold Foil Wedding Card", sortOrder: 1 },
-      { url: "/images/seed/wedding-2.svg", caption: "Ivory Laser-Cut Gatefold Invitation", sortOrder: 2 },
-      { url: "/images/seed/giftbag-1.svg", caption: "Custom Logo Boutique Gift Bags", sortOrder: 3 },
-      { url: "/images/seed/flyer-1.svg", caption: "Full-Colour Business Flyers", sortOrder: 4 },
-      { url: "/images/seed/puberty-1.svg", caption: "Puberty Ceremony Lotus Card", sortOrder: 5 },
-      { url: "/images/seed/gallery-1.svg", caption: "SEKAR SWISS Offset Printing Press", sortOrder: 6 },
+      { url: "/images/seed/wedding-1.jpg", caption: "Royal Crimson & Gold Foil Wedding Card", sortOrder: 1 },
+      { url: "/images/seed/wedding-2.jpg", caption: "Ivory Laser-Cut Gatefold Invitation", sortOrder: 2 },
+      { url: "/images/seed/giftbag-1.jpg", caption: "Custom Logo Boutique Gift Bags", sortOrder: 3 },
+      { url: "/images/seed/flyer-1.jpg", caption: "Full-Colour Business Flyers", sortOrder: 4 },
+      { url: "/images/seed/puberty-1.jpg", caption: "Puberty Ceremony Lotus Card", sortOrder: 5 },
+      { url: "/images/seed/gallery-1.jpg", caption: "SEKAR SWISS Offset Printing Press", sortOrder: 6 },
     ],
   });
 
