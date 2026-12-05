@@ -166,6 +166,7 @@ async function main() {
   await seedFlyers();
   await seedVisitingCards();
   await seedArangetram();
+  await seedBanners();
 }
 
 async function seedBirthdayCards() {
@@ -905,6 +906,92 @@ async function seedArangetram() {
         minQty: 50,
         stockMode: "MADE_TO_ORDER",
         stockQty: 500,
+        published: true,
+        available: true,
+        featured: i < 2,
+        options,
+        sortOrder: i + 1,
+        images: {
+          create: { url: d.image, alt: d.name, isMain: true, sortOrder: 1 },
+        },
+      },
+    });
+  }
+}
+
+async function seedBanners() {
+  const bnCat = await prisma.category.findFirst({
+    where: { OR: [{ slug: "banner" }, { name: "Banner" }] },
+  });
+  if (!bnCat) return;
+
+  if (!bnCat.image || bnCat.image.includes("placeholder") || bnCat.image.includes("/images/seed/")) {
+    await prisma.category.update({
+      where: { id: bnCat.id },
+      data: { image: "/images/banners/banner-01.jpg" },
+    });
+  }
+
+  const options = JSON.stringify([
+    { name: "Material", values: ["510gsm Frontlit PVC Vinyl", "Mesh Wind-Proof Banner", "Rigid Alu-Dibond Signboard"] },
+    { name: "Finishing", values: ["Hemmed with Eyelets", "Pole Pockets", "Cut to Size"] },
+  ]);
+
+  const designs = [
+    {
+      code: "SS-BN-001",
+      name: "Thanuja's Indian & Sri Lankan Restaurant Banner",
+      slug: "thanujas-indian-sri-lankan-restaurant-banner",
+      shortDescription: "Golden yellow & red restaurant storefront menu and drinks vinyl banner.",
+      image: "/images/banners/banner-01.jpg",
+    },
+    {
+      code: "SS-BN-002",
+      name: "Spicy Basel Restaurant Storefront Banner",
+      slug: "spicy-basel-restaurant-storefront-banner",
+      shortDescription: "Deep green & red multilingual Tamil, German, French and English restaurant banner.",
+      image: "/images/banners/banner-02.jpg",
+    },
+    {
+      code: "SS-BN-003",
+      name: "Aquatherm Heating & Solar Company Banner",
+      slug: "aquatherm-heating-solar-company-banner",
+      shortDescription: "Clean white & blue corporate heating, plumbing and solar signboard banner.",
+      image: "/images/banners/banner-03.jpg",
+    },
+    {
+      code: "SS-BN-004",
+      name: "Saigneux Kebab & Pizza Shop Banner",
+      slug: "saigneux-kebab-pizza-shop-banner",
+      shortDescription: "Bold brown, yellow & green takeaway kebab and pizza storefront banner.",
+      image: "/images/banners/banner-04.jpg",
+    },
+    {
+      code: "SS-BN-005",
+      name: "Supermarché de Chexbres Supermarket Banner",
+      slug: "supermarche-de-chexbres-supermarket-banner",
+      shortDescription: "Crisp white & red grocery and supermarket outdoor facade banner.",
+      image: "/images/banners/banner-05.jpg",
+    },
+  ];
+
+  for (let i = 0; i < designs.length; i++) {
+    const d = designs[i];
+    if (await prisma.product.findUnique({ where: { code: d.code } })) continue;
+    await prisma.product.create({
+      data: {
+        code: d.code,
+        name: d.name,
+        slug: d.slug,
+        categoryId: bnCat.id,
+        shortDescription: d.shortDescription,
+        description: `${d.shortDescription} Weather-resistant high-resolution outdoor & indoor banner custom designed and printed by SEKAR SWISS in any custom size with reinforced eyelets.`,
+        price: 55,
+        priceType: "FROM",
+        priceUnit: "per banner",
+        minQty: 1,
+        stockMode: "MADE_TO_ORDER",
+        stockQty: 200,
         published: true,
         available: true,
         featured: i < 2,
