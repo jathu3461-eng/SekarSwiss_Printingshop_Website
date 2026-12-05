@@ -46,8 +46,8 @@ export default async function ProductsPage() {
                 <Tilt3D intensity={10} className="h-full rounded-2xl">
                   <div className="card flex h-full flex-col overflow-hidden transition hover:border-amber-400 hover:shadow-card-hover shine-on-hover">
                     <div className="h-1.5 w-full bg-gradient-to-r from-[#fe0000] via-amber-400 to-[#b80000]" />
-                    <Link href={`/category/${c.slug}`} className="aspect-[16/10] overflow-hidden bg-brand-900/10">
-                      <Img src={c.image} alt={c.name} className="h-full w-full object-cover transition duration-500 hover:scale-108" />
+                    <Link href={`/category/${c.slug}`} className="block aspect-[670/474] w-full overflow-hidden bg-neutral-950">
+                      <Img src={c.image} alt={c.name} className="h-full w-full object-contain transition duration-500 hover:scale-[1.03]" />
                     </Link>
                     <div className="flex flex-1 flex-col p-5">
                       <div className="flex items-start justify-between gap-2">

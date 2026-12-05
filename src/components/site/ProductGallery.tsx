@@ -22,7 +22,7 @@ export function ProductGallery({ images, name }: { images: ImageItem[]; name: st
     <div className="perspective-1000">
       <Tilt3D intensity={zoom ? 0 : 8} className="rounded-3xl">
         <div
-          className="group relative aspect-square overflow-hidden rounded-3xl border border-gray-100 bg-brand-50 shadow-card shine-on-hover"
+          className="group relative aspect-[670/474] w-full overflow-hidden rounded-3xl border border-gray-100 bg-neutral-950 shadow-card shine-on-hover"
           onTouchStart={(e) => setTouchStart(e.touches[0].clientX)}
           onTouchEnd={(e) => {
             if (touchStart === null) return;
@@ -39,11 +39,11 @@ export function ProductGallery({ images, name }: { images: ImageItem[]; name: st
             loading="eager"
             onClick={() => setFull(true)}
             className={cn(
-              "h-full w-full cursor-zoom-in object-cover transition duration-500 animate-fade-up",
+              "h-full w-full cursor-zoom-in object-contain transition duration-500 animate-fade-up",
               zoom && "scale-150 cursor-zoom-out",
             )}
           />
-          <div className="absolute right-3 top-3 flex gap-2">
+          <div className="absolute bottom-3 right-3 flex gap-2">
             <button
               onClick={() => setZoom((z) => !z)}
               className="rounded-full bg-white/90 p-2 text-gray-800 shadow hover:bg-white"
@@ -68,7 +68,7 @@ export function ProductGallery({ images, name }: { images: ImageItem[]; name: st
               <button onClick={next} aria-label="Next image" className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full bg-white/90 p-2 shadow hover:bg-white">
                 <ChevronRight className="h-5 w-5" />
               </button>
-              <span className="badge absolute bottom-3 right-3 bg-black/65 text-white">
+              <span className="badge absolute bottom-3 left-3 bg-black/65 text-white">
                 {idx + 1} / {list.length}
               </span>
             </>
@@ -86,11 +86,11 @@ export function ProductGallery({ images, name }: { images: ImageItem[]; name: st
                 setZoom(false);
               }}
               className={cn(
-                "h-20 w-20 shrink-0 overflow-hidden rounded-xl border-2 transition duration-200 hover:-translate-y-0.5",
+                "h-16 aspect-[670/474] shrink-0 overflow-hidden rounded-xl border-2 bg-neutral-950 transition duration-200 hover:-translate-y-0.5",
                 i === idx ? "border-brand-600 ring-2 ring-brand-200" : "border-transparent opacity-70 hover:opacity-100",
               )}
             >
-              <Img src={img.url} alt={img.alt || name} className="h-full w-full object-cover" />
+              <Img src={img.url} alt={img.alt || name} className="h-full w-full object-contain" />
             </button>
           ))}
         </div>

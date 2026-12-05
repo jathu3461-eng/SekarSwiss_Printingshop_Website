@@ -188,7 +188,7 @@ function OrderFormContent() {
             <div className="mt-4 divide-y divide-gray-100">
               {orderItems.map((i) => (
                 <div key={i.key} className="flex items-center gap-3 py-3">
-                  <Img src={i.image} alt={i.name} className="h-14 w-14 rounded-lg object-cover" />
+                  <Img src={i.image} alt={i.name} className="w-20 aspect-[670/474] shrink-0 rounded-lg bg-neutral-950 object-contain" />
                   <div className="flex-1 text-sm">
                     <p className="font-semibold text-gray-900">{i.name}</p>
                     <p className="text-xs text-gray-500">

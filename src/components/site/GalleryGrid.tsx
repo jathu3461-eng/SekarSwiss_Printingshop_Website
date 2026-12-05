@@ -13,16 +13,16 @@ export function GalleryGrid({ items }: { items: Item[] }) {
 
   return (
     <>
-      <div className="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
+      <div className="mt-8 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
         {items.map((img, i) => (
-          <Reveal3D key={img.id} delay={(i % 4) * 70}>
+          <Reveal3D key={img.id} delay={(i % 3) * 70}>
             <Tilt3D intensity={10} className="rounded-2xl">
               <button
                 onClick={() => setActive(img)}
                 className="card group w-full overflow-hidden text-left transition hover:shadow-card-hover shine-on-hover"
               >
-                <div className="aspect-square overflow-hidden bg-brand-50">
-                  <Img src={img.url} alt={img.caption || "Printing sample"} className="h-full w-full object-cover transition duration-500 group-hover:scale-108" />
+                <div className="aspect-[670/474] w-full overflow-hidden bg-neutral-950">
+                  <Img src={img.url} alt={img.caption || "Printing sample"} className="h-full w-full object-contain transition duration-500 group-hover:scale-[1.03]" />
                 </div>
                 {img.caption && <p className="p-3 text-xs font-medium text-gray-700">{img.caption}</p>}
               </button>

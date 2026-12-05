@@ -58,8 +58,8 @@ export default async function EditProductPage({ params }: { params: Promise<{ id
           <div className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-4">
             {product.images.map((img) => (
               <div key={img.id} className="overflow-hidden rounded-xl border border-gray-200 bg-white">
-                <div className="relative aspect-square bg-brand-50">
-                  <Img src={img.url} alt={img.alt} className="h-full w-full object-cover" />
+                <div className="relative aspect-[670/474] bg-neutral-950">
+                  <Img src={img.url} alt={img.alt} className="h-full w-full object-contain" />
                   {img.isMain && (
                     <span className="badge absolute left-2 top-2 bg-brand-600 text-white">Main</span>
                   )}

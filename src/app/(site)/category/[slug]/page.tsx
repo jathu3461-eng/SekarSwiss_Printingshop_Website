@@ -58,7 +58,7 @@ export default async function CategoryPage({ params }: { params: Promise<{ slug:
             {category.image && (
               <div className="md:col-span-4">
                 <Tilt3D intensity={12} className="rounded-2xl">
-                  <Img src={category.image} alt={category.name} className="h-48 w-full rounded-2xl border-2 border-amber-300/50 object-cover shadow-2xl" />
+                  <Img src={category.image} alt={category.name} className="aspect-[670/474] w-full rounded-2xl border-2 border-amber-300/50 bg-neutral-950 object-contain shadow-2xl" />
                 </Tilt3D>
               </div>
             )}
@@ -81,8 +81,8 @@ export default async function CategoryPage({ params }: { params: Promise<{ slug:
                     className="card group flex h-full flex-col overflow-hidden transition hover:border-amber-400 hover:shadow-card-hover shine-on-hover"
                   >
                     <div className="h-1.5 w-full bg-gradient-to-r from-[#fe0000] via-amber-400 to-[#b80000]" />
-                    <div className="aspect-square overflow-hidden bg-brand-900/10">
-                      <Img src={sub.image || category.image} alt={sub.name} className="h-full w-full object-cover transition duration-500 group-hover:scale-110" />
+                    <div className="aspect-[670/474] w-full overflow-hidden bg-neutral-950">
+                      <Img src={sub.image || category.image} alt={sub.name} className="h-full w-full object-contain transition duration-500 group-hover:scale-[1.03]" />
                     </div>
                     <div className="flex flex-1 flex-col p-4 text-center">
                       <h3 className="font-serif text-base font-bold text-gray-900 group-hover:text-brand-600 sm:text-lg">

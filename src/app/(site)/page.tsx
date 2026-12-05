@@ -82,8 +82,8 @@ export default async function HomePage() {
                 >
                   <div className={`h-1.5 w-full bg-gradient-to-r ${CAT_ACCENTS[idx % CAT_ACCENTS.length]}`} />
                   <div className="flex w-full flex-1 flex-col items-center p-4">
-                    <div className="aspect-square w-full overflow-hidden rounded-2xl shadow-md">
-                      <Img src={c.image} alt={c.name} className="h-full w-full object-cover transition duration-500 group-hover:scale-110" />
+                    <div className="aspect-[670/474] w-full overflow-hidden rounded-2xl bg-neutral-950 shadow-md">
+                      <Img src={c.image} alt={c.name} className="h-full w-full object-contain transition duration-500 group-hover:scale-[1.03]" />
                     </div>
                     <h3 className="mt-3 font-serif text-base font-bold text-gray-900 group-hover:text-brand-600 sm:text-lg">
                       {c.name}

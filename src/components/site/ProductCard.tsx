@@ -70,11 +70,11 @@ export function ProductCard({ product }: { product: ProductCardData }) {
     <Tilt3D intensity={12} className="h-full rounded-2xl">
       <div className="card group flex h-full flex-col overflow-hidden transition duration-300 hover:border-amber-400 hover:shadow-card-hover shine-on-hover">
         <div className="h-1.5 w-full bg-gradient-to-r from-[#fe0000] via-amber-400 to-[#b80000]" />
-        <Link href={`/product/${product.slug}`} className="relative aspect-square overflow-hidden bg-brand-900/5">
+        <Link href={`/product/${product.slug}`} className="relative block aspect-[670/474] w-full overflow-hidden bg-neutral-950">
           <Img
             src={mainImg}
             alt={product.name}
-            className="h-full w-full object-cover transition duration-500 group-hover:scale-110"
+            className="h-full w-full object-contain transition duration-500 group-hover:scale-[1.03]"
           />
           {!orderable ? (
             <span className="badge absolute left-2.5 top-2.5 bg-gray-900/90 text-white">Out of stock</span>
@@ -83,13 +83,17 @@ export function ProductCard({ product }: { product: ProductCardData }) {
               Featured
             </span>
           ) : null}
-          <span className="badge absolute right-2.5 top-2.5 bg-white/95 text-brand-700 shadow backdrop-blur">{product.code}</span>
         </Link>
 
         <div className="flex flex-1 flex-col bg-gradient-to-b from-white to-[#fff8f6] p-3.5 sm:p-4">
-          <p className="text-[11px] font-semibold uppercase tracking-wide text-amber-700">
-            {product.subcategory?.name || product.category.name}
-          </p>
+          <div className="flex items-center justify-between gap-2">
+            <p className="truncate text-[11px] font-semibold uppercase tracking-wide text-amber-700">
+              {product.subcategory?.name || product.category.name}
+            </p>
+            <span className="shrink-0 rounded-md bg-brand-50 px-1.5 py-0.5 font-mono text-[10px] font-bold text-brand-700">
+              {product.code}
+            </span>
+          </div>
           <Link href={`/product/${product.slug}`} className="mt-1 line-clamp-2 font-semibold text-gray-900 hover:text-brand-600">
             {product.name}
           </Link>

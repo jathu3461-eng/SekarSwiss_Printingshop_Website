@@ -39,8 +39,8 @@ export default function CartPage() {
         <div className="space-y-4 lg:col-span-8">
           {items.map((item) => (
             <div key={item.key} className="card flex flex-col gap-4 p-4 sm:flex-row sm:items-center">
-              <Link href={`/product/${item.slug}`} className="h-24 w-24 shrink-0 overflow-hidden rounded-xl bg-brand-50">
-                <Img src={item.image} alt={item.name} className="h-full w-full object-cover" />
+              <Link href={`/product/${item.slug}`} className="w-32 aspect-[670/474] shrink-0 overflow-hidden rounded-xl bg-neutral-950">
+                <Img src={item.image} alt={item.name} className="h-full w-full object-contain" />
               </Link>
               <div className="flex-1">
                 <p className="text-xs text-gray-400">{item.code}</p>
