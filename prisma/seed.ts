@@ -167,6 +167,7 @@ async function main() {
   await seedVisitingCards();
   await seedArangetram();
   await seedBanners();
+  await seedBooks();
 }
 
 async function seedBirthdayCards() {
@@ -992,6 +993,85 @@ async function seedBanners() {
         minQty: 1,
         stockMode: "MADE_TO_ORDER",
         stockQty: 200,
+        published: true,
+        available: true,
+        featured: i < 2,
+        options,
+        sortOrder: i + 1,
+        images: {
+          create: { url: d.image, alt: d.name, isMain: true, sortOrder: 1 },
+        },
+      },
+    });
+  }
+}
+
+async function seedBooks() {
+  const bkCat = await prisma.category.findFirst({
+    where: { OR: [{ slug: "books" }, { name: "Books" }] },
+  });
+  if (!bkCat) return;
+
+  if (!bkCat.image || bkCat.image.includes("placeholder") || bkCat.image.includes("/images/seed/")) {
+    await prisma.category.update({
+      where: { id: bkCat.id },
+      data: { image: "/images/books/book-01.jpg" },
+    });
+  }
+
+  const options = JSON.stringify([
+    { name: "Binding", values: ["Perfect Bound (Softcover)", "Saddle-Stitched Booklet", "Hardcover Case Bound"] },
+    { name: "Size", values: ["A4 (210 × 297 mm)", "A5 (148 × 210 mm)", "B5 Custom"] },
+  ]);
+
+  const designs = [
+    {
+      code: "SS-BK-001",
+      name: "Neuchâtel Tamil School 15th Anniversary Souvenir Book",
+      slug: "neuchatel-tamil-school-15th-anniversary-souvenir-book",
+      shortDescription: "Golden Thiruvalluvar & Swiss Alps Tamil Education Service anniversary souvenir book.",
+      image: "/images/books/book-01.jpg",
+    },
+    {
+      code: "SS-BK-002",
+      name: "Lenzburg Tamil School 10th Anniversary Magazine",
+      slug: "lenzburg-tamil-school-10th-anniversary-magazine",
+      shortDescription: "Bright yellow, orange & red Tamil school 10th anniversary special magazine.",
+      image: "/images/books/book-02.jpg",
+    },
+    {
+      code: "SS-BK-003",
+      name: "IITA Fine Arts Syllabus Book",
+      slug: "iita-fine-arts-syllabus-book",
+      shortDescription: "Saffron orange Carnatic music, Miruthangam & Bharatanatyam official syllabus book.",
+      image: "/images/books/book-03.jpg",
+    },
+    {
+      code: "SS-BK-004",
+      name: "Muththamil Vizha Special Souvenir Book",
+      slug: "muththamil-vizha-special-souvenir-book",
+      shortDescription: "Classic cream & maroon Poorna Kumbam and Parai cultural souvenir book.",
+      image: "/images/books/book-04.jpg",
+    },
+  ];
+
+  for (let i = 0; i < designs.length; i++) {
+    const d = designs[i];
+    if (await prisma.product.findUnique({ where: { code: d.code } })) continue;
+    await prisma.product.create({
+      data: {
+        code: d.code,
+        name: d.name,
+        slug: d.slug,
+        categoryId: bkCat.id,
+        shortDescription: d.shortDescription,
+        description: `${d.shortDescription} Full-colour or monochrome offset book printing by SEKAR SWISS with custom cover design, Tamil & English typesetting, and durable perfect or hardcover binding.`,
+        price: 12,
+        priceType: "FROM",
+        priceUnit: "per book",
+        minQty: 50,
+        stockMode: "MADE_TO_ORDER",
+        stockQty: 1000,
         published: true,
         available: true,
         featured: i < 2,
