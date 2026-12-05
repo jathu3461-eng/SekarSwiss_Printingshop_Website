@@ -13,7 +13,7 @@ export default async function GalleryPage() {
         <div className="container-x text-center animate-fade-up">
           <span className="badge bg-amber-300 text-[#3b0008]">Showcase</span>
           <h1 className="mt-2 font-serif text-3xl font-extrabold sm:text-4xl">Our Printing Gallery</h1>
-          <p className="mt-2 text-sm text-rose-100">Recent invitation cards, flyers, gift bags and custom prints.</p>
+          <p className="mt-2 text-sm text-rose-100">Birthday cards, flyers, visiting cards, Arangetram, banners, books, Kalvettu &amp; roll-up standees.</p>
         </div>
       </section>
 

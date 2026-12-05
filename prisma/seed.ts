@@ -170,6 +170,7 @@ async function main() {
   await seedBooks();
   await seedKalvettu();
   await seedRollups();
+  await seedGalleryFromProducts();
 }
 
 async function seedBirthdayCards() {
@@ -1242,6 +1243,42 @@ async function seedRollups() {
         },
       },
     });
+  }
+}
+
+async function seedGalleryFromProducts() {
+  await prisma.galleryImage.deleteMany({
+    where: { url: { startsWith: "/images/seed/" } },
+  });
+
+  const existing = await prisma.galleryImage.findMany({ select: { url: true } });
+  const existingUrls = new Set(existing.map((g) => g.url));
+
+  const products = await prisma.product.findMany({
+    where: { published: true },
+    include: {
+      category: { select: { name: true, sortOrder: true } },
+      images: { orderBy: [{ isMain: "desc" }, { sortOrder: "asc" }] },
+    },
+    orderBy: [{ category: { sortOrder: "asc" } }, { sortOrder: "asc" }],
+  });
+
+  const toCreate: { url: string; caption: string; sortOrder: number }[] = [];
+  let sortOrder = existing.length + 1;
+
+  for (const p of products) {
+    const imgUrl = p.images[0]?.url;
+    if (!imgUrl || imgUrl.startsWith("/images/seed/") || existingUrls.has(imgUrl)) continue;
+    existingUrls.add(imgUrl);
+    toCreate.push({
+      url: imgUrl,
+      caption: `${p.category.name} — ${p.name}`,
+      sortOrder: sortOrder++,
+    });
+  }
+
+  if (toCreate.length > 0) {
+    await prisma.galleryImage.createMany({ data: toCreate });
   }
 }
 
