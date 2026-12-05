@@ -163,6 +163,7 @@ async function main() {
   }
 
   await seedBirthdayCards();
+  await seedFlyers();
 }
 
 async function seedBirthdayCards() {
@@ -346,6 +347,162 @@ async function seedBirthdayCards() {
         published: true,
         available: true,
         featured: i < 4,
+        options,
+        sortOrder: i + 1,
+        images: {
+          create: { url: d.image, alt: d.name, isMain: true, sortOrder: 1 },
+        },
+      },
+    });
+  }
+}
+
+async function seedFlyers() {
+  const flyerCat = await prisma.category.findFirst({
+    where: { OR: [{ slug: "flyer" }, { name: "Flyer" }] },
+  });
+  if (!flyerCat) return;
+
+  if (!flyerCat.image || flyerCat.image.includes("placeholder") || flyerCat.image.includes("/images/seed/")) {
+    await prisma.category.update({
+      where: { id: flyerCat.id },
+      data: { image: "/images/flyers/flyer-01.jpg" },
+    });
+  }
+
+  const options = JSON.stringify([
+    { name: "Size", values: ["A5 (148 × 210 mm)", "A4 (210 × 297 mm)", "DL (99 × 210 mm)"] },
+    { name: "Paper Finish", values: ["170gsm Glossy", "170gsm Matt", "250gsm Art Board"] },
+  ]);
+
+  const designs = [
+    {
+      code: "SS-FL-001",
+      name: "Generali Insurance Services Flyer",
+      slug: "generali-insurance-services-flyer",
+      shortDescription: "Blue Tamil & German insurance promotional flyer design.",
+      image: "/images/flyers/flyer-01.jpg",
+    },
+    {
+      code: "SS-FL-002",
+      name: "V.S.K Motors Car Garage & VIP Card Flyer",
+      slug: "vsk-motors-car-garage-vip-card-flyer",
+      shortDescription: "Green & red German auto service and spring offer promotional flyer.",
+      image: "/images/flyers/flyer-02.jpg",
+    },
+    {
+      code: "SS-FL-003",
+      name: "Jeevan Textiles Fashion & Saree Shop Flyer",
+      slug: "jeevan-textiles-fashion-saree-shop-flyer",
+      shortDescription: "Colourful Tamil boutique, saree shop & tailoring grand opening flyer.",
+      image: "/images/flyers/flyer-03.jpg",
+    },
+    {
+      code: "SS-FL-004",
+      name: "Crystal Creations Wedding Stage Decor Flyer",
+      slug: "crystal-creations-wedding-stage-decor-flyer",
+      shortDescription: "Purple & gold Tamil wedding stage decoration and catering flyer.",
+      image: "/images/flyers/flyer-04.jpg",
+    },
+    {
+      code: "SS-FL-005",
+      name: "Swiss Iniya Geetham Music Concert Flyer",
+      slug: "swiss-iniya-geetham-music-concert-flyer",
+      shortDescription: "Vibrant purple live Tamil musical evening and concert event flyer.",
+      image: "/images/flyers/flyer-05.jpg",
+    },
+    {
+      code: "SS-FL-006",
+      name: "Amudhamalai Cultural Dance Show Flyer",
+      slug: "amudhamalai-cultural-dance-show-flyer",
+      shortDescription: "Black & gold Tamil cultural dance and stage performance flyer.",
+      image: "/images/flyers/flyer-06.jpg",
+    },
+    {
+      code: "SS-FL-007",
+      name: "Pretty Swiss LED Board Product Flyer",
+      slug: "pretty-swiss-led-board-product-flyer",
+      shortDescription: "Pink & cyan German LED display board product promotion flyer.",
+      image: "/images/flyers/flyer-07.jpg",
+    },
+    {
+      code: "SS-FL-008",
+      name: "Coiffeur Salon Vinoj Barber Shop Flyer",
+      slug: "coiffeur-salon-vinoj-barber-shop-flyer",
+      shortDescription: "Green & cream Tamil hair salon and barber shop opening flyer.",
+      image: "/images/flyers/flyer-08.jpg",
+    },
+    {
+      code: "SS-FL-009",
+      name: "Amma's Food Restaurant & Catering Flyer",
+      slug: "ammas-food-restaurant-catering-flyer",
+      shortDescription: "Gold & maroon Sri Lankan and South Indian restaurant menu flyer.",
+      image: "/images/flyers/flyer-09.jpg",
+    },
+    {
+      code: "SS-FL-010",
+      name: "Amudhamalai Classical Dance Festival Flyer",
+      slug: "amudhamalai-classical-dance-festival-flyer",
+      shortDescription: "Vibrant lotus & Bharatanatyam classical dance festival event flyer.",
+      image: "/images/flyers/flyer-10.jpg",
+    },
+    {
+      code: "SS-FL-011",
+      name: "Ponmaalai Pozhuthu Classical Event Flyer",
+      slug: "ponmaalai-pozhuthu-classical-event-flyer",
+      shortDescription: "Cream & gold Tamil music and Bharatanatyam programme event flyer.",
+      image: "/images/flyers/flyer-11.jpg",
+    },
+    {
+      code: "SS-FL-012",
+      name: "Bharatanatyam Dance Exam & Event Flyer",
+      slug: "bharatanatyam-dance-exam-event-flyer",
+      shortDescription: "Black & gold ornamental Nataraja and classical dance event flyer.",
+      image: "/images/flyers/flyer-12.jpg",
+    },
+    {
+      code: "SS-FL-013",
+      name: "Spice Inn South Indian Restaurant Flyer",
+      slug: "spice-inn-south-indian-restaurant-flyer",
+      shortDescription: "Deep green & red South Indian restaurant menu and special offers flyer.",
+      image: "/images/flyers/flyer-13.jpg",
+    },
+    {
+      code: "SS-FL-014",
+      name: "Restaurant Pasta Rada Food & Curry Flyer",
+      slug: "restaurant-pasta-rada-food-curry-flyer",
+      shortDescription: "Warm yellow & green Swiss-Tamil restaurant and takeaway promo flyer.",
+      image: "/images/flyers/flyer-14.jpg",
+    },
+    {
+      code: "SS-FL-015",
+      name: "Herzliche Einladung Dankesfest Event Flyer",
+      slug: "herzliche-einladung-dankesfest-event-flyer",
+      shortDescription: "Warm gold & maroon German-Tamil thanksgiving festival invitation flyer.",
+      image: "/images/flyers/flyer-15.jpg",
+    },
+  ];
+
+  for (let i = 0; i < designs.length; i++) {
+    const d = designs[i];
+    if (await prisma.product.findUnique({ where: { code: d.code } })) continue;
+    await prisma.product.create({
+      data: {
+        code: d.code,
+        name: d.name,
+        slug: d.slug,
+        categoryId: flyerCat.id,
+        shortDescription: d.shortDescription,
+        description: `${d.shortDescription} Custom designed and full-colour offset printed by SEKAR SWISS in Tamil, German, or English on premium glossy or matt art paper.`,
+        price: 0.35,
+        priceType: "FROM",
+        priceUnit: "per flyer",
+        minQty: 250,
+        stockMode: "MADE_TO_ORDER",
+        stockQty: 2000,
+        published: true,
+        available: true,
+        featured: i < 2,
         options,
         sortOrder: i + 1,
         images: {
