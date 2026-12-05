@@ -289,6 +289,41 @@ async function seedBirthdayCards() {
       shortDescription: "Elegant purple-blue piano wave & balloons 18th birthday card.",
       image: "/images/birthday/bday-15.jpg",
     },
+    {
+      code: "SS-BD-016",
+      name: "Purple & Turquoise Balloons 9th Birthday Card",
+      slug: "purple-turquoise-balloons-9th-birthday-card",
+      shortDescription: "Vibrant purple & turquoise balloons with 3-tier birthday cake design.",
+      image: "/images/birthday/bday-16.jpg",
+    },
+    {
+      code: "SS-BD-017",
+      name: "Golden Yellow Baby Photo 1st Birthday Card",
+      slug: "golden-yellow-baby-photo-1st-birthday-card",
+      shortDescription: "Bright golden yellow 1st birthday card with custom baby photo & cake.",
+      image: "/images/birthday/bday-17.jpg",
+    },
+    {
+      code: "SS-BD-018",
+      name: "Portrait Sky Blue Balloons 18th Birthday Card",
+      slug: "portrait-sky-blue-balloons-18th-birthday-card",
+      shortDescription: "Vertical sky-blue balloons & festive confetti 18th birthday card.",
+      image: "/images/birthday/bday-18.jpg",
+    },
+    {
+      code: "SS-BD-019",
+      name: "Aqua & Pink Football Balloons 18th Birthday Card",
+      slug: "aqua-pink-football-balloons-18th-birthday-card",
+      shortDescription: "Fresh aqua & pink balloons with football theme 18th birthday card.",
+      image: "/images/birthday/bday-19.jpg",
+    },
+    {
+      code: "SS-BD-020",
+      name: "Blue 3-Tier Cake Multi-Photo Birthday Card",
+      slug: "blue-3-tier-cake-multi-photo-birthday-card",
+      shortDescription: "Custom 3-photo birthday cake card ideal for siblings or milestone ages.",
+      image: "/images/birthday/bday-20.jpg",
+    },
   ];
 
   for (let i = 0; i < designs.length; i++) {
