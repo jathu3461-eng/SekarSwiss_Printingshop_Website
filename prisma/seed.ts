@@ -32,11 +32,8 @@ async function main() {
     await prisma.setting.upsert({ where: { key }, update: {}, create: { key, value } });
   }
 
-  // Only seed catalog if empty so admin edits are never wiped
-  if ((await prisma.category.count()) > 0) {
-    console.log("Catalog already exists, skipping catalog seed.");
-    return;
-  }
+  // Only seed initial catalog if empty so admin edits are never wiped
+  if ((await prisma.category.count()) === 0) {
 
   // 8 Main Categories
   const cats = [
@@ -162,7 +159,166 @@ async function main() {
     ],
   });
 
-  console.log("Seeded SEKAR SWISS database successfully.");
+  console.log("Seeded initial SEKAR SWISS catalog.");
+  }
+
+  await seedBirthdayCards();
+}
+
+async function seedBirthdayCards() {
+  const bdayCat = await prisma.category.findFirst({
+    where: { OR: [{ slug: "birthday-card" }, { name: "Birthday Card" }] },
+  });
+  if (!bdayCat) return;
+
+  if (!bdayCat.image || bdayCat.image.includes("placeholder")) {
+    await prisma.category.update({
+      where: { id: bdayCat.id },
+      data: { image: "/images/birthday/bday-01.jpg" },
+    });
+  }
+
+  const options = JSON.stringify([
+    { name: "Paper Finish", values: ["350gsm Matt", "350gsm Glossy", "Silk Laminated"] },
+    { name: "Language", values: ["Tamil", "English", "Tamil + English"] },
+  ]);
+
+  const designs = [
+    {
+      code: "SS-BD-001",
+      name: "Blue Bird & Balloons Birthday Card",
+      slug: "blue-bird-balloons-birthday-card",
+      shortDescription: "Cute blue bird carrying an envelope with colourful balloons.",
+      image: "/images/birthday/bday-01.jpg",
+    },
+    {
+      code: "SS-BD-002",
+      name: "Minions & Football 10th Birthday Card",
+      slug: "minions-football-10th-birthday-card",
+      shortDescription: "Fun yellow Minions & cake theme ideal for 10th birthday celebrations.",
+      image: "/images/birthday/bday-02.jpg",
+    },
+    {
+      code: "SS-BD-003",
+      name: "Mickey Mouse 1st Birthday Card",
+      slug: "mickey-mouse-1st-birthday-card",
+      shortDescription: "Classic blue & gold Mickey Mouse first birthday invitation card.",
+      image: "/images/birthday/bday-03.jpg",
+    },
+    {
+      code: "SS-BD-004",
+      name: "Pink Balloons & Gifts Birthday Card",
+      slug: "pink-balloons-gifts-birthday-card",
+      shortDescription: "Vibrant pink floral lace & gift box birthday invitation in Tamil.",
+      image: "/images/birthday/bday-04.jpg",
+    },
+    {
+      code: "SS-BD-005",
+      name: "Blue Football & Confetti 18th Birthday Card",
+      slug: "blue-football-confetti-18th-birthday-card",
+      shortDescription: "Sporty blue confetti & football design for 18th birthday parties.",
+      image: "/images/birthday/bday-05.jpg",
+    },
+    {
+      code: "SS-BD-006",
+      name: "Sky Blue Cake & Party Hats 1st Birthday Card",
+      slug: "sky-blue-cake-hats-1st-birthday-card",
+      shortDescription: "Cheerful sky-blue cake, candle & party hats 1st birthday card.",
+      image: "/images/birthday/bday-06.jpg",
+    },
+    {
+      code: "SS-BD-007",
+      name: "Luxury White Sports Car 18th Birthday Card",
+      slug: "luxury-white-sports-car-18th-birthday-card",
+      shortDescription: "Modern blue & silver luxury sports car 18th birthday invitation.",
+      image: "/images/birthday/bday-07.jpg",
+    },
+    {
+      code: "SS-BD-008",
+      name: "Custom Photo & Piano Balloons Birthday Card",
+      slug: "custom-photo-piano-balloons-birthday-card",
+      shortDescription: "Personalised photo birthday invitation with piano keys & balloons.",
+      image: "/images/birthday/bday-08.jpg",
+    },
+    {
+      code: "SS-BD-009",
+      name: "Green Football Field 18th Birthday Card",
+      slug: "green-football-field-18th-birthday-card",
+      shortDescription: "Fresh green football pitch & stars 18th birthday invitation.",
+      image: "/images/birthday/bday-09.jpg",
+    },
+    {
+      code: "SS-BD-010",
+      name: "Sky Clouds & Balloons 10th Birthday Card",
+      slug: "sky-clouds-balloons-10th-birthday-card",
+      shortDescription: "Bright clouds, confetti & colourful balloons 10th birthday invite.",
+      image: "/images/birthday/bday-10.jpg",
+    },
+    {
+      code: "SS-BD-011",
+      name: "Guitar & Piano Music Birthday Card",
+      slug: "guitar-piano-music-birthday-card",
+      shortDescription: "Musical guitar, piano & notes theme birthday invitation card.",
+      image: "/images/birthday/bday-11.jpg",
+    },
+    {
+      code: "SS-BD-012",
+      name: "Purple Cake & Football Birthday Card",
+      slug: "purple-cake-football-birthday-card",
+      shortDescription: "Purple celebration cake, gifts & football birthday invitation.",
+      image: "/images/birthday/bday-12.jpg",
+    },
+    {
+      code: "SS-BD-013",
+      name: "Custom Photo & Balloons 18th Birthday Card",
+      slug: "custom-photo-balloons-18th-birthday-card",
+      shortDescription: "Custom child/teen photo birthday invitation with balloons & cake.",
+      image: "/images/birthday/bday-13.jpg",
+    },
+    {
+      code: "SS-BD-014",
+      name: "Blue Sports Car & Balloons 10th Birthday Card",
+      slug: "blue-sports-car-balloons-10th-birthday-card",
+      shortDescription: "Blue Mercedes sports car & birthday cake 10th birthday card.",
+      image: "/images/birthday/bday-14.jpg",
+    },
+    {
+      code: "SS-BD-015",
+      name: "Purple-Blue Piano & Balloons 18th Birthday Card",
+      slug: "purple-blue-piano-balloons-18th-birthday-card",
+      shortDescription: "Elegant purple-blue piano wave & balloons 18th birthday card.",
+      image: "/images/birthday/bday-15.jpg",
+    },
+  ];
+
+  for (let i = 0; i < designs.length; i++) {
+    const d = designs[i];
+    if (await prisma.product.findUnique({ where: { code: d.code } })) continue;
+    await prisma.product.create({
+      data: {
+        code: d.code,
+        name: d.name,
+        slug: d.slug,
+        categoryId: bdayCat.id,
+        shortDescription: d.shortDescription,
+        description: `${d.shortDescription} Custom printed by SEKAR SWISS on premium 350gsm card board with Tamil, English, or bilingual wording and personalised photos/details.`,
+        price: 2.5,
+        priceType: "FROM",
+        priceUnit: "per card",
+        minQty: 25,
+        stockMode: "MADE_TO_ORDER",
+        stockQty: 500,
+        published: true,
+        available: true,
+        featured: i < 4,
+        options,
+        sortOrder: i + 1,
+        images: {
+          create: { url: d.image, alt: d.name, isMain: true, sortOrder: 1 },
+        },
+      },
+    });
+  }
 }
 
 main()
