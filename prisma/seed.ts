@@ -169,6 +169,7 @@ async function main() {
   await seedBanners();
   await seedBooks();
   await seedKalvettu();
+  await seedRollups();
 }
 
 async function seedBirthdayCards() {
@@ -1159,6 +1160,78 @@ async function seedKalvettu() {
         minQty: 50,
         stockMode: "MADE_TO_ORDER",
         stockQty: 500,
+        published: true,
+        available: true,
+        featured: i < 2,
+        options,
+        sortOrder: i + 1,
+        images: {
+          create: { url: d.image, alt: d.name, isMain: true, sortOrder: 1 },
+        },
+      },
+    });
+  }
+}
+
+async function seedRollups() {
+  const ruCat = await prisma.category.findFirst({
+    where: { OR: [{ slug: "rollup" }, { name: "Rollup" }] },
+  });
+  if (!ruCat) return;
+
+  if (!ruCat.image || ruCat.image.includes("placeholder") || ruCat.image.includes("/images/seed/")) {
+    await prisma.category.update({
+      where: { id: ruCat.id },
+      data: { image: "/images/rollup/rollup-02.jpg" },
+    });
+  }
+
+  const options = JSON.stringify([
+    { name: "Size", values: ["85 × 200 cm (Standard)", "100 × 200 cm (Wide)", "120 × 200 cm (XL)"] },
+    { name: "Stand Type", values: ["Aluminium Standard + Carry Bag", "Deluxe Heavy Base + Carry Bag"] },
+  ]);
+
+  const designs = [
+    {
+      code: "SS-RU-001",
+      name: "Cocktail & Bar Event Roll-Up Standee",
+      slug: "cocktail-bar-event-rollup-standee",
+      shortDescription: "Vibrant purple & gold cocktail bar and party event roll-up display standee.",
+      image: "/images/rollup/rollup-01.jpg",
+    },
+    {
+      code: "SS-RU-002",
+      name: "Apiraa Textile Fashion & Saree Roll-Up Set",
+      slug: "apiraa-textile-fashion-saree-rollup-set",
+      shortDescription: "Colourful boutique, kids wear and saree shop portable roll-up display standee.",
+      image: "/images/rollup/rollup-02.jpg",
+    },
+    {
+      code: "SS-RU-003",
+      name: "Gaanavi Aishvini Wedding Decor Roll-Up Standee",
+      slug: "gaanavi-aishvini-wedding-decor-rollup-standee",
+      shortDescription: "Royal peacock & purple Tamil wedding stage decoration showcase roll-up standee.",
+      image: "/images/rollup/rollup-03.jpg",
+    },
+  ];
+
+  for (let i = 0; i < designs.length; i++) {
+    const d = designs[i];
+    if (await prisma.product.findUnique({ where: { code: d.code } })) continue;
+    await prisma.product.create({
+      data: {
+        code: d.code,
+        name: d.name,
+        slug: d.slug,
+        categoryId: ruCat.id,
+        shortDescription: d.shortDescription,
+        description: `${d.shortDescription} High-resolution anti-curl full-colour roll-up banner printed by SEKAR SWISS, supplied complete with portable aluminium stand and padded carry bag.`,
+        price: 89,
+        priceType: "FROM",
+        priceUnit: "per standee",
+        minQty: 1,
+        stockMode: "MADE_TO_ORDER",
+        stockQty: 150,
         published: true,
         available: true,
         featured: i < 2,
