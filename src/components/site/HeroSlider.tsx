@@ -4,7 +4,6 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { ArrowRight, ChevronLeft, ChevronRight, Sparkles } from "lucide-react";
 import { Img } from "@/components/ui/Img";
-import { Tilt3D } from "@/components/ui/Tilt3D";
 import { cn } from "@/lib/utils";
 
 type Slide = {
@@ -105,32 +104,6 @@ export function HeroSlider({ slides }: { slides: Slide[] }) {
             ))}
           </div>
         </div>
-
-        {/* Interactive 3D glassmorphic slide selector cards on right bottom */}
-        {slides.length > 1 && (
-          <div className="flex items-end justify-start gap-2.5 md:col-span-5 md:justify-end">
-            {slides.map((s, idx) => (
-              <Tilt3D key={s.id} intensity={14} className="rounded-xl">
-                <button
-                  onClick={() => setI(idx)}
-                  aria-label={`View slide ${idx + 1}: ${s.title}`}
-                  className={cn(
-                    "group relative overflow-hidden rounded-xl border-2 transition-all duration-300",
-                    idx === i
-                      ? "h-16 w-24 border-amber-300 shadow-xl shadow-black/50 scale-105 sm:h-20 sm:w-28"
-                      : "h-14 w-20 border-white/30 opacity-70 hover:opacity-100 sm:h-16 sm:w-24",
-                  )}
-                >
-                  <Img src={s.image} alt={s.title} className="h-full w-full object-cover" />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent" />
-                  <span className="absolute bottom-1 left-1.5 right-1.5 truncate text-left text-[10px] font-semibold text-white">
-                    {s.title}
-                  </span>
-                </button>
-              </Tilt3D>
-            ))}
-          </div>
-        )}
       </div>
 
       {slides.length > 1 && (
