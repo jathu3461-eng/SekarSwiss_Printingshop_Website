@@ -165,6 +165,7 @@ async function main() {
   await seedBirthdayCards();
   await seedFlyers();
   await seedVisitingCards();
+  await seedArangetram();
 }
 
 async function seedBirthdayCards() {
@@ -790,6 +791,120 @@ async function seedVisitingCards() {
         minQty: 250,
         stockMode: "MADE_TO_ORDER",
         stockQty: 5000,
+        published: true,
+        available: true,
+        featured: i < 2,
+        options,
+        sortOrder: i + 1,
+        images: {
+          create: { url: d.image, alt: d.name, isMain: true, sortOrder: 1 },
+        },
+      },
+    });
+  }
+}
+
+async function seedArangetram() {
+  const arCat = await prisma.category.findFirst({
+    where: { OR: [{ slug: "arangetram" }, { name: "Arangetram" }] },
+  });
+  if (!arCat) return;
+
+  if (!arCat.image || arCat.image.includes("placeholder") || arCat.image.includes("/images/seed/")) {
+    await prisma.category.update({
+      where: { id: arCat.id },
+      data: { image: "/images/arangetram/arangetram-03.jpg" },
+    });
+  }
+
+  const options = JSON.stringify([
+    { name: "Format", values: ["Invitation Card", "Folded Programme Booklet", "Full Souvenir Magazine"] },
+    { name: "Paper Finish", values: ["350gsm Silk Laminated", "350gsm Matt Gold Foil", "300gsm Textured Art Card"] },
+  ]);
+
+  const designs = [
+    {
+      code: "SS-AR-001",
+      name: "Temple Corridor Bharatanatyam Arangetram Booklet",
+      slug: "temple-corridor-bharatanatyam-arangetram-booklet",
+      shortDescription: "Warm brown & gold temple pillar Bharatanatyam Arangetram programme cover.",
+      image: "/images/arangetram/arangetram-01.jpg",
+    },
+    {
+      code: "SS-AR-002",
+      name: "Royal Blue & Peacock Feather Arangetram Card",
+      slug: "royal-blue-peacock-feather-arangetram-card",
+      shortDescription: "Deep royal blue, gold peacock feathers & Nataraja Arangetram invitation.",
+      image: "/images/arangetram/arangetram-02.jpg",
+    },
+    {
+      code: "SS-AR-003",
+      name: "Crimson & Gold Nataraja Bharatanatyam Invitation",
+      slug: "crimson-gold-nataraja-bharatanatyam-invitation",
+      shortDescription: "Traditional maroon & golden paisley border Bharatanatyam ceremony invitation.",
+      image: "/images/arangetram/arangetram-03.jpg",
+    },
+    {
+      code: "SS-AR-004",
+      name: "Saffron Temple Veena Arangetram Invitation",
+      slug: "saffron-temple-veena-arangetram-invitation",
+      shortDescription: "Warm saffron-orange temple corridor Veena Arangetram invitation card.",
+      image: "/images/arangetram/arangetram-04.jpg",
+    },
+    {
+      code: "SS-AR-005",
+      name: "Royal Blue Gopuram Violin Arangetram Card",
+      slug: "royal-blue-gopuram-violin-arangetram-card",
+      shortDescription: "Serene blue temple gopuram & Lord Ganesha Violin Arangetram invitation.",
+      image: "/images/arangetram/arangetram-05.jpg",
+    },
+    {
+      code: "SS-AR-006",
+      name: "Black & Gold Floral Border Arangetram Card",
+      slug: "black-gold-floral-border-arangetram-card",
+      shortDescription: "Luxury dark olive & gold ornamental Nataraja Bharatanatyam invitation.",
+      image: "/images/arangetram/arangetram-06.jpg",
+    },
+    {
+      code: "SS-AR-007",
+      name: "Nallur Temple Miruthangam Arangetram Card",
+      slug: "nallur-temple-miruthangam-arangetram-card",
+      shortDescription: "Warm orange & maroon temple backdrop Miruthangam Arangetram invitation.",
+      image: "/images/arangetram/arangetram-07.jpg",
+    },
+    {
+      code: "SS-AR-008",
+      name: "Saffron Temple Vocal Arangetram Card",
+      slug: "saffron-temple-vocal-arangetram-card",
+      shortDescription: "Vibrant saffron & gold temple lamp Carnatic vocal (Vaipattu) Arangetram card.",
+      image: "/images/arangetram/arangetram-08.jpg",
+    },
+    {
+      code: "SS-AR-009",
+      name: "Golden Yellow Nataraja Bharatanatyam Card",
+      slug: "golden-yellow-nataraja-bharatanatyam-card",
+      shortDescription: "Bright golden yellow & purple temple Bharatanatyam Arangetram invitation.",
+      image: "/images/arangetram/arangetram-09.jpg",
+    },
+  ];
+
+  for (let i = 0; i < designs.length; i++) {
+    const d = designs[i];
+    if (await prisma.product.findUnique({ where: { code: d.code } })) continue;
+    await prisma.product.create({
+      data: {
+        code: d.code,
+        name: d.name,
+        slug: d.slug,
+        categoryId: arCat.id,
+        shortDescription: d.shortDescription,
+        description: `${d.shortDescription} Custom designed and printed by SEKAR SWISS with your artist photos, Tamil & English programme wording, and luxury laminated or gold-foil finishes.`,
+        price: 3.5,
+        priceType: "FROM",
+        priceUnit: "per card",
+        minQty: 50,
+        stockMode: "MADE_TO_ORDER",
+        stockQty: 500,
         published: true,
         available: true,
         featured: i < 2,
