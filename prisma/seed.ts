@@ -168,6 +168,7 @@ async function main() {
   await seedArangetram();
   await seedBanners();
   await seedBooks();
+  await seedKalvettu();
 }
 
 async function seedBirthdayCards() {
@@ -1072,6 +1073,92 @@ async function seedBooks() {
         minQty: 50,
         stockMode: "MADE_TO_ORDER",
         stockQty: 1000,
+        published: true,
+        available: true,
+        featured: i < 2,
+        options,
+        sortOrder: i + 1,
+        images: {
+          create: { url: d.image, alt: d.name, isMain: true, sortOrder: 1 },
+        },
+      },
+    });
+  }
+}
+
+async function seedKalvettu() {
+  const kvCat = await prisma.category.findFirst({
+    where: { OR: [{ slug: "kalvettu" }, { name: "Kalvettu" }] },
+  });
+  if (!kvCat) return;
+
+  if (!kvCat.image || kvCat.image.includes("placeholder") || kvCat.image.includes("/images/seed/")) {
+    await prisma.category.update({
+      where: { id: kvCat.id },
+      data: { image: "/images/kalvettu/kalvettu-01.jpg" },
+    });
+  }
+
+  const options = JSON.stringify([
+    { name: "Format", values: ["Memorial Booklet (Ninaivu Malar)", "Folded Kalvettu Card", "Framed Tribute Print"] },
+    { name: "Paper Finish", values: ["300gsm Glossy Art Cover", "300gsm Matt Laminated Cover", "Textured Cream Card"] },
+  ]);
+
+  const designs = [
+    {
+      code: "SS-KV-001",
+      name: "Royal Blue Lord Ganesha & Lotus Kalvettu Booklet",
+      slug: "royal-blue-lord-ganesha-lotus-kalvettu-booklet",
+      shortDescription: "Respectful navy blue Lord Ganesha, pink lotus and peacock feather memorial souvenir booklet.",
+      image: "/images/kalvettu/kalvettu-01.jpg",
+    },
+    {
+      code: "SS-KV-002",
+      name: "Nallur Temple & Saffron Kalvettu Memorial Booklet",
+      slug: "nallur-temple-saffron-kalvettu-memorial-booklet",
+      shortDescription: "Traditional sky blue & saffron Nallur temple gopuram remembrance souvenir booklet.",
+      image: "/images/kalvettu/kalvettu-02.jpg",
+    },
+    {
+      code: "SS-KV-003",
+      name: "Lord Murugan & Floral Garland Kalvettu Booklet",
+      slug: "lord-murugan-floral-garland-kalvettu-booklet",
+      shortDescription: "Serene purple & blue Lord Murugan with floral garland 31st-day memorial booklet.",
+      image: "/images/kalvettu/kalvettu-03.jpg",
+    },
+    {
+      code: "SS-KV-004",
+      name: "Sky Blue Lord Ganesha & Roses Kalvettu Booklet",
+      slug: "sky-blue-lord-ganesha-roses-kalvettu-booklet",
+      shortDescription: "Peaceful sky blue Lord Ganesha with rose garland remembrance souvenir booklet.",
+      image: "/images/kalvettu/kalvettu-04.jpg",
+    },
+    {
+      code: "SS-KV-005",
+      name: "Crimson & Gold Temple Ganesha Kalvettu Booklet",
+      slug: "crimson-gold-temple-ganesha-kalvettu-booklet",
+      shortDescription: "Classic maroon, gold & temple arch Lord Ganesha memorial souvenir booklet.",
+      image: "/images/kalvettu/kalvettu-05.jpg",
+    },
+  ];
+
+  for (let i = 0; i < designs.length; i++) {
+    const d = designs[i];
+    if (await prisma.product.findUnique({ where: { code: d.code } })) continue;
+    await prisma.product.create({
+      data: {
+        code: d.code,
+        name: d.name,
+        slug: d.slug,
+        categoryId: kvCat.id,
+        shortDescription: d.shortDescription,
+        description: `${d.shortDescription} Respectfully designed and printed with fast turnaround by SEKAR SWISS in Tamil & English, including photo retouching, tributes, and family messages.`,
+        price: 4.5,
+        priceType: "FROM",
+        priceUnit: "per booklet",
+        minQty: 50,
+        stockMode: "MADE_TO_ORDER",
+        stockQty: 500,
         published: true,
         available: true,
         featured: i < 2,
