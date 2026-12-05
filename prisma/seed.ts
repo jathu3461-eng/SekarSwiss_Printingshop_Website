@@ -164,6 +164,7 @@ async function main() {
 
   await seedBirthdayCards();
   await seedFlyers();
+  await seedVisitingCards();
 }
 
 async function seedBirthdayCards() {
@@ -675,6 +676,120 @@ async function seedFlyers() {
         minQty: 250,
         stockMode: "MADE_TO_ORDER",
         stockQty: 2000,
+        published: true,
+        available: true,
+        featured: i < 2,
+        options,
+        sortOrder: i + 1,
+        images: {
+          create: { url: d.image, alt: d.name, isMain: true, sortOrder: 1 },
+        },
+      },
+    });
+  }
+}
+
+async function seedVisitingCards() {
+  const vcCat = await prisma.category.findFirst({
+    where: { OR: [{ slug: "visiting-card" }, { name: "Visiting Card" }] },
+  });
+  if (!vcCat) return;
+
+  if (!vcCat.image || vcCat.image.includes("placeholder") || vcCat.image.includes("/images/seed/")) {
+    await prisma.category.update({
+      where: { id: vcCat.id },
+      data: { image: "/images/visiting-cards/vc-01.jpg" },
+    });
+  }
+
+  const options = JSON.stringify([
+    { name: "Finish", values: ["350gsm Matt Laminated", "350gsm Glossy Laminated", "400gsm Luxury Silk", "Spot UV / Gold Foil"] },
+    { name: "Sides", values: ["Single-Sided", "Double-Sided"] },
+  ]);
+
+  const designs = [
+    {
+      code: "SS-VC-001",
+      name: "Vakeesan Wedding Service Visiting Card",
+      slug: "vakeesan-wedding-service-visiting-card",
+      shortDescription: "Cream & maroon wedding decoration photo showcase business card.",
+      image: "/images/visiting-cards/vc-01.jpg",
+    },
+    {
+      code: "SS-VC-002",
+      name: "V.S.K Motors Automotive Visiting Card",
+      slug: "vsk-motors-automotive-visiting-card",
+      shortDescription: "Gold & navy blue car garage and auto sales business card.",
+      image: "/images/visiting-cards/vc-02.jpg",
+    },
+    {
+      code: "SS-VC-003",
+      name: "Alpina Salat Sauce Food Brand Visiting Card",
+      slug: "alpina-salat-sauce-food-brand-visiting-card",
+      shortDescription: "Vibrant fresh salad and red food brand promotional business card.",
+      image: "/images/visiting-cards/vc-03.jpg",
+    },
+    {
+      code: "SS-VC-004",
+      name: "Coiffeur Salon Vinoj Barber Visiting Card",
+      slug: "coiffeur-salon-vinoj-barber-visiting-card",
+      shortDescription: "Clean sky-blue & red bilingual Tamil-German hair salon business card.",
+      image: "/images/visiting-cards/vc-04.jpg",
+    },
+    {
+      code: "SS-VC-005",
+      name: "Spice Inn Restaurant Visiting Card",
+      slug: "spice-inn-restaurant-visiting-card",
+      shortDescription: "Deep green & gold Sri Lankan and Indian restaurant business card.",
+      image: "/images/visiting-cards/vc-05.jpg",
+    },
+    {
+      code: "SS-VC-006",
+      name: "Asian's Food Market Grocery Visiting Card",
+      slug: "asians-food-market-grocery-visiting-card",
+      shortDescription: "Warm yellow & maroon bilingual Tamil-German Asian supermarket card.",
+      image: "/images/visiting-cards/vc-06.jpg",
+    },
+    {
+      code: "SS-VC-007",
+      name: "Secret Beauty by Marigona Salon Visiting Card",
+      slug: "secret-beauty-by-marigona-salon-visiting-card",
+      shortDescription: "Elegant white & gold-bordered classic beauty studio business card.",
+      image: "/images/visiting-cards/vc-07.jpg",
+    },
+    {
+      code: "SS-VC-008",
+      name: "DJ Mike Party Event Management Visiting Card",
+      slug: "dj-mike-party-event-management-visiting-card",
+      shortDescription: "Lime green & black DJ and party event management business card.",
+      image: "/images/visiting-cards/vc-08.jpg",
+    },
+    {
+      code: "SS-VC-009",
+      name: "Onix Fashion Boutique Visiting Card",
+      slug: "onix-fashion-boutique-visiting-card",
+      shortDescription: "Modern white, magenta & purple fashion boutique visiting card.",
+      image: "/images/visiting-cards/vc-09.jpg",
+    },
+  ];
+
+  for (let i = 0; i < designs.length; i++) {
+    const d = designs[i];
+    if (await prisma.product.findUnique({ where: { code: d.code } })) continue;
+    await prisma.product.create({
+      data: {
+        code: d.code,
+        name: d.name,
+        slug: d.slug,
+        categoryId: vcCat.id,
+        shortDescription: d.shortDescription,
+        description: `${d.shortDescription} Custom designed and sharp full-colour printed by SEKAR SWISS on durable 350gsm–400gsm card stock with matt, glossy, or luxury finishes.`,
+        price: 45,
+        priceType: "FROM",
+        priceUnit: "per 250 cards",
+        minQty: 250,
+        stockMode: "MADE_TO_ORDER",
+        stockQty: 5000,
         published: true,
         available: true,
         featured: i < 2,
