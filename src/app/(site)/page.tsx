@@ -72,9 +72,9 @@ export default async function HomePage() {
           </p>
         </Reveal3D>
 
-        <div className="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
+        <div className="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
           {categories.map((c, idx) => (
-            <Reveal3D key={c.id} delay={(idx % 5) * 70}>
+            <Reveal3D key={c.id} delay={(idx % 4) * 70}>
               <Tilt3D intensity={13} className="h-full rounded-2xl">
                 <Link
                   href={`/category/${c.slug}`}
