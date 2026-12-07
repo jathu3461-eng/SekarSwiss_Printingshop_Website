@@ -170,6 +170,7 @@ async function main() {
   await seedBooks();
   await seedKalvettu();
   await seedRollups();
+  await seedGiftBags();
   await seedGalleryFromProducts();
 }
 
@@ -1233,6 +1234,131 @@ async function seedRollups() {
         minQty: 1,
         stockMode: "MADE_TO_ORDER",
         stockQty: 150,
+        published: true,
+        available: true,
+        featured: i < 2,
+        options,
+        sortOrder: i + 1,
+        images: {
+          create: { url: d.image, alt: d.name, isMain: true, sortOrder: 1 },
+        },
+      },
+    });
+  }
+}
+
+async function seedGiftBags() {
+  let gbCat = await prisma.category.findFirst({
+    where: { OR: [{ slug: "gift-bags" }, { name: "Gift Bags" }] },
+  });
+  if (!gbCat) {
+    gbCat = await prisma.category.create({
+      data: {
+        name: "Gift Bags",
+        slug: "gift-bags",
+        description: "Luxury Tamil & English wedding, return-gift & ceremony bags with rope handles and gold foil finishes.",
+        image: "/images/gift-bags/gb-01.jpg",
+        sortOrder: 9,
+        active: true,
+        showOnHome: true,
+      },
+    });
+  } else {
+    const updateData: { active: boolean; showOnHome: boolean; sortOrder: number; image?: string } = {
+      active: true,
+      showOnHome: true,
+      sortOrder: 9,
+    };
+    if (!gbCat.image || gbCat.image.includes("placeholder") || gbCat.image.includes("/images/seed/")) {
+      updateData.image = "/images/gift-bags/gb-01.jpg";
+    }
+    gbCat = await prisma.category.update({ where: { id: gbCat.id }, data: updateData });
+  }
+
+  const oldSeedProducts = await prisma.product.findMany({
+    where: { categoryId: gbCat.id, published: true, NOT: { code: { startsWith: "SS-GB-" } } },
+    include: { images: true },
+  });
+  for (const op of oldSeedProducts) {
+    if (op.images.length === 0 || op.images.every((img) => img.url.startsWith("/images/seed/"))) {
+      await prisma.product.update({ where: { id: op.id }, data: { published: false, available: false } });
+    }
+  }
+
+  const options = JSON.stringify([
+    { name: "Size", values: ["Medium (22 × 30 × 10 cm)", "Large (26 × 35 × 12 cm)", "Extra Large (32 × 42 × 12 cm)"] },
+    { name: "Finish", values: ["250gsm Gloss Laminated + Rope Handle", "300gsm Matt Laminated + Gold Foil"] },
+  ]);
+
+  const designs = [
+    {
+      code: "SS-GB-001",
+      name: "Pink Lotus & Welcome Dancers Gift Bag (GB 2991)",
+      slug: "pink-lotus-welcome-dancers-gift-bag",
+      shortDescription: "Soft pink lotus and traditional Tamil welcome ceremony return-gift bag.",
+      image: "/images/gift-bags/gb-01.jpg",
+    },
+    {
+      code: "SS-GB-002",
+      name: "Emerald Green & Royal Peacock Gift Bag",
+      slug: "emerald-green-royal-peacock-gift-bag",
+      shortDescription: "Deep forest green & gold paisley Tamil welcome peacock ceremony gift bag.",
+      image: "/images/gift-bags/gb-02.jpg",
+    },
+    {
+      code: "SS-GB-003",
+      name: "Golden Yellow Lord Ganesha & Temple Gift Bag",
+      slug: "golden-yellow-lord-ganesha-temple-gift-bag",
+      shortDescription: "Auspicious yellow & crimson temple Lord Ganesha wedding return-gift bag.",
+      image: "/images/gift-bags/gb-03.jpg",
+    },
+    {
+      code: "SS-GB-004",
+      name: "Royal Crimson & Gold Foil Ganesha Gift Bag",
+      slug: "royal-crimson-gold-foil-ganesha-gift-bag",
+      shortDescription: "Rich red & metallic gold floral border Lord Ganesha thank-you gift bag.",
+      image: "/images/gift-bags/gb-04.jpg",
+    },
+    {
+      code: "SS-GB-005",
+      name: "Royal Blue & Gold Floral Welcome Gift Bag",
+      slug: "royal-blue-gold-floral-welcome-gift-bag",
+      shortDescription: "Deep sapphire blue damask & golden floral Welcome luxury wedding gift bag.",
+      image: "/images/gift-bags/gb-05.jpg",
+    },
+    {
+      code: "SS-GB-006",
+      name: "Maroon Namaste & Vilakku Welcome Gift Bag",
+      slug: "maroon-namaste-vilakku-welcome-gift-bag",
+      shortDescription: "Traditional maroon damask with folded hands, oil lamp and Tamil welcome gift bag.",
+      image: "/images/gift-bags/gb-06.jpg",
+    },
+    {
+      code: "SS-GB-007",
+      name: "Crimson Bride & Groom Silhouette Welcome Gift Bag",
+      slug: "crimson-bride-groom-silhouette-welcome-gift-bag",
+      shortDescription: "Elegant red floral damask & gold-foil bride and groom Welcome wedding gift bag.",
+      image: "/images/gift-bags/gb-07.jpg",
+    },
+  ];
+
+  for (let i = 0; i < designs.length; i++) {
+    const d = designs[i];
+    if (await prisma.product.findUnique({ where: { code: d.code } })) continue;
+    await prisma.product.create({
+      data: {
+        code: d.code,
+        name: d.name,
+        slug: d.slug,
+        categoryId: gbCat.id,
+        shortDescription: d.shortDescription,
+        description: `${d.shortDescription} Durable laminated return-gift bag printed by SEKAR SWISS with strong rope handles and optional custom names or event details.`,
+        price: 1.8,
+        priceType: "FROM",
+        priceUnit: "per bag",
+        minQty: 50,
+        stockMode: "MADE_TO_ORDER",
+        stockQty: 1000,
         published: true,
         available: true,
         featured: i < 2,
