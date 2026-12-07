@@ -171,6 +171,7 @@ async function main() {
   await seedKalvettu();
   await seedRollups();
   await seedGiftBags();
+  await seedWeddingInvitations();
   await seedGalleryFromProducts();
 }
 
@@ -1356,6 +1357,170 @@ async function seedGiftBags() {
         price: 1.8,
         priceType: "FROM",
         priceUnit: "per bag",
+        minQty: 50,
+        stockMode: "MADE_TO_ORDER",
+        stockQty: 1000,
+        published: true,
+        available: true,
+        featured: i < 2,
+        options,
+        sortOrder: i + 1,
+        images: {
+          create: { url: d.image, alt: d.name, isMain: true, sortOrder: 1 },
+        },
+      },
+    });
+  }
+}
+
+async function seedWeddingInvitations() {
+  let wdCat = await prisma.category.findFirst({
+    where: { OR: [{ slug: "wedding-invitation" }, { name: "Wedding Invitation" }] },
+  });
+  if (!wdCat) {
+    wdCat = await prisma.category.create({
+      data: {
+        name: "Wedding Invitation",
+        slug: "wedding-invitation",
+        description: "Luxury Tamil & English wedding & reception invitation cards with laser-cut, gold foil and matching envelopes.",
+        image: "/images/wedding/wd-12.jpg",
+        sortOrder: 10,
+        active: true,
+        showOnHome: true,
+      },
+    });
+  } else {
+    const updateData: { active: boolean; showOnHome: boolean; sortOrder: number; image?: string } = {
+      active: true,
+      showOnHome: true,
+      sortOrder: 10,
+    };
+    if (!wdCat.image || wdCat.image.includes("placeholder") || wdCat.image.includes("/images/seed/")) {
+      updateData.image = "/images/wedding/wd-12.jpg";
+    }
+    wdCat = await prisma.category.update({ where: { id: wdCat.id }, data: updateData });
+  }
+
+  const options = JSON.stringify([
+    { name: "Language", values: ["Tamil", "English", "Tamil + English", "German / French + Tamil"] },
+    { name: "Finish", values: ["350gsm Gold Foil", "Laser-Cut Gatefold + Envelope", "350gsm Silk Laminated + Envelope"] },
+  ]);
+
+  const designs = [
+    {
+      code: "SS-WD-001",
+      name: "Royal Navy Blue Chandelier & Couple Wedding Card",
+      slug: "royal-navy-blue-chandelier-couple-wedding-card",
+      shortDescription: "Deep royal blue damask with chandelier motif and bride & groom reception card.",
+      image: "/images/wedding/wd-01.jpg",
+    },
+    {
+      code: "SS-WD-002",
+      name: "Royal Purple & Gold Chandelier Wedding Card",
+      slug: "royal-purple-gold-chandelier-wedding-card",
+      shortDescription: "Rich imperial purple & metallic gold chandelier couple wedding reception card.",
+      image: "/images/wedding/wd-02.jpg",
+    },
+    {
+      code: "SS-WD-003",
+      name: "Crimson Red & Gold Chandelier Wedding Card",
+      slug: "crimson-red-gold-chandelier-wedding-card",
+      shortDescription: "Classic bridal crimson & gold chandelier couple silhouette wedding reception card.",
+      image: "/images/wedding/wd-03.jpg",
+    },
+    {
+      code: "SS-WD-004",
+      name: "Emerald Green & Gold Chandelier Wedding Card",
+      slug: "emerald-green-gold-chandelier-wedding-card",
+      shortDescription: "Regal emerald green & gold chandelier couple silhouette wedding reception card.",
+      image: "/images/wedding/wd-04.jpg",
+    },
+    {
+      code: "SS-WD-005",
+      name: "Crimson & Gold Monogram Damask Wedding Card",
+      slug: "crimson-gold-monogram-damask-wedding-card",
+      shortDescription: "Luxury crimson red & gold damask couple monogram with Ganesha motif wedding card.",
+      image: "/images/wedding/wd-05.jpg",
+    },
+    {
+      code: "SS-WD-006",
+      name: "Royal Blue & Gold Monogram Damask Wedding Card",
+      slug: "royal-blue-gold-monogram-damask-wedding-card",
+      shortDescription: "Deep sapphire blue & gold damask couple monogram with Ganesha motif wedding card.",
+      image: "/images/wedding/wd-06.jpg",
+    },
+    {
+      code: "SS-WD-007",
+      name: "Peacock Teal & Gold Monogram Damask Wedding Card",
+      slug: "peacock-teal-gold-monogram-damask-wedding-card",
+      shortDescription: "Modern peacock teal & gold damask couple monogram with Ganesha motif wedding card.",
+      image: "/images/wedding/wd-07.jpg",
+    },
+    {
+      code: "SS-WD-008",
+      name: "Forest Green & Gold Monogram Damask Wedding Card",
+      slug: "forest-green-gold-monogram-damask-wedding-card",
+      shortDescription: "Rich emerald green & gold damask couple monogram with Ganesha motif wedding card.",
+      image: "/images/wedding/wd-08.jpg",
+    },
+    {
+      code: "SS-WD-009",
+      name: "Traditional Tamil Couple & Map Wedding Card",
+      slug: "traditional-tamil-couple-map-wedding-card",
+      shortDescription: "Classic traditional Tamil bride & groom holding hands with heart motif wedding card.",
+      image: "/images/wedding/wd-09.jpg",
+    },
+    {
+      code: "SS-WD-010",
+      name: "Emerald Green & Gold Foil Ganesha Wedding Card",
+      slug: "emerald-green-gold-foil-ganesha-wedding-card",
+      shortDescription: "Horizontal emerald green damask with gold-foil Ganesha emblem & floral corner wedding card.",
+      image: "/images/wedding/wd-10.jpg",
+    },
+    {
+      code: "SS-WD-011",
+      name: "Ivory & Gold Calendar Save-the-Date Wedding Card",
+      slug: "ivory-gold-calendar-save-the-date-wedding-card",
+      shortDescription: "Soft pastel ivory & gold damask monogram wedding invitation with heart-marked date calendar.",
+      image: "/images/wedding/wd-11.jpg",
+    },
+    {
+      code: "SS-WD-012",
+      name: "Ruby Laser-Cut Ganesha Wedding Card (WD-PC 3004)",
+      slug: "ruby-laser-cut-ganesha-wedding-card-3004",
+      shortDescription: "Luxury ruby magenta & gold laser-cut jaali Ganesha wedding card with matching envelope.",
+      image: "/images/wedding/wd-12.jpg",
+    },
+    {
+      code: "SS-WD-013",
+      name: "Burgundy Laser-Cut Arch & Couple Card (WD-PC 3005)",
+      slug: "burgundy-laser-cut-arch-couple-card-3005",
+      shortDescription: "Royal burgundy & gold laser-cut peacock arch & couple wedding card with gold envelope.",
+      image: "/images/wedding/wd-13.jpg",
+    },
+    {
+      code: "SS-WD-014",
+      name: "Royal Magenta Ganesha & Melam Wedding Card (WD-PC 3006)",
+      slug: "royal-magenta-ganesha-melam-wedding-card-3006",
+      shortDescription: "Traditional magenta & gold Lord Ganesha, Nadaswaram & Kuthuvilakku wedding card with envelope.",
+      image: "/images/wedding/wd-14.jpg",
+    },
+  ];
+
+  for (let i = 0; i < designs.length; i++) {
+    const d = designs[i];
+    if (await prisma.product.findUnique({ where: { code: d.code } })) continue;
+    await prisma.product.create({
+      data: {
+        code: d.code,
+        name: d.name,
+        slug: d.slug,
+        categoryId: wdCat.id,
+        shortDescription: d.shortDescription,
+        description: `${d.shortDescription} Custom printed by SEKAR SWISS with your names, Tamil/English/German/French wording, personalised monogram, and matching envelope.`,
+        price: 3.5,
+        priceType: "FROM",
+        priceUnit: "per card",
         minQty: 50,
         stockMode: "MADE_TO_ORDER",
         stockQty: 1000,
