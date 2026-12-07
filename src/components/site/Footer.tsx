@@ -68,8 +68,15 @@ export async function Footer() {
                 <Mail className="h-4 w-4 shrink-0" /> {s.email}
               </a>
             </li>
-            <li className="flex items-start gap-2">
-              <MapPin className="mt-0.5 h-4 w-4 shrink-0" /> {s.address}
+            <li>
+              <a
+                href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(s.address)}`}
+                target="_blank"
+                rel="noreferrer"
+                className="flex items-start gap-2 hover:text-white hover:underline"
+              >
+                <MapPin className="mt-0.5 h-4 w-4 shrink-0" /> {s.address}
+              </a>
             </li>
           </ul>
           <h4 className="mt-5 text-sm font-semibold">Follow Us</h4>

@@ -96,6 +96,7 @@ export default async function AdminSettingsPage({
           <div><label className="label">Currency Label (e.g. Rs. or CHF)</label><input name="currency" defaultValue={s.currency} className="input" /></div>
           <div><label className="label">Delivery Badge Text</label><input name="deliveryNote" defaultValue={s.deliveryNote} className="input" /></div>
           <div><label className="label">Address</label><input name="address" defaultValue={s.address} className="input" /></div>
+          <div><label className="label">Google Maps Embed URL</label><input name="mapEmbed" defaultValue={s.mapEmbed} className="input" placeholder="https://www.google.com/maps?q=...&output=embed" /></div>
           <div><label className="label">Opening Hours</label><input name="openingHours" defaultValue={s.openingHours} className="input" /></div>
           <div><label className="label">Website Domain</label><input name="website" defaultValue={s.website} className="input" /></div>
           <div><label className="label">Facebook URL</label><input name="facebook" defaultValue={s.facebook} className="input" /></div>

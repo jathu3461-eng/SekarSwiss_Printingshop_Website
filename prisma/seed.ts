@@ -22,7 +22,8 @@ async function main() {
     whatsapp: "+41795249585",
     email: "sekarswiss@gmail.com",
     orderEmail: "jathuthana76@gmail.com",
-    address: "2350 Saignelegier, Switzerland",
+    address: "Route de Bâle 87, 2800 Delémont, Switzerland",
+    mapEmbed: "https://www.google.com/maps?q=Route+de+B%C3%A2le+87,+2800+Del%C3%A9mont,+Switzerland&output=embed",
     website: "www.sekarswiss.ch",
     currency: "CHF",
     deliveryNote: "Fast Delivery",
@@ -40,6 +41,14 @@ async function main() {
   await prisma.setting.updateMany({
     where: { key: "email", value: "sekarswiss.ch@gmail.com" },
     data: { value: "sekarswiss@gmail.com" },
+  });
+  await prisma.setting.updateMany({
+    where: { key: "address", value: { in: ["Switzerland", "2350 Saignelegier, Switzerland"] } },
+    data: { value: "Route de Bâle 87, 2800 Delémont, Switzerland" },
+  });
+  await prisma.setting.updateMany({
+    where: { key: "mapEmbed", value: "" },
+    data: { value: "https://www.google.com/maps?q=Route+de+B%C3%A2le+87,+2800+Del%C3%A9mont,+Switzerland&output=embed" },
   });
 
   // Only seed initial catalog if empty so admin edits are never wiped

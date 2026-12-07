@@ -437,7 +437,7 @@ export async function deleteGalleryImageAction(fd: FormData) {
 export async function updateSettingsAction(fd: FormData) {
   await requireAdmin();
   const keys = [
-    "siteName", "tagline", "phone", "whatsapp", "email", "orderEmail", "smtpUser", "address",
+    "siteName", "tagline", "phone", "whatsapp", "email", "orderEmail", "smtpUser", "address", "mapEmbed",
     "website", "currency", "deliveryNote", "openingHours", "facebook", "instagram",
     "youtube", "tiktok", "aboutTitle", "aboutText", "orderNote",
     "bankHolder", "bankName", "bankBranch", "bankAccount", "bankSwift", "bankIban",

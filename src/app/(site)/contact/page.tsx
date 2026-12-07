@@ -1,4 +1,4 @@
-import { Clock, Mail, MapPin, Phone } from "lucide-react";
+import { Clock, ExternalLink, Mail, MapPin, Navigation, Phone } from "lucide-react";
 import { BankInfoCard } from "@/components/site/BankInfoCard";
 import { QuoteForm } from "@/components/site/QuoteForm";
 import { Reveal3D } from "@/components/ui/Reveal3D";
@@ -13,6 +13,10 @@ export const dynamic = "force-dynamic";
 export default async function ContactPage() {
   const s = await getSettings();
   const waHref = whatsappLink(s.whatsapp, `Hello ${s.siteName}, I would like to request a printing quote.`);
+  const encodedAddress = encodeURIComponent(s.address);
+  const mapsSearchUrl = `https://www.google.com/maps/search/?api=1&query=${encodedAddress}`;
+  const mapsDirectionsUrl = `https://www.google.com/maps/dir/?api=1&destination=${encodedAddress}`;
+  const embedSrc = s.mapEmbed || `https://www.google.com/maps?q=${encodedAddress}&output=embed`;
 
   return (
     <div>
@@ -37,9 +41,10 @@ export default async function ContactPage() {
                   <a href={`mailto:${s.email}`} className="flex items-center gap-3 hover:text-white">
                     <Mail className="h-5 w-5 text-amber-300" /> {s.email}
                   </a>
-                  <div className="flex items-start gap-3">
-                    <MapPin className="mt-0.5 h-5 w-5 shrink-0 text-amber-300" /> {s.address}
-                  </div>
+                  <a href={mapsSearchUrl} target="_blank" rel="noreferrer" className="flex items-start gap-3 hover:text-white">
+                    <MapPin className="mt-0.5 h-5 w-5 shrink-0 text-amber-300" />
+                    <span className="underline decoration-amber-300/60 underline-offset-2">{s.address}</span>
+                  </a>
                   <div className="flex items-center gap-3">
                     <Clock className="h-5 w-5 text-amber-300" /> {s.openingHours}
                   </div>
@@ -60,6 +65,43 @@ export default async function ContactPage() {
             <QuoteForm />
           </Reveal3D>
         </div>
+
+        {/* Live Shop Location Map */}
+        <Reveal3D delay={120} className="mt-10">
+          <div className="card overflow-hidden border-amber-200/80 shadow-card">
+            <div className="h-1.5 w-full bg-gradient-to-r from-[#fe0000] via-amber-400 to-[#b80000]" />
+            <div className="flex flex-col justify-between gap-4 border-b border-gray-100 bg-gradient-to-r from-[#fff8f6] to-white p-5 sm:flex-row sm:items-center sm:p-6">
+              <div className="flex items-start gap-3.5">
+                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#fe0000] to-[#990000] text-white shadow">
+                  <MapPin className="h-5 w-5" />
+                </span>
+                <div>
+                  <p className="text-[11px] font-bold uppercase tracking-wider text-brand-700">Visit Our Print Studio</p>
+                  <h2 className="font-serif text-xl font-extrabold text-gray-900 sm:text-2xl">Find SEKAR SWISS</h2>
+                  <p className="mt-0.5 text-sm text-gray-600">{s.address}</p>
+                </div>
+              </div>
+              <div className="flex flex-wrap gap-2.5">
+                <a href={mapsDirectionsUrl} target="_blank" rel="noreferrer" className="btn-primary btn-sm">
+                  <Navigation className="h-4 w-4" /> Get Directions
+                </a>
+                <a href={mapsSearchUrl} target="_blank" rel="noreferrer" className="btn-outline btn-sm">
+                  <ExternalLink className="h-4 w-4" /> Open in Google Maps
+                </a>
+              </div>
+            </div>
+            <div className="relative w-full bg-gray-100">
+              <iframe
+                title="SEKAR SWISS Live Location Map"
+                src={embedSrc}
+                className="h-[360px] w-full border-0 sm:h-[440px]"
+                loading="lazy"
+                referrerPolicy="no-referrer-when-downgrade"
+                allowFullScreen
+              />
+            </div>
+          </div>
+        </Reveal3D>
       </div>
     </div>
   );
