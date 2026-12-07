@@ -172,6 +172,7 @@ async function main() {
   await seedRollups();
   await seedGiftBags();
   await seedWeddingInvitations();
+  await seedPubertyCeremony();
   await seedGalleryFromProducts();
 }
 
@@ -1527,6 +1528,86 @@ async function seedWeddingInvitations() {
         published: true,
         available: true,
         featured: i < 2,
+        options,
+        sortOrder: i + 1,
+        images: {
+          create: { url: d.image, alt: d.name, isMain: true, sortOrder: 1 },
+        },
+      },
+    });
+  }
+}
+
+async function seedPubertyCeremony() {
+  let pcCat = await prisma.category.findFirst({
+    where: { OR: [{ slug: "puberty-ceremony" }, { name: "Puberty Ceremony" }] },
+  });
+  if (!pcCat) {
+    pcCat = await prisma.category.create({
+      data: {
+        name: "Puberty Ceremony",
+        slug: "puberty-ceremony",
+        description: "Traditional Tamil & English Puberty Ceremony (Poopunitha Neerattu Vizha) invitation cards with matching envelopes.",
+        image: "/images/puberty/pc-01.jpg",
+        sortOrder: 11,
+        active: true,
+        showOnHome: true,
+      },
+    });
+  } else {
+    const updateData: { active: boolean; showOnHome: boolean; sortOrder: number; image?: string } = {
+      active: true,
+      showOnHome: true,
+      sortOrder: 11,
+    };
+    if (!pcCat.image || pcCat.image.includes("placeholder") || pcCat.image.includes("/images/seed/")) {
+      updateData.image = "/images/puberty/pc-01.jpg";
+    }
+    pcCat = await prisma.category.update({ where: { id: pcCat.id }, data: updateData });
+  }
+
+  const options = JSON.stringify([
+    { name: "Language", values: ["Tamil", "English", "Tamil + English", "German / French + Tamil"] },
+    { name: "Finish", values: ["350gsm Silk Laminated + Envelope", "350gsm Gold Foil + Envelope", "Die-Cut Gatefold + Envelope"] },
+  ]);
+
+  const designs = [
+    {
+      code: "SS-PC-001",
+      name: "Lavender & Pink Traditional Puberty Ceremony Card (WD-PC 3009)",
+      slug: "lavender-pink-traditional-puberty-ceremony-card-3009",
+      shortDescription: "Traditional lavender & pink Poopunitha Neerattu Vizha invitation with blessing artwork and matching envelope.",
+      image: "/images/puberty/pc-01.jpg",
+    },
+    {
+      code: "SS-PC-002",
+      name: "Antique Gold & Maroon Die-Cut Lotus Ceremony Card (WD-PC 3003)",
+      slug: "antique-gold-maroon-die-cut-lotus-ceremony-card-3003",
+      shortDescription: "Elegant antique gold floral damask with maroon Ganesha emblem, die-cut lotus flap and matching envelope.",
+      image: "/images/puberty/pc-02.jpg",
+    },
+  ];
+
+  for (let i = 0; i < designs.length; i++) {
+    const d = designs[i];
+    if (await prisma.product.findUnique({ where: { code: d.code } })) continue;
+    await prisma.product.create({
+      data: {
+        code: d.code,
+        name: d.name,
+        slug: d.slug,
+        categoryId: pcCat.id,
+        shortDescription: d.shortDescription,
+        description: `${d.shortDescription} Custom printed by SEKAR SWISS with your daughter's name, Tamil/English/German/French wording, ceremony details, and matching envelope.`,
+        price: 3.5,
+        priceType: "FROM",
+        priceUnit: "per card",
+        minQty: 50,
+        stockMode: "MADE_TO_ORDER",
+        stockQty: 1000,
+        published: true,
+        available: true,
+        featured: true,
         options,
         sortOrder: i + 1,
         images: {
