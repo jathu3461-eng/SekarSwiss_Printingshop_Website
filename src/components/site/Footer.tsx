@@ -101,6 +101,21 @@ export async function Footer() {
         </div>
       </div>
 
+      <div className="border-t border-white/15 bg-black/15">
+        <div className="container-x flex flex-col gap-2 py-4 text-xs text-brand-100/90 lg:flex-row lg:items-center lg:justify-between">
+          <div className="font-semibold text-amber-200">
+            Bank Transfer · {s.bankHolder}
+          </div>
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+            <span>{s.bankName}, {s.bankBranch}</span>
+            <span>A/C No: <b className="font-mono text-white">{s.bankAccount}</b></span>
+            <span>SWIFT: <b className="font-mono text-white">{s.bankSwift}</b></span>
+            <span>IBAN: <b className="font-mono text-white">{s.bankIban}</b></span>
+            <a href={`mailto:${s.email}`} className="underline hover:text-white">{s.email}</a>
+          </div>
+        </div>
+      </div>
+
       <div className="border-t border-white/15">
         <div className="container-x flex flex-col items-center justify-between gap-2 py-4 text-xs text-brand-200 sm:flex-row">
           <p>© {new Date().getFullYear()} {s.siteName}. All Rights Reserved.</p>

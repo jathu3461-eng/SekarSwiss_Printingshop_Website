@@ -20,17 +20,27 @@ async function main() {
     tagline: "Your Ideas… Our Print Perfection!",
     phone: "+41 79 524 95 85",
     whatsapp: "+41795249585",
-    email: "sekarswiss.ch@gmail.com",
+    email: "sekarswiss@gmail.com",
     orderEmail: "jathuthana76@gmail.com",
-    address: "Switzerland",
+    address: "2350 Saignelegier, Switzerland",
     website: "www.sekarswiss.ch",
     currency: "CHF",
     deliveryNote: "Fast Delivery",
     openingHours: "Mon – Sat: 9:00 AM – 7:00 PM",
+    bankHolder: "Sekar Offset Printers (P) Ltd",
+    bankName: "Banque Cantonale du Jura",
+    bankBranch: "2350 Saignelegier, Switzerland",
+    bankAccount: "16 550.339.4.85",
+    bankSwift: "BCJUCH 22",
+    bankIban: "CH67 0078 9016 5503 39 485",
   };
   for (const [key, value] of Object.entries(settings)) {
     await prisma.setting.upsert({ where: { key }, update: {}, create: { key, value } });
   }
+  await prisma.setting.updateMany({
+    where: { key: "email", value: "sekarswiss.ch@gmail.com" },
+    data: { value: "sekarswiss@gmail.com" },
+  });
 
   // Only seed initial catalog if empty so admin edits are never wiped
   if ((await prisma.category.count()) === 0) {

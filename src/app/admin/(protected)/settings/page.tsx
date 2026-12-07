@@ -106,6 +106,19 @@ export default async function AdminSettingsPage({
         <div><label className="label">About Us Title</label><input name="aboutTitle" defaultValue={s.aboutTitle} className="input" /></div>
         <div><label className="label">About Us Text</label><textarea name="aboutText" rows={4} defaultValue={s.aboutText} className="input" /></div>
         <div><label className="label">Order Form Disclaimer Note</label><input name="orderNote" defaultValue={s.orderNote} className="input" /></div>
+
+        <div className="border-t border-gray-100 pt-4">
+          <h3 className="font-serif text-base font-bold text-gray-900">Bank Transfer Details</h3>
+          <p className="mb-3 text-xs text-gray-500">Shown on Contact, Checkout, Order Confirmation, Footer and Customer Emails.</p>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div><label className="label">Account Holder</label><input name="bankHolder" defaultValue={s.bankHolder} className="input" /></div>
+            <div><label className="label">Bank Name</label><input name="bankName" defaultValue={s.bankName} className="input" /></div>
+            <div><label className="label">Bank Branch / Address</label><input name="bankBranch" defaultValue={s.bankBranch} className="input" /></div>
+            <div><label className="label">A/C No</label><input name="bankAccount" defaultValue={s.bankAccount} className="input font-mono" /></div>
+            <div><label className="label">SWIFT / BIC</label><input name="bankSwift" defaultValue={s.bankSwift} className="input font-mono" /></div>
+            <div><label className="label">IBAN</label><input name="bankIban" defaultValue={s.bankIban} className="input font-mono" /></div>
+          </div>
+        </div>
         <button className="btn-primary">Save Settings</button>
       </form>
 

@@ -214,6 +214,19 @@ export async function sendOrderEmails(order: OrderForEmail) {
     </div>
     ${itemsTable(order, cur)}
     ${order.notes ? `<h3 style="margin:18px 0 6px;font-size:14px">Your Customisation Notes</h3><div style="white-space:pre-wrap;background:#faf7f7;padding:10px 12px;border-radius:8px;font-size:13px">${esc(order.notes)}</div>` : ""}
+    <div style="background:#fffaf0;border:1px solid #f6d58e;border-radius:10px;padding:14px 16px;margin:18px 0">
+      <div style="font-size:13px;font-weight:bold;color:#8a0000;margin-bottom:8px">Bank Transfer Details (CHF)</div>
+      <table style="font-size:13px;width:100%;border-collapse:collapse">
+        ${detailRow("Account Holder", esc(s.bankHolder))}
+        ${detailRow("Bank", esc(s.bankName))}
+        ${detailRow("Branch", esc(s.bankBranch))}
+        ${detailRow("A/C No", `<b>${esc(s.bankAccount)}</b>`)}
+        ${detailRow("SWIFT / BIC", `<b>${esc(s.bankSwift)}</b>`)}
+        ${detailRow("IBAN", `<b>${esc(s.bankIban)}</b>`)}
+        ${detailRow("Payment Email", `<a href="mailto:${esc(s.email)}" style="color:#E00000">${esc(s.email)}</a>`)}
+      </table>
+      <p style="margin:8px 0 0;font-size:12px;color:#666">Please quote your Order Reference <b>${esc(order.orderNo)}</b> when making a transfer.</p>
+    </div>
     <p style="color:#777;font-size:13px;margin-top:16px">${esc(s.orderNote)}</p>
     <p style="margin-top:20px"><a style="background:#E00000;color:#fff;padding:10px 18px;border-radius:999px;text-decoration:none;font-weight:bold" href="${esc(absolute(`/track?order=${order.orderNo}`))}">Track Your Order</a></p>
     <p style="margin-top:18px;font-size:13px;color:#555">Need help? Call <b>${esc(s.phone)}</b> or reply to this email.</p>`;

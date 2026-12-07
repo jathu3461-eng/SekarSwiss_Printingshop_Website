@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CheckCircle2, PackageSearch } from "lucide-react";
+import { BankInfoCard } from "@/components/site/BankInfoCard";
 import { WhatsAppIcon } from "@/components/ui/icons";
 import { prisma } from "@/lib/db";
 import { getSettings } from "@/lib/settings";
@@ -55,6 +56,10 @@ export default async function OrderSuccessPage({ params }: { params: Promise<{ o
             <span>Estimated Total</span>
             <span className="text-brand-600">{formatPrice(order.estTotal, s.currency)}</span>
           </div>
+        </div>
+
+        <div className="mt-6 text-left">
+          <BankInfoCard bank={s} orderNo={order.orderNo} />
         </div>
 
         <div className="mt-8 flex flex-wrap justify-center gap-3">

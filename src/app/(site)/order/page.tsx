@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
 import { Send, ShoppingBag } from "lucide-react";
+import { BankInfoCard } from "@/components/site/BankInfoCard";
 import { BUY_NOW_KEY, lineTotal, useCart, type CartItem } from "@/components/site/CartProvider";
 import { useSettings } from "@/components/site/SettingsProvider";
 import { Img } from "@/components/ui/Img";
@@ -182,8 +183,8 @@ function OrderFormContent() {
           </button>
         </form>
 
-        <div className="lg:col-span-5">
-          <div className="card sticky top-24 p-6">
+        <div className="space-y-5 lg:col-span-5">
+          <div className="card p-6">
             <h2 className="font-serif text-xl font-bold text-gray-900">Selected Products</h2>
             <div className="mt-4 divide-y divide-gray-100">
               {orderItems.map((i) => (
@@ -207,6 +208,7 @@ function OrderFormContent() {
             </div>
             <p className="mt-2 text-xs text-gray-500">{s.orderNote}</p>
           </div>
+          <BankInfoCard bank={s} compact />
         </div>
       </div>
     </div>

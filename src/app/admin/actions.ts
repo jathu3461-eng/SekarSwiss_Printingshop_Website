@@ -440,6 +440,7 @@ export async function updateSettingsAction(fd: FormData) {
     "siteName", "tagline", "phone", "whatsapp", "email", "orderEmail", "smtpUser", "address",
     "website", "currency", "deliveryNote", "openingHours", "facebook", "instagram",
     "youtube", "tiktok", "aboutTitle", "aboutText", "orderNote",
+    "bankHolder", "bankName", "bankBranch", "bankAccount", "bankSwift", "bankIban",
   ];
   for (const key of keys) {
     if (!fd.has(key)) continue;

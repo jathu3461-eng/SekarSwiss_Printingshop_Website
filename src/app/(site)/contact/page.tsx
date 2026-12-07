@@ -1,4 +1,5 @@
 import { Clock, Mail, MapPin, Phone } from "lucide-react";
+import { BankInfoCard } from "@/components/site/BankInfoCard";
 import { QuoteForm } from "@/components/site/QuoteForm";
 import { Reveal3D } from "@/components/ui/Reveal3D";
 import { Tilt3D } from "@/components/ui/Tilt3D";
@@ -47,6 +48,10 @@ export default async function ContactPage() {
                   <WhatsAppIcon className="h-5 w-5" /> Message Us on WhatsApp
                 </a>
               </div>
+            </Tilt3D>
+
+            <Tilt3D intensity={6} className="rounded-2xl">
+              <BankInfoCard bank={s} />
             </Tilt3D>
           </Reveal3D>
 
