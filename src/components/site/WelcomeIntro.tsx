@@ -8,7 +8,7 @@ export const REPLAY_INTRO_EVENT = "sekar:replay-intro";
 
 type Phase = "entrance" | "running" | "pushing" | "opening" | "reveal" | "craft" | "finale" | "exiting";
 
-const TOTAL_DURATION_MS = 26200;
+const TOTAL_DURATION_MS = 35000;
 
 // In-memory flag only: plays FIRST every time a customer opens or refreshes the website,
 // while avoiding re-triggering during internal client-side navigation back to Home.
@@ -81,7 +81,10 @@ export function WelcomeIntro() {
         return;
       }
 
-      // Start auspicious welcome music immediately (sound & voice ON by default)
+      // Start auspicious welcome music immediately (sound & voice ALWAYS ON by default)
+      audioRef.current.setStateListener((running) => {
+        if (running) setAudioBlocked(false);
+      });
       const started = audioRef.current.start();
       setAudioBlocked(!started);
 
@@ -130,17 +133,22 @@ export function WelcomeIntro() {
           audioRef.current?.speakAd(
             "Over twenty five years of trusted printing excellence in Switzerland... Crafting wedding invitations, birthday cards, flyers, gift bags, and custom prints with perfection.",
           );
-        }, 11200),
+        }, 12200),
       );
       timersRef.current.push(
         window.setTimeout(() => {
           setPhase("finale");
           audioRef.current?.speakAd(
             "Welcome to the best printing shop! Where quality, creativity, and perfection come together... Your ideas, our creativity!",
+            () => {
+              // Wait 1.5s after the last sentence completely finishes speaking before entering homepage
+              timersRef.current.push(window.setTimeout(finishIntro, 1500));
+            },
           );
-        }, 18200),
+        }, 23000),
       );
-      timersRef.current.push(window.setTimeout(finishIntro, 25500));
+      // Generous fallback finish timer (in case voice is muted or browser does not fire onend)
+      timersRef.current.push(window.setTimeout(finishIntro, 35500));
     },
     [clearTimers, finishIntro],
   );
@@ -209,10 +217,14 @@ export function WelcomeIntro() {
     };
     window.addEventListener("keydown", onKey);
     window.addEventListener("pointerdown", onPointer);
+    window.addEventListener("touchstart", onPointer, { passive: true });
+    window.addEventListener("click", onPointer);
     return () => {
       document.body.style.overflow = prevOverflow;
       window.removeEventListener("keydown", onKey);
       window.removeEventListener("pointerdown", onPointer);
+      window.removeEventListener("touchstart", onPointer);
+      window.removeEventListener("click", onPointer);
     };
   }, [visible, finishIntro, muted, audioBlocked]);
 

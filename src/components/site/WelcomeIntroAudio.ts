@@ -12,6 +12,13 @@ export class IntroAudioEngine {
   private musicActive = false;
   private muted = false;
 
+  private onStateChangeCb: ((running: boolean) => void) | null = null;
+
+  /** Optional callback fired whenever AudioContext transitions to running/suspended. */
+  setStateListener(cb: ((running: boolean) => void) | null) {
+    this.onStateChangeCb = cb;
+  }
+
   /** Starts the auspicious welcome music. Returns true if audio is playing immediately (not blocked by browser). */
   start(): boolean {
     this.muted = false;
@@ -27,8 +34,20 @@ export class IntroAudioEngine {
     if (!AudioCtx) return false;
 
     this.ctx = new AudioCtx();
+    this.ctx.onstatechange = () => {
+      if (this.ctx && this.onStateChangeCb) {
+        this.onStateChangeCb(this.ctx.state === "running");
+      }
+    };
     if (this.ctx.state === "suspended") {
-      void this.ctx.resume().catch(() => {});
+      void this.ctx
+        .resume()
+        .then(() => {
+          if (this.ctx && this.onStateChangeCb) {
+            this.onStateChangeCb(this.ctx.state === "running");
+          }
+        })
+        .catch(() => {});
     }
 
     this.master = this.ctx.createGain();
@@ -212,7 +231,7 @@ export class IntroAudioEngine {
   }
 
   /** Speaks a punchy, impressive advertisement-style voiceover line using the best available natural English voice. */
-  speakAd(text: string) {
+  speakAd(text: string, onEnd?: () => void) {
     if (this.muted || typeof window === "undefined" || !("speechSynthesis" in window)) return;
     try {
       const synth = window.speechSynthesis;
@@ -226,6 +245,10 @@ export class IntroAudioEngine {
         utter.rate = 0.84;
         utter.pitch = 1.03;
         utter.volume = 1;
+
+        if (onEnd) {
+          utter.onend = () => onEnd();
+        }
 
         const voices = synth.getVoices();
         if (voices.length > 0) {
