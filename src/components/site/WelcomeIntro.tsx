@@ -4,12 +4,15 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { FastForward, Sparkles, Volume2, VolumeX } from "lucide-react";
 import { IntroAudioEngine } from "./WelcomeIntroAudio";
 
-const SESSION_KEY = "sekar_swiss_intro_seen";
 export const REPLAY_INTRO_EVENT = "sekar:replay-intro";
 
 type Phase = "entrance" | "running" | "pushing" | "opening" | "reveal" | "finale" | "exiting";
 
 const TOTAL_DURATION_MS = 15000;
+
+// In-memory flag only: plays FIRST every time a customer opens or refreshes the website,
+// while avoiding re-triggering during internal client-side navigation back to Home.
+let playedOnThisLoad = false;
 
 type Particle = {
   x: number;
@@ -21,10 +24,12 @@ type Particle = {
   twinkle: number;
   phase: number;
   star: boolean;
+  tint: "gold" | "crimson";
 };
 
 export function WelcomeIntro() {
-  const [visible, setVisible] = useState(false);
+  // Start visible immediately on fresh page load so there is zero flash of homepage before the intro
+  const [visible, setVisible] = useState(() => !playedOnThisLoad);
   const [phase, setPhase] = useState<Phase>("entrance");
   const [muted, setMuted] = useState(true);
   const [reducedMotion, setReducedMotion] = useState(false);
@@ -45,17 +50,13 @@ export function WelcomeIntro() {
 
   const finishIntro = useCallback(() => {
     clearTimers();
-    try {
-      sessionStorage.setItem(SESSION_KEY, "1");
-    } catch {
-      // ignore storage errors in private mode
-    }
+    playedOnThisLoad = true;
     setPhase("exiting");
     audioRef.current?.stop();
     setMuted(true);
     const id = window.setTimeout(() => {
       setVisible(false);
-    }, 650);
+    }, 700);
     timersRef.current.push(id);
   }, [clearTimers]);
 
@@ -70,29 +71,29 @@ export function WelcomeIntro() {
         return;
       }
 
-      // 15-second choreographed cinematic sequence
+      // 15-second choreographed cinematic experience
       setPhase("entrance");
-      timersRef.current.push(window.setTimeout(() => setPhase("running"), 1600));
-      timersRef.current.push(window.setTimeout(() => setPhase("pushing"), 4200));
+      timersRef.current.push(window.setTimeout(() => setPhase("running"), 1300));
+      timersRef.current.push(window.setTimeout(() => setPhase("pushing"), 4000));
       timersRef.current.push(
         window.setTimeout(() => {
           setPhase("opening");
           audioRef.current?.playRevealChord();
-        }, 5100),
+        }, 4950),
       );
-      timersRef.current.push(window.setTimeout(() => setPhase("reveal"), 6400));
+      timersRef.current.push(window.setTimeout(() => setPhase("reveal"), 6250));
       timersRef.current.push(
         window.setTimeout(() => {
           setPhase("finale");
           audioRef.current?.playRevealChord();
-        }, 10600),
+        }, 10500),
       );
       timersRef.current.push(window.setTimeout(finishIntro, 14300));
     },
     [clearTimers, finishIntro],
   );
 
-  // Initial session check + Replay event listener
+  // Always play first on fresh website open + listen for Replay button
   useEffect(() => {
     const prefersReduced =
       typeof window !== "undefined" &&
@@ -100,14 +101,8 @@ export function WelcomeIntro() {
       window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     setReducedMotion(prefersReduced);
 
-    let alreadySeen = false;
-    try {
-      alreadySeen = sessionStorage.getItem(SESSION_KEY) === "1";
-    } catch {
-      alreadySeen = false;
-    }
-
-    if (!alreadySeen) {
+    if (!playedOnThisLoad) {
+      playedOnThisLoad = true;
       startSequence(prefersReduced);
     }
 
@@ -137,7 +132,7 @@ export function WelcomeIntro() {
     };
   }, [visible, finishIntro]);
 
-  // Subtle floating golden particles & sparkles canvas
+  // Floating golden & warm-crimson sparkle particle system
   useEffect(() => {
     if (!visible || reducedMotion) return;
     const canvas = canvasRef.current;
@@ -161,33 +156,35 @@ export function WelcomeIntro() {
       const h = window.innerHeight;
       if (burst) {
         const angle = Math.random() * Math.PI * 2;
-        const speed = 0.35 + Math.random() * 1.1;
+        const speed = 0.4 + Math.random() * 1.2;
         return {
-          x: w / 2 + (Math.random() - 0.5) * 120,
-          y: h / 2 + (Math.random() - 0.5) * 140,
+          x: w / 2 + (Math.random() - 0.5) * 140,
+          y: h / 2 + (Math.random() - 0.5) * 160,
           vx: Math.cos(angle) * speed,
           vy: Math.sin(angle) * speed - 0.35,
-          size: 1.5 + Math.random() * 3.2,
-          alpha: 0.45 + Math.random() * 0.55,
+          size: 1.6 + Math.random() * 3.4,
+          alpha: 0.5 + Math.random() * 0.5,
           twinkle: 0.02 + Math.random() * 0.04,
           phase: Math.random() * Math.PI * 2,
-          star: Math.random() > 0.55,
+          star: Math.random() > 0.5,
+          tint: Math.random() > 0.8 ? "crimson" : "gold",
         };
       }
       return {
         x: Math.random() * w,
         y: Math.random() * h,
         vx: (Math.random() - 0.5) * 0.25,
-        vy: -0.2 - Math.random() * 0.45,
-        size: 1.2 + Math.random() * 2.4,
-        alpha: 0.25 + Math.random() * 0.5,
+        vy: -0.22 - Math.random() * 0.45,
+        size: 1.2 + Math.random() * 2.5,
+        alpha: 0.28 + Math.random() * 0.5,
         twinkle: 0.015 + Math.random() * 0.03,
         phase: Math.random() * Math.PI * 2,
-        star: Math.random() > 0.72,
+        star: Math.random() > 0.7,
+        tint: "gold",
       };
     };
 
-    const particles: Particle[] = Array.from({ length: 34 }, () => spawn(false));
+    const particles: Particle[] = Array.from({ length: 38 }, () => spawn(false));
     let burstAdded = false;
 
     const draw = () => {
@@ -196,9 +193,9 @@ export function WelcomeIntro() {
       ctx.clearRect(0, 0, w, h);
 
       const curPhase = phaseRef.current;
-      if ((curPhase === "opening" || curPhase === "reveal") && !burstAdded) {
+      if ((curPhase === "opening" || curPhase === "reveal" || curPhase === "finale") && !burstAdded) {
         burstAdded = true;
-        for (let i = 0; i < 42; i++) particles.push(spawn(true));
+        for (let i = 0; i < 48; i++) particles.push(spawn(true));
       }
 
       for (const p of particles) {
@@ -219,7 +216,7 @@ export function WelcomeIntro() {
 
         if (p.star) {
           ctx.translate(p.x, p.y);
-          ctx.fillStyle = "#fde68a";
+          ctx.fillStyle = p.tint === "crimson" ? "#fda4af" : "#fde68a";
           const s = p.size * 2.1;
           ctx.beginPath();
           ctx.moveTo(0, -s);
@@ -230,9 +227,15 @@ export function WelcomeIntro() {
           ctx.fill();
         } else {
           const grad = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.size * 2.2);
-          grad.addColorStop(0, "rgba(255, 244, 200, 1)");
-          grad.addColorStop(0.45, "rgba(246, 211, 101, 0.75)");
-          grad.addColorStop(1, "rgba(212, 175, 55, 0)");
+          if (p.tint === "crimson") {
+            grad.addColorStop(0, "rgba(255, 228, 230, 1)");
+            grad.addColorStop(0.5, "rgba(254, 0, 0, 0.55)");
+            grad.addColorStop(1, "rgba(184, 0, 0, 0)");
+          } else {
+            grad.addColorStop(0, "rgba(255, 244, 200, 1)");
+            grad.addColorStop(0.45, "rgba(246, 211, 101, 0.78)");
+            grad.addColorStop(1, "rgba(212, 175, 55, 0)");
+          }
           ctx.fillStyle = grad;
           ctx.beginPath();
           ctx.arc(p.x, p.y, p.size * 2.2, 0, Math.PI * 2);
@@ -271,27 +274,40 @@ export function WelcomeIntro() {
   const showFinale = phase === "finale" || phase === "exiting";
   const isExiting = phase === "exiting";
 
-  // Baby Ganesha choreography: enters from right, runs naturally to center seam, pushes gently, then fades into golden aura
+  // Full-runway Baby Ganesha choreography:
+  // 1. Starts clearly visible on the far-right courtyard path (smaller in perspective)
+  // 2. Runs smoothly & joyfully across to the center door seam (growing naturally as he approaches)
+  // 3. Leans forward gently to push open the brass handles
+  // 4. Glides happily to the side as a smiling blessing host beside the luxury welcome banner!
   const ganeshaContainerStyle: React.CSSProperties =
     phase === "entrance"
-      ? { transform: "translate3d(44vw, 0, 0) scale(0.92)", opacity: 0 }
+      ? {
+          transform: "translate3d(44vw, 24px, 0) scale(0.74)",
+          opacity: 0,
+        }
       : phase === "running"
         ? {
-            transform: "translate3d(4vw, 0, 0) scale(1)",
+            transform: "translate3d(5vw, 0px, 0) scale(1.04)",
             opacity: 1,
-            transition: "transform 2.55s cubic-bezier(0.25, 0.46, 0.45, 0.94), opacity 0.55s ease-out",
+            transition: "transform 2.65s cubic-bezier(0.22, 0.61, 0.36, 1), opacity 0.45s ease-out",
           }
         : phase === "pushing"
           ? {
-              transform: "translate3d(1vw, 0, 0) scale(1.04)",
+              transform: "translate3d(1vw, -2px, 0) scale(1.08)",
               opacity: 1,
-              transition: "transform 0.75s ease-out",
+              transition: "transform 0.65s ease-out",
             }
-          : {
-              transform: "translate3d(18vw, 10px, 0) scale(0.84)",
-              opacity: 0,
-              transition: "transform 1.1s ease-in-out, opacity 0.85s ease-out",
-            };
+          : phase === "opening"
+            ? {
+                transform: "translate3d(30vw, 18px, 0) scale(0.86)",
+                opacity: 1,
+                transition: "transform 1.15s cubic-bezier(0.22, 1, 0.36, 1)",
+              }
+            : {
+                transform: "translate3d(32vw, 22px, 0) scale(0.82)",
+                opacity: isExiting ? 0 : 0.96,
+                transition: "transform 0.9s ease-out, opacity 0.55s ease-out",
+              };
 
   return (
     <div
@@ -303,7 +319,7 @@ export function WelcomeIntro() {
       }`}
       style={{
         background:
-          "radial-gradient(ellipse at 50% 42%, #8a0000 0%, #4d0006 48%, #210003 100%)",
+          "radial-gradient(ellipse at 50% 42%, #990000 0%, #520006 48%, #220003 100%)",
       }}
     >
       {/* SEKAR SWISS Royal Crimson & Warm Golden Ambience */}
@@ -313,7 +329,7 @@ export function WelcomeIntro() {
         style={{
           opacity: doorsOpen ? 1 : 0.45,
           background:
-            "radial-gradient(circle at 50% 48%, rgba(255, 242, 204, 0.92) 0%, rgba(254, 180, 60, 0.46) 28%, rgba(224, 0, 0, 0.34) 56%, rgba(45, 0, 4, 0) 82%)",
+            "radial-gradient(circle at 50% 48%, rgba(255, 242, 204, 0.94) 0%, rgba(254, 180, 60, 0.48) 28%, rgba(224, 0, 0, 0.36) 56%, rgba(45, 0, 4, 0) 82%)",
         }}
       />
 
@@ -331,14 +347,14 @@ export function WelcomeIntro() {
       )}
 
       {/* Floating golden particles canvas */}
-      <canvas ref={canvasRef} aria-hidden className="pointer-events-none absolute inset-0 z-30 h-full w-full" />
+      <canvas ref={canvasRef} aria-hidden className="pointer-events-none absolute inset-0 z-40 h-full w-full" />
 
       {/* Top Controls: Mute/Unmute Music + Skip Intro */}
       <div className="absolute right-4 top-4 z-50 flex items-center gap-2 sm:right-6 sm:top-6">
         <button
           type="button"
           onClick={toggleAudio}
-          className="inline-flex items-center gap-1.5 rounded-full border border-amber-300/45 bg-[#3d0000]/70 px-3.5 py-2 text-xs font-semibold text-amber-100 backdrop-blur-md transition hover:border-amber-300 hover:bg-[#5c0000]/90"
+          className="inline-flex items-center gap-1.5 rounded-full border border-amber-300/45 bg-[#3d0000]/75 px-3.5 py-2 text-xs font-semibold text-amber-100 backdrop-blur-md transition hover:border-amber-300 hover:bg-[#5c0000]/90"
           aria-label={muted ? "Unmute background music" : "Mute background music"}
         >
           {muted ? <VolumeX className="h-3.5 w-3.5 text-amber-300" /> : <Volume2 className="h-3.5 w-3.5 text-amber-300" />}
@@ -347,7 +363,7 @@ export function WelcomeIntro() {
         <button
           type="button"
           onClick={finishIntro}
-          className="inline-flex items-center gap-1.5 rounded-full border border-amber-300/60 bg-gradient-to-r from-[#b80000]/85 to-[#e00000]/85 px-4 py-2 text-xs font-semibold text-white shadow-lg backdrop-blur-md transition hover:border-amber-200 hover:from-amber-400 hover:to-amber-500 hover:text-[#3b0008]"
+          className="inline-flex items-center gap-1.5 rounded-full border border-amber-300/65 bg-gradient-to-r from-[#b80000]/90 to-[#e00000]/90 px-4 py-2 text-xs font-semibold text-white shadow-lg backdrop-blur-md transition hover:border-amber-200 hover:from-amber-400 hover:to-amber-500 hover:text-[#3b0008]"
         >
           <span>Skip Intro</span>
           <FastForward className="h-3.5 w-3.5" />
@@ -360,7 +376,7 @@ export function WelcomeIntro() {
         <div
           className="relative flex items-center justify-center"
           style={{
-            width: "min(92vw, 600px)",
+            width: "min(92vw, 620px)",
             height: "min(70vh, 560px)",
             perspective: "1800px",
           }}
@@ -369,9 +385,7 @@ export function WelcomeIntro() {
           <svg
             aria-hidden
             viewBox="0 0 600 84"
-            className={`pointer-events-none absolute -top-9 left-1/2 z-40 w-[108%] -translate-x-1/2 drop-shadow-[0_8px_18px_rgba(0,0,0,0.65)] transition-opacity duration-700 ${
-              showBrandReveal || showFinale ? "opacity-55" : "opacity-100"
-            }`}
+            className="pointer-events-none absolute -top-9 left-1/2 z-40 w-[108%] -translate-x-1/2 drop-shadow-[0_8px_18px_rgba(0,0,0,0.65)] transition-opacity duration-700"
             fill="none"
           >
             <defs>
@@ -383,15 +397,15 @@ export function WelcomeIntro() {
                 <stop offset="100%" stopColor="#d97706" />
               </linearGradient>
             </defs>
-            <path d="M18 18 Q105 62 195 26 Q300 72 405 26 Q495 62 582 18" stroke="url(#toranGold)" strokeWidth="4.2" strokeLinecap="round" />
-            <path d="M36 22 Q115 52 195 30 Q300 62 405 30 Q485 52 564 22" stroke="#ffe4e6" strokeOpacity="0.75" strokeWidth="1.6" strokeDasharray="3 6" />
+            <path d="M18 18 Q105 62 195 26 Q300 72 405 26 Q495 62 582 18" stroke="url(#toranGold)" strokeWidth="4.4" strokeLinecap="round" />
+            <path d="M36 22 Q115 52 195 30 Q300 62 405 30 Q485 52 564 22" stroke="#ffe4e6" strokeOpacity="0.8" strokeWidth="1.6" strokeDasharray="3 6" />
             {[105, 195, 300, 405, 495].map((cx, i) => {
               const cy = i === 2 ? 52 : i % 2 === 0 ? 44 : 30;
               const r = i === 2 ? 12 : 8;
               return (
                 <g key={cx}>
                   <circle cx={cx} cy={cy} r={r} fill="url(#toranGold)" />
-                  <circle cx={cx} cy={cy} r={r * 0.48} fill="#fe0000" />
+                  <circle cx={cx} cy={cy} r={r * 0.5} fill="#fe0000" />
                   <circle cx={cx} cy={cy} r={r * 0.22} fill="#fff7ed" />
                   <line x1={cx} y1={cy + r} x2={cx} y2={cy + r + (i === 2 ? 16 : 10)} stroke="url(#toranGold)" strokeWidth="1.6" />
                   <circle cx={cx} cy={cy + r + (i === 2 ? 18 : 12)} r="3.2" fill="#fde68a" />
@@ -402,165 +416,170 @@ export function WelcomeIntro() {
 
           {/* Outer Ornate Crimson & Gold Doorway Frame */}
           <div
-            className="relative h-full w-full overflow-hidden rounded-t-[36px] border-[3px] border-amber-300/80 bg-[#2a0004] shadow-[0_30px_90px_rgba(0,0,0,0.85),0_0_70px_rgba(254,0,0,0.35),0_0_40px_rgba(251,191,36,0.28)]"
+            className="relative h-full w-full overflow-hidden rounded-t-[36px] border-[3px] border-amber-300/85 bg-[#2a0004] shadow-[0_30px_90px_rgba(0,0,0,0.85),0_0_75px_rgba(254,0,0,0.38),0_0_45px_rgba(251,191,36,0.3)]"
             style={{ transformStyle: "preserve-3d" }}
           >
-            {/* Radiant Warm Ivory, Gold & Soft Crimson-Blush Sanctuary Behind Doors */}
+            {/* Radiant Warm Crimson-Gold Sanctuary Backdrop Behind Doors */}
             <div
               aria-hidden
               className="absolute inset-0 transition-opacity duration-1000"
               style={{
                 opacity: doorsOpen ? 1 : 0.25,
                 background:
-                  "radial-gradient(ellipse at 50% 44%, #fffdf8 0%, #fff3e6 34%, #fde68a 68%, #b80000 100%)",
+                  "radial-gradient(ellipse at 50% 45%, #fff9ed 0%, #fde68a 38%, #c80000 80%, #5c0000 100%)",
               }}
             />
 
-            {/* Scene 3 (Act 4): Brand Title Reveal */}
+            {/* Scene 3A (Act 4): Luxury Royal Invitation-Style Brand Banner */}
             <div
-              className={`absolute inset-0 z-10 flex flex-col items-center justify-center px-5 text-center transition-all duration-1000 ${
+              className={`absolute inset-0 z-10 flex items-center justify-center p-4 sm:p-7 transition-all duration-1000 ${
                 showBrandReveal ? "opacity-100 scale-100" : "opacity-0 scale-95 pointer-events-none"
               }`}
             >
-              <p
-                className="font-serif text-xs italic tracking-[0.22em] text-[#8a0000] sm:text-sm"
-                style={{
-                  transition: "opacity 0.8s ease 0.1s, transform 0.8s ease 0.1s",
-                  opacity: showBrandReveal ? 1 : 0,
-                  transform: showBrandReveal ? "translateY(0)" : "translateY(14px)",
-                }}
-              >
-                A World of Beautiful Impressions
-              </p>
+              <div className="relative w-full max-w-lg overflow-hidden rounded-2xl border-2 border-amber-400/90 bg-gradient-to-b from-[#fffdf8] via-[#fff7ea] to-[#fdecc8] p-5 text-center shadow-[0_24px_60px_rgba(92,0,0,0.45)] sm:p-8">
+                {/* Inner luxury gold hairline frame */}
+                <div aria-hidden className="pointer-events-none absolute inset-2 rounded-xl border border-amber-500/45" />
+                {/* Top Royal Crimson Ribbon */}
+                <div className="relative mx-auto inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#8a0000] via-[#e00000] to-[#8a0000] px-4 py-1 text-[10px] font-bold tracking-[0.22em] text-amber-200 uppercase shadow sm:text-[11px]">
+                  <Sparkles className="h-3 w-3 text-amber-300" />
+                  A World of Beautiful Impressions
+                  <Sparkles className="h-3 w-3 text-amber-300" />
+                </div>
 
-              <p
-                className="mt-3 font-serif text-sm font-semibold tracking-[0.3em] text-[#b45309] uppercase sm:mt-4 sm:text-base"
-                style={{
-                  transition: "opacity 0.8s ease 0.35s, transform 0.8s ease 0.35s",
-                  opacity: showBrandReveal ? 1 : 0,
-                  transform: showBrandReveal ? "translateY(0)" : "translateY(14px)",
-                }}
-              >
-                Welcome to
-              </p>
+                <p
+                  className="relative mt-4 font-serif text-sm font-semibold tracking-[0.28em] text-[#b45309] uppercase sm:text-base"
+                  style={{
+                    transition: "opacity 0.8s ease 0.25s, transform 0.8s ease 0.25s",
+                    opacity: showBrandReveal ? 1 : 0,
+                    transform: showBrandReveal ? "translateY(0)" : "translateY(12px)",
+                  }}
+                >
+                  Welcome to
+                </p>
 
-              <h1
-                className="mt-2 bg-clip-text font-serif text-3xl font-extrabold leading-tight tracking-[0.06em] text-transparent sm:text-5xl md:text-[3.35rem]"
-                style={{
-                  backgroundImage:
-                    "linear-gradient(120deg, #8a0000 0%, #e00000 24%, #d97706 48%, #fe0000 72%, #7a0000 100%)",
-                  backgroundSize: "220% 220%",
-                  animation: showBrandReveal && !reducedMotion ? "intro-gold-shimmer 4s ease infinite" : undefined,
-                  filter: "drop-shadow(0 2px 12px rgba(255, 248, 220, 0.95))",
-                  transition: "opacity 0.95s ease 0.55s, transform 0.95s ease 0.55s",
-                  opacity: showBrandReveal ? 1 : 0,
-                  transform: showBrandReveal ? "translateY(0) scale(1)" : "translateY(18px) scale(0.96)",
-                }}
-              >
-                SERKAR SWISS
-                <span className="block text-2xl tracking-[0.18em] sm:text-3xl md:text-4xl">PRINTERS</span>
-              </h1>
+                <h1
+                  className="relative mt-1.5 bg-clip-text font-serif text-3xl font-extrabold leading-tight tracking-[0.05em] text-transparent sm:text-5xl"
+                  style={{
+                    backgroundImage:
+                      "linear-gradient(120deg, #7a0000 0%, #e00000 25%, #d97706 50%, #fe0000 75%, #7a0000 100%)",
+                    backgroundSize: "220% 220%",
+                    animation: showBrandReveal && !reducedMotion ? "intro-gold-shimmer 4s ease infinite" : undefined,
+                    transition: "opacity 0.9s ease 0.45s, transform 0.9s ease 0.45s",
+                    opacity: showBrandReveal ? 1 : 0,
+                    transform: showBrandReveal ? "translateY(0) scale(1)" : "translateY(16px) scale(0.95)",
+                  }}
+                >
+                  SERKAR SWISS
+                  <span className="block text-xl tracking-[0.22em] sm:text-3xl">PRINTERS</span>
+                </h1>
 
-              {/* Subtle ornamental crimson & gold divider */}
-              <div
-                className="my-4 flex items-center gap-3"
-                style={{
-                  transition: "opacity 0.8s ease 0.85s, transform 0.8s ease 0.85s",
-                  opacity: showBrandReveal ? 1 : 0,
-                  transform: showBrandReveal ? "scaleX(1)" : "scaleX(0.4)",
-                }}
-              >
-                <span className="h-[1.5px] w-12 bg-gradient-to-r from-transparent to-[#e00000] sm:w-20" />
-                <Sparkles className="h-4 w-4 text-[#d97706]" />
-                <span className="h-[1.5px] w-12 bg-gradient-to-l from-transparent to-[#e00000] sm:w-20" />
+                <div
+                  className="relative my-4 flex items-center justify-center gap-3"
+                  style={{
+                    transition: "opacity 0.8s ease 0.75s",
+                    opacity: showBrandReveal ? 1 : 0,
+                  }}
+                >
+                  <span className="h-[1.5px] w-14 bg-gradient-to-r from-transparent to-[#e00000]" />
+                  <span className="text-sm text-[#d97706]" aria-hidden>❖</span>
+                  <span className="h-[1.5px] w-14 bg-gradient-to-l from-transparent to-[#e00000]" />
+                </div>
+
+                <p
+                  className="relative font-serif text-sm font-semibold italic tracking-[0.08em] text-[#5c0000] sm:text-base"
+                  style={{
+                    transition: "opacity 0.8s ease 0.95s, transform 0.8s ease 0.95s",
+                    opacity: showBrandReveal ? 1 : 0,
+                    transform: showBrandReveal ? "translateY(0)" : "translateY(10px)",
+                  }}
+                >
+                  Where Every Print Tells a Story
+                </p>
               </div>
-
-              <p
-                className="font-serif text-sm font-semibold tracking-[0.12em] text-[#5c0000] sm:text-base"
-                style={{
-                  transition: "opacity 0.8s ease 1.05s, transform 0.8s ease 1.05s",
-                  opacity: showBrandReveal ? 1 : 0,
-                  transform: showBrandReveal ? "translateY(0)" : "translateY(12px)",
-                }}
-              >
-                Where Every Print Tells a Story
-              </p>
             </div>
 
-            {/* Scene 3B (Act 5): Creative Grand Finale Message */}
+            {/* Scene 3B (Act 5): Luxury Royal Grand Finale Banner */}
             <div
-              className={`absolute inset-0 z-10 flex flex-col items-center justify-center px-6 text-center transition-all duration-1000 ${
+              className={`absolute inset-0 z-10 flex items-center justify-center p-4 sm:p-7 transition-all duration-1000 ${
                 showFinale ? "opacity-100 scale-100" : "opacity-0 scale-95 pointer-events-none"
               }`}
             >
-              <span
-                className="inline-flex items-center gap-1.5 rounded-full border border-amber-400/70 bg-gradient-to-r from-[#8a0000] to-[#e00000] px-4 py-1 text-[11px] font-bold tracking-[0.18em] text-amber-200 uppercase shadow-md"
-                style={{
-                  transition: "opacity 0.7s ease 0.1s, transform 0.7s ease 0.1s",
-                  opacity: showFinale ? 1 : 0,
-                  transform: showFinale ? "translateY(0)" : "translateY(12px)",
-                }}
-              >
-                <Sparkles className="h-3.5 w-3.5 text-amber-300" />
-                SERKAR SWISS PRINTERS
-              </span>
+              <div className="relative w-full max-w-lg overflow-hidden rounded-2xl border-2 border-amber-400/95 bg-gradient-to-b from-[#fffdf8] via-[#fff6e6] to-[#fde8be] p-5 text-center shadow-[0_26px_65px_rgba(92,0,0,0.5)] sm:p-8">
+                {/* Inner luxury gold hairline frame */}
+                <div aria-hidden className="pointer-events-none absolute inset-2 rounded-xl border border-amber-500/45" />
 
-              <h2
-                className="mt-4 font-serif text-2xl font-extrabold leading-snug text-[#7a0000] sm:text-4xl"
-                style={{
-                  transition: "opacity 0.85s ease 0.3s, transform 0.85s ease 0.3s",
-                  opacity: showFinale ? 1 : 0,
-                  transform: showFinale ? "translateY(0)" : "translateY(16px)",
-                }}
-              >
-                Welcome to the Best Printing Shop!
-              </h2>
+                <span
+                  className="relative inline-flex items-center gap-1.5 rounded-full border border-amber-300/80 bg-gradient-to-r from-[#8a0000] via-[#e00000] to-[#8a0000] px-4 py-1 text-[10px] font-bold tracking-[0.2em] text-amber-200 uppercase shadow-md sm:text-[11px]"
+                  style={{
+                    transition: "opacity 0.7s ease 0.1s, transform 0.7s ease 0.1s",
+                    opacity: showFinale ? 1 : 0,
+                    transform: showFinale ? "translateY(0)" : "translateY(10px)",
+                  }}
+                >
+                  <Sparkles className="h-3.5 w-3.5 text-amber-300" />
+                  SERKAR SWISS PRINTERS
+                </span>
 
-              <p
-                className="mt-3 max-w-md font-serif text-sm font-medium leading-relaxed text-[#4a0404] sm:text-lg"
-                style={{
-                  transition: "opacity 0.85s ease 0.6s, transform 0.85s ease 0.6s",
-                  opacity: showFinale ? 1 : 0,
-                  transform: showFinale ? "translateY(0)" : "translateY(14px)",
-                }}
-              >
-                Where <span className="font-bold text-[#b80000]">Quality</span>,{" "}
-                <span className="font-bold text-[#b45309]">Creativity</span> &amp;{" "}
-                <span className="font-bold text-[#b80000]">Perfection</span> Come Together.
-              </p>
+                <h2
+                  className="relative mt-4 font-serif text-2xl font-extrabold leading-snug text-[#7a0000] sm:text-3xl md:text-4xl"
+                  style={{
+                    transition: "opacity 0.85s ease 0.3s, transform 0.85s ease 0.3s",
+                    opacity: showFinale ? 1 : 0,
+                    transform: showFinale ? "translateY(0)" : "translateY(14px)",
+                  }}
+                >
+                  Welcome to the Best Printing Shop!
+                </h2>
 
-              <div
-                className="my-4 flex items-center gap-3"
-                style={{
-                  transition: "opacity 0.8s ease 0.85s",
-                  opacity: showFinale ? 1 : 0,
-                }}
-              >
-                <span className="h-[1.5px] w-14 bg-gradient-to-r from-transparent to-[#d97706]" />
-                <span className="text-lg text-[#e00000]" aria-hidden>✦</span>
-                <span className="h-[1.5px] w-14 bg-gradient-to-l from-transparent to-[#d97706]" />
+                <p
+                  className="relative mx-auto mt-3 max-w-md font-serif text-sm font-medium leading-relaxed text-[#4a0404] sm:text-base md:text-lg"
+                  style={{
+                    transition: "opacity 0.85s ease 0.6s, transform 0.85s ease 0.6s",
+                    opacity: showFinale ? 1 : 0,
+                    transform: showFinale ? "translateY(0)" : "translateY(12px)",
+                  }}
+                >
+                  Where <span className="font-bold text-[#c80000]">Quality</span>,{" "}
+                  <span className="font-bold text-[#b45309]">Creativity</span> &amp;{" "}
+                  <span className="font-bold text-[#c80000]">Perfection</span> Come Together.
+                </p>
+
+                <div
+                  className="relative my-4 flex items-center justify-center gap-3"
+                  style={{
+                    transition: "opacity 0.8s ease 0.85s",
+                    opacity: showFinale ? 1 : 0,
+                  }}
+                >
+                  <span className="h-[1.5px] w-14 bg-gradient-to-r from-transparent to-[#d97706]" />
+                  <span className="text-base text-[#e00000]" aria-hidden>✦</span>
+                  <span className="h-[1.5px] w-14 bg-gradient-to-l from-transparent to-[#d97706]" />
+                </div>
+
+                {/* Highlighted Royal Crimson-Gold Signature Pill */}
+                <div
+                  className="relative mx-auto inline-flex items-center justify-center rounded-xl border border-amber-300/90 bg-gradient-to-r from-[#8a0000] via-[#e00000] to-[#990000] px-5 py-2.5 shadow-lg"
+                  style={{
+                    transition: "opacity 0.9s ease 1.05s, transform 0.9s ease 1.05s",
+                    opacity: showFinale ? 1 : 0,
+                    transform: showFinale ? "translateY(0) scale(1)" : "translateY(12px) scale(0.95)",
+                  }}
+                >
+                  <p className="font-serif text-base font-extrabold tracking-wide text-amber-200 sm:text-xl md:text-2xl">
+                    Your Ideas, Our Creativity! <span className="inline-block animate-pulse text-white">❤️</span>
+                  </p>
+                </div>
               </div>
-
-              <p
-                className="bg-gradient-to-r from-[#8a0000] via-[#e00000] to-[#b45309] bg-clip-text font-serif text-xl font-extrabold tracking-wide text-transparent sm:text-3xl"
-                style={{
-                  transition: "opacity 0.9s ease 1.05s, transform 0.9s ease 1.05s",
-                  opacity: showFinale ? 1 : 0,
-                  transform: showFinale ? "translateY(0) scale(1)" : "translateY(14px) scale(0.95)",
-                }}
-              >
-                Your Ideas, Our Creativity! <span className="inline-block text-[#fe0000]">❤️</span>
-              </p>
             </div>
 
             {/* Golden seam light glow right before doors open */}
             <div
               aria-hidden
-              className="pointer-events-none absolute inset-y-0 left-1/2 z-20 w-4 -translate-x-1/2 transition-all duration-500"
+              className="pointer-events-none absolute inset-y-0 left-1/2 z-20 w-5 -translate-x-1/2 transition-all duration-500"
               style={{
-                opacity: phase === "pushing" ? 1 : phase === "running" ? 0.55 : doorsOpen ? 0 : 0.3,
+                opacity: phase === "pushing" ? 1 : phase === "running" ? 0.6 : doorsOpen ? 0 : 0.35,
                 background:
-                  "linear-gradient(180deg, transparent 0%, rgba(254,240,138,0.95) 50%, transparent 100%)",
+                  "linear-gradient(180deg, transparent 0%, rgba(254,240,138,0.98) 50%, transparent 100%)",
                 filter: "blur(6px)",
               }}
             />
@@ -571,42 +590,34 @@ export function WelcomeIntro() {
               className="absolute inset-y-0 left-0 z-20 w-1/2 overflow-hidden border-r border-amber-500/40 shadow-[inset_-12px_0_24px_rgba(0,0,0,0.45)]"
               style={{
                 transformOrigin: "left center",
-                transform: doorsOpen ? "rotateY(-112deg)" : "rotateY(0deg)",
+                transform: doorsOpen ? "rotateY(-114deg)" : "rotateY(0deg)",
                 transition: reducedMotion ? "opacity 0.4s ease" : "transform 1.45s cubic-bezier(0.22, 1, 0.36, 1)",
                 opacity: reducedMotion && doorsOpen ? 0 : 1,
                 backfaceVisibility: "hidden",
               }}
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src="/images/intro/carved-door.jpg"
-                alt=""
-                className="h-full w-full object-cover"
-              />
+              <img src="/images/intro/carved-door.jpg" alt="" className="h-full w-full object-cover" />
               <div
                 className="absolute inset-0 bg-gradient-to-r from-black/20 via-transparent to-amber-400/15 transition-opacity duration-1000"
                 style={{ opacity: doorsOpen ? 0.65 : 0.25 }}
               />
             </div>
 
-            {/* RIGHT 3D Carved Wooden Door Leaf (Mirrored symmetrically so both brass handles meet in the center) */}
+            {/* RIGHT 3D Carved Wooden Door Leaf */}
             <div
               aria-hidden
               className="absolute inset-y-0 right-0 z-20 w-1/2 overflow-hidden border-l border-amber-500/40 shadow-[inset_12px_0_24px_rgba(0,0,0,0.45)]"
               style={{
                 transformOrigin: "right center",
-                transform: doorsOpen ? "rotateY(112deg)" : "rotateY(0deg)",
+                transform: doorsOpen ? "rotateY(114deg)" : "rotateY(0deg)",
                 transition: reducedMotion ? "opacity 0.4s ease" : "transform 1.45s cubic-bezier(0.22, 1, 0.36, 1)",
                 opacity: reducedMotion && doorsOpen ? 0 : 1,
                 backfaceVisibility: "hidden",
               }}
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src="/images/intro/carved-door.jpg"
-                alt=""
-                className="h-full w-full -scale-x-100 object-cover"
-              />
+              <img src="/images/intro/carved-door.jpg" alt="" className="h-full w-full -scale-x-100 object-cover" />
               <div
                 className="absolute inset-0 bg-gradient-to-l from-black/20 via-transparent to-amber-400/15 transition-opacity duration-1000"
                 style={{ opacity: doorsOpen ? 0.65 : 0.25 }}
@@ -620,45 +631,53 @@ export function WelcomeIntro() {
             className="pointer-events-none absolute -bottom-5 left-1/2 h-10 w-[112%] -translate-x-1/2 rounded-full blur-xl"
             style={{
               background: doorsOpen
-                ? "radial-gradient(ellipse, rgba(253,230,138,0.65) 0%, rgba(217,119,6,0.22) 50%, transparent 75%)"
+                ? "radial-gradient(ellipse, rgba(253,230,138,0.68) 0%, rgba(224,0,0,0.28) 50%, transparent 75%)"
                 : "radial-gradient(ellipse, rgba(0,0,0,0.85) 0%, transparent 75%)",
             }}
           />
 
-          {/* Scene 2: Adorable 3D Baby Lord Ganesha running toward & gently pushing open the door */}
+          {/* Scene 2 & Blessing Host: Adorable 3D Baby Lord Ganesha */}
           {!reducedMotion && (
             <div
-              className="pointer-events-none absolute bottom-2 left-1/2 z-30 -translate-x-1/2 sm:bottom-4"
+              className="pointer-events-none absolute bottom-1 left-1/2 z-30 -translate-x-1/2 sm:bottom-3"
               style={ganeshaContainerStyle}
             >
               <div className="relative flex flex-col items-center">
-                {/* Soft golden aura behind Baby Ganesha */}
+                {/* Warm radiant golden aura behind Baby Ganesha */}
                 <div
                   aria-hidden
-                  className="absolute inset-2 rounded-full blur-2xl"
+                  className="absolute inset-1 rounded-full blur-2xl"
                   style={{
                     background:
-                      "radial-gradient(circle, rgba(254,240,138,0.65) 0%, rgba(245,158,11,0.22) 55%, transparent 75%)",
+                      "radial-gradient(circle, rgba(254,240,138,0.75) 0%, rgba(251,191,36,0.3) 55%, transparent 75%)",
                   }}
                 />
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src="/images/intro/baby-ganesha.png"
                   alt="Baby Lord Ganesha welcoming you to Serkar Swiss Printers"
-                  className="relative w-32 select-none drop-shadow-[0_14px_22px_rgba(0,0,0,0.6)] sm:w-44 md:w-48"
+                  className="relative w-32 select-none drop-shadow-[0_14px_24px_rgba(0,0,0,0.65)] sm:w-44 md:w-52"
                   style={{
                     animation:
                       phase === "running"
-                        ? "ganesha-run-bounce 0.52s ease-in-out infinite"
+                        ? "ganesha-run-bounce 0.48s ease-in-out infinite"
                         : phase === "pushing"
-                          ? "ganesha-push-lean 0.55s ease-out forwards"
-                          : undefined,
+                          ? "ganesha-push-lean 0.6s ease-out forwards"
+                          : doorsOpen
+                            ? "ganesha-blessing-float 3.2s ease-in-out infinite"
+                            : undefined,
                   }}
                 />
-                {/* Ground contact shadow under Baby Ganesha's feet */}
+                {/* Synchronized ground contact shadow under Baby Ganesha's feet */}
                 <div
                   aria-hidden
-                  className="-mt-3 h-4 w-24 rounded-full bg-black/55 blur-md sm:w-32"
+                  className="-mt-3 h-4 w-24 rounded-full bg-black/60 blur-md sm:w-32"
+                  style={{
+                    animation:
+                      phase === "running"
+                        ? "ganesha-shadow-bounce 0.48s ease-in-out infinite"
+                        : undefined,
+                  }}
                 />
               </div>
             </div>
@@ -672,13 +691,24 @@ export function WelcomeIntro() {
               <div
                 className="h-full rounded-full bg-gradient-to-r from-[#fe0000] via-amber-300 to-amber-500"
                 style={{
-                  width: phase === "entrance" ? "10%" : phase === "running" ? "28%" : phase === "pushing" ? "36%" : phase === "opening" ? "46%" : phase === "reveal" ? "72%" : "100%",
+                  width:
+                    phase === "entrance"
+                      ? "10%"
+                      : phase === "running"
+                        ? "28%"
+                        : phase === "pushing"
+                          ? "36%"
+                          : phase === "opening"
+                            ? "46%"
+                            : phase === "reveal"
+                              ? "72%"
+                              : "100%",
                   transition: `width ${TOTAL_DURATION_MS / 6}ms linear`,
                 }}
               />
             </div>
           )}
-          <p className="text-[11px] font-medium tracking-[0.22em] text-amber-200/80 uppercase">
+          <p className="text-[11px] font-medium tracking-[0.22em] text-amber-200/85 uppercase">
             {phase === "entrance" && "Welcome to Sekar Swiss"}
             {phase === "running" && "Opening the doors of fine printing…"}
             {phase === "pushing" && "A warm welcome awaits…"}
