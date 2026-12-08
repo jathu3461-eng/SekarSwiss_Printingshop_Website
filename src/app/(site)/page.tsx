@@ -2,6 +2,8 @@ import Link from "next/link";
 import { ArrowRight, Award, Headphones, ShieldCheck, Tag, Truck } from "lucide-react";
 import { HeroSlider } from "@/components/site/HeroSlider";
 import { ProductCard } from "@/components/site/ProductCard";
+import { ReplayIntroButton } from "@/components/site/ReplayIntroButton";
+import { WelcomeIntro } from "@/components/site/WelcomeIntro";
 import { Img } from "@/components/ui/Img";
 import { Reveal3D } from "@/components/ui/Reveal3D";
 import { Tilt3D } from "@/components/ui/Tilt3D";
@@ -40,6 +42,7 @@ export default async function HomePage() {
 
   return (
     <div>
+      <WelcomeIntro />
       <HeroSlider slides={slides} />
 
       {/* Colourful 3D Feature strip */}
@@ -105,10 +108,11 @@ export default async function HomePage() {
           ))}
         </div>
 
-        <div className="mt-9 text-center">
+        <div className="mt-9 flex flex-wrap items-center justify-center gap-3 text-center">
           <Link href="/products" className="btn-primary shine-on-hover">
             View All Products <ArrowRight className="h-4 w-4" />
           </Link>
+          <ReplayIntroButton />
         </div>
       </section>
 
