@@ -178,7 +178,7 @@ export class IntroAudioEngine {
 
       const utter = new SpeechSynthesisUtterance(text);
       utter.lang = "en-US";
-      utter.rate = 0.88;
+      utter.rate = 0.78;
       utter.pitch = 1.02;
       utter.volume = 1;
 

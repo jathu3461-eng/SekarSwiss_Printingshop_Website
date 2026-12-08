@@ -6,9 +6,9 @@ import { IntroAudioEngine } from "./WelcomeIntroAudio";
 
 export const REPLAY_INTRO_EVENT = "sekar:replay-intro";
 
-type Phase = "entrance" | "running" | "pushing" | "opening" | "reveal" | "finale" | "exiting";
+type Phase = "entrance" | "running" | "pushing" | "opening" | "reveal" | "craft" | "finale" | "exiting";
 
-const TOTAL_DURATION_MS = 22000;
+const TOTAL_DURATION_MS = 60000;
 
 // In-memory flag only: plays FIRST every time a customer opens or refreshes the website,
 // while avoiding re-triggering during internal client-side navigation back to Home.
@@ -85,38 +85,49 @@ export function WelcomeIntro() {
       const started = audioRef.current.start();
       setAudioBlocked(!started);
 
-      // 22-second majestic 3D cinematic sequence:
-      // 0.0s - 1.5s: Grand crimson-gold doorway entrance (music playing)
-      // 1.5s - 8.0s: Tall Baby Ganesha walks calmly & slowly up to the door handles (music playing)
-      // 8.0s - 9.8s: Baby Ganesha holds the brass door handles with golden sparkle glow (music playing)
-      // 9.8s - 12.0s: Doors swing open majestically in 3D, golden chime & music fades out
-      // 11.6s - 16.0s: Brand Welcome Banner + Impressive Voice Cue 1
-      // 16.0s - 21.2s: Grand Finale Banner + Impressive Voice Cue 2
-      // 21.2s - 22.0s: Smooth 3D zoom-through into existing homepage
+      // Full 60-second (1-minute) majestic 3D cinematic experience:
+      //  0.0s -  3.0s: Grand crimson-gold doorway entrance (music playing)
+      //  3.0s - 12.0s: Tall Baby Ganesha walks very slowly & calmly to the door (music playing)
+      // 12.0s - 16.5s: Baby Ganesha turns toward the door & holds the brass handles (music playing)
+      // 16.5s - 21.5s: Carved 3D doors swing majestically open, golden chime & music fades out
+      // 21.5s - 33.0s: Luxury Banner 1 (Brand Welcome) + Slow Impressive Voiceover 1
+      // 33.0s - 45.0s: Luxury Banner 2 (25+ Years & Print Craft) + Slow Impressive Voiceover 2
+      // 45.0s - 58.5s: Luxury Banner 3 (Grand Finale Message) + Slow Impressive Voiceover 3
+      // 58.5s - 60.0s: Smooth 3D zoom-through into existing homepage
       setPhase("entrance");
-      timersRef.current.push(window.setTimeout(() => setPhase("running"), 1500));
-      timersRef.current.push(window.setTimeout(() => setPhase("pushing"), 8000));
+      timersRef.current.push(window.setTimeout(() => setPhase("running"), 3000));
+      timersRef.current.push(window.setTimeout(() => setPhase("pushing"), 12000));
       timersRef.current.push(
         window.setTimeout(() => {
           setPhase("opening");
           audioRef.current?.fadeOutMusicForVoice();
-        }, 9800),
+        }, 16500),
       );
       timersRef.current.push(
         window.setTimeout(() => {
           setPhase("reveal");
-          audioRef.current?.speakAd("Welcome to... Serkar Swiss Printers!");
-        }, 11600),
+          audioRef.current?.speakAd(
+            "Welcome to... Serkar Swiss Printers. A world of beautiful impressions... where every print tells a story.",
+          );
+        }, 21500),
+      );
+      timersRef.current.push(
+        window.setTimeout(() => {
+          setPhase("craft");
+          audioRef.current?.speakAd(
+            "Over twenty five years of trusted printing excellence in Switzerland... Crafting wedding invitations, birthday cards, flyers, gift bags, and custom prints with perfection.",
+          );
+        }, 33000),
       );
       timersRef.current.push(
         window.setTimeout(() => {
           setPhase("finale");
           audioRef.current?.speakAd(
-            "Where quality, creativity, and perfection come together... Your ideas, our creativity!",
+            "Welcome to the best printing shop! Where quality, creativity, and perfection come together... Your ideas, our creativity!",
           );
-        }, 16000),
+        }, 45000),
       );
-      timersRef.current.push(window.setTimeout(finishIntro, 21200));
+      timersRef.current.push(window.setTimeout(finishIntro, 58500));
     },
     [clearTimers, finishIntro],
   );
@@ -307,12 +318,14 @@ export function WelcomeIntro() {
       const started = audioRef.current.start();
       setMuted(false);
       setAudioBlocked(!started);
-      if (phase === "reveal" || phase === "finale") {
+      if (phase === "reveal" || phase === "craft" || phase === "finale") {
         audioRef.current.fadeOutMusicForVoice();
         audioRef.current.speakAd(
           phase === "reveal"
-            ? "Welcome to... Serkar Swiss Printers!"
-            : "Where quality, creativity, and perfection come together... Your ideas, our creativity!",
+            ? "Welcome to... Serkar Swiss Printers. A world of beautiful impressions... where every print tells a story."
+            : phase === "craft"
+              ? "Over twenty five years of trusted printing excellence in Switzerland... Crafting wedding invitations, birthday cards, flyers, gift bags, and custom prints with perfection."
+              : "Where quality, creativity, and perfection come together... Your ideas, our creativity!",
         );
       }
     } else {
@@ -324,44 +337,46 @@ export function WelcomeIntro() {
 
   if (!visible) return null;
 
-  const doorsOpen = phase === "opening" || phase === "reveal" || phase === "finale" || phase === "exiting";
+  const doorsOpen =
+    phase === "opening" || phase === "reveal" || phase === "craft" || phase === "finale" || phase === "exiting";
   const showBrandReveal = phase === "reveal";
+  const showCraftBanner = phase === "craft";
   const showFinale = phase === "finale" || phase === "exiting";
   const isExiting = phase === "exiting";
 
   // Full-runway Baby Ganesha choreography:
   // 1. Starts calmly on the far-right courtyard path
-  // 2. Walks VERY SLOWLY & gracefully (6.5s) up to the center brass door handles
-  // 3. Pauses & reaches for the brass door handle (kampi) with a glowing golden touch
-  // 4. Steps gracefully aside as the carved 3D doors swing majestically open
+  // 2. Walks VERY SLOWLY & gracefully (8.8s) up to the center brass door handles
+  // 3. Turns around in 3D toward the closed door & holds the brass handles (kampi)
+  // 4. Turns back to smile & glides gracefully beside the open doorway as the 3D doors swing open
   const ganeshaContainerStyle: React.CSSProperties =
     phase === "entrance"
       ? {
-          transform: "translate3d(44vw, 24px, 0) scale(0.76)",
+          transform: "translate3d(44vw, 24px, 0) scale(0.74)",
           opacity: 0,
         }
       : phase === "running"
         ? {
             transform: "translate3d(1vw, -10px, 0) scale(1.06)",
             opacity: 1,
-            transition: "transform 6.4s cubic-bezier(0.37, 0, 0.63, 1), opacity 0.8s ease-out",
+            transition: "transform 8.8s cubic-bezier(0.37, 0, 0.63, 1), opacity 1.1s ease-out",
           }
         : phase === "pushing"
           ? {
-              transform: "translate3d(0vw, -16px, 0) scale(1.1)",
+              transform: "translate3d(0vw, -18px, 0) scale(1.1)",
               opacity: 1,
-              transition: "transform 1.1s ease-out",
+              transition: "transform 1.5s ease-out",
             }
           : phase === "opening"
             ? {
-                transform: "translate3d(33vw, 18px, 0) scale(0.84)",
+                transform: "translate3d(34vw, 18px, 0) scale(0.84)",
                 opacity: 1,
-                transition: "transform 1.5s cubic-bezier(0.22, 1, 0.36, 1)",
+                transition: "transform 2.4s cubic-bezier(0.22, 1, 0.36, 1)",
               }
             : {
-                transform: "translate3d(34vw, 22px, 0) scale(0.82)",
+                transform: "translate3d(35vw, 22px, 0) scale(0.82)",
                 opacity: isExiting ? 0 : 0.96,
-                transition: "transform 0.9s ease-out, opacity 0.55s ease-out",
+                transition: "transform 1.1s ease-out, opacity 0.6s ease-out",
               };
 
   return (
@@ -559,7 +574,46 @@ export function WelcomeIntro() {
               </div>
             </div>
 
-            {/* Scene 3B (Act 5): Luxury Royal Grand Finale Banner */}
+            {/* Scene 3B (Act 6): Luxury Craft & 25+ Years Heritage Banner */}
+            <div
+              className={`absolute inset-0 z-10 flex items-center justify-center p-4 sm:p-7 transition-all duration-1000 ${
+                showCraftBanner ? "opacity-100 scale-100" : "opacity-0 scale-95 pointer-events-none"
+              }`}
+            >
+              <div className="relative w-full max-w-lg overflow-hidden rounded-2xl border-2 border-amber-400/95 bg-gradient-to-b from-[#fffdf8] via-[#fff7ea] to-[#fdecc8] p-5 text-center shadow-[0_24px_60px_rgba(92,0,0,0.45)] sm:p-8">
+                <div aria-hidden className="pointer-events-none absolute inset-2 rounded-xl border border-amber-500/45" />
+                <span className="relative inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-[#8a0000] via-[#e00000] to-[#8a0000] px-4 py-1 text-[10px] font-bold tracking-[0.2em] text-amber-200 uppercase shadow sm:text-[11px]">
+                  <Sparkles className="h-3 w-3 text-amber-300" />
+                  25+ Years in Switzerland
+                </span>
+                <h2 className="relative mt-4 font-serif text-2xl font-extrabold text-[#7a0000] sm:text-3xl">
+                  Crafted With Royal Precision
+                </h2>
+                <p className="relative mx-auto mt-2.5 max-w-md font-serif text-sm font-medium leading-relaxed text-[#4a0404] sm:text-base">
+                  Trusted by families &amp; businesses across Switzerland for timeless prints &amp; luxury finishing.
+                </p>
+                <div className="relative mt-4 flex flex-wrap items-center justify-center gap-2">
+                  {[
+                    "Wedding Invitations",
+                    "Birthday Cards",
+                    "Arangetram",
+                    "Flyers & Banners",
+                    "Visiting Cards",
+                    "Gift Bags",
+                    "Books & Kalvettu",
+                  ].map((tag) => (
+                    <span
+                      key={tag}
+                      className="rounded-full border border-amber-400/70 bg-white/90 px-3 py-1 text-[11px] font-bold text-[#7a0000] shadow-sm"
+                    >
+                      {tag}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            {/* Scene 3C (Act 7): Luxury Royal Grand Finale Banner */}
             <div
               className={`absolute inset-0 z-10 flex items-center justify-center p-4 sm:p-7 transition-all duration-1000 ${
                 showFinale ? "opacity-100 scale-100" : "opacity-0 scale-95 pointer-events-none"
@@ -665,8 +719,8 @@ export function WelcomeIntro() {
               className="absolute inset-y-0 left-0 z-20 w-1/2 overflow-hidden border-r border-amber-500/40 shadow-[inset_-12px_0_24px_rgba(0,0,0,0.45)]"
               style={{
                 transformOrigin: "left center",
-                transform: doorsOpen ? "rotateY(-116deg)" : "rotateY(0deg)",
-                transition: reducedMotion ? "opacity 0.4s ease" : "transform 2.1s cubic-bezier(0.22, 1, 0.36, 1)",
+                transform: doorsOpen ? "rotateY(-118deg)" : "rotateY(0deg)",
+                transition: reducedMotion ? "opacity 0.4s ease" : "transform 3.8s cubic-bezier(0.22, 1, 0.36, 1)",
                 opacity: reducedMotion && doorsOpen ? 0 : 1,
                 backfaceVisibility: "hidden",
               }}
@@ -685,8 +739,8 @@ export function WelcomeIntro() {
               className="absolute inset-y-0 right-0 z-20 w-1/2 overflow-hidden border-l border-amber-500/40 shadow-[inset_12px_0_24px_rgba(0,0,0,0.45)]"
               style={{
                 transformOrigin: "right center",
-                transform: doorsOpen ? "rotateY(116deg)" : "rotateY(0deg)",
-                transition: reducedMotion ? "opacity 0.4s ease" : "transform 2.1s cubic-bezier(0.22, 1, 0.36, 1)",
+                transform: doorsOpen ? "rotateY(118deg)" : "rotateY(0deg)",
+                transition: reducedMotion ? "opacity 0.4s ease" : "transform 3.8s cubic-bezier(0.22, 1, 0.36, 1)",
                 opacity: reducedMotion && doorsOpen ? 0 : 1,
                 backfaceVisibility: "hidden",
               }}
@@ -735,11 +789,11 @@ export function WelcomeIntro() {
                   style={{
                     animation:
                       phase === "running"
-                        ? "ganesha-run-bounce 1.25s ease-in-out infinite"
+                        ? "ganesha-run-bounce 1.35s ease-in-out infinite"
                         : phase === "pushing"
-                          ? "ganesha-push-lean 1.1s ease-out forwards"
+                          ? "ganesha-push-lean 2.4s ease-in-out forwards"
                           : doorsOpen
-                            ? "ganesha-blessing-float 3.4s ease-in-out infinite"
+                            ? "ganesha-blessing-float 3.6s ease-in-out infinite"
                             : undefined,
                   }}
                 />
@@ -750,7 +804,7 @@ export function WelcomeIntro() {
                   style={{
                     animation:
                       phase === "running"
-                        ? "ganesha-shadow-bounce 1.25s ease-in-out infinite"
+                        ? "ganesha-shadow-bounce 1.35s ease-in-out infinite"
                         : undefined,
                   }}
                 />
@@ -768,17 +822,19 @@ export function WelcomeIntro() {
                 style={{
                   width:
                     phase === "entrance"
-                      ? "10%"
+                      ? "5%"
                       : phase === "running"
-                        ? "28%"
+                        ? "20%"
                         : phase === "pushing"
-                          ? "36%"
+                          ? "28%"
                           : phase === "opening"
-                            ? "46%"
+                            ? "36%"
                             : phase === "reveal"
-                              ? "72%"
-                              : "100%",
-                  transition: `width ${TOTAL_DURATION_MS / 6}ms linear`,
+                              ? "56%"
+                              : phase === "craft"
+                                ? "76%"
+                                : "100%",
+                  transition: `width ${TOTAL_DURATION_MS / 7}ms linear`,
                 }}
               />
             </div>
@@ -789,6 +845,7 @@ export function WelcomeIntro() {
             {phase === "pushing" && "A warm welcome awaits…"}
             {phase === "opening" && "Entering Serkar Swiss Printers"}
             {phase === "reveal" && "Where Every Print Tells a Story"}
+            {phase === "craft" && "25+ Years of Swiss Print Excellence"}
             {(phase === "finale" || phase === "exiting") && "Your Ideas, Our Creativity!"}
           </p>
         </div>
