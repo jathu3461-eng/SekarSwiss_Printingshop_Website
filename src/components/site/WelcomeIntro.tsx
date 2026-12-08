@@ -8,7 +8,7 @@ export const REPLAY_INTRO_EVENT = "sekar:replay-intro";
 
 type Phase = "entrance" | "running" | "pushing" | "opening" | "reveal" | "craft" | "finale" | "exiting";
 
-const TOTAL_DURATION_MS = 60000;
+const TOTAL_DURATION_MS = 26200;
 
 // In-memory flag only: plays FIRST every time a customer opens or refreshes the website,
 // while avoiding re-triggering during internal client-side navigation back to Home.
@@ -81,10 +81,7 @@ export function WelcomeIntro() {
         return;
       }
 
-      // Start auspicious welcome music immediately (sound & voice ALWAYS ON by default)
-      audioRef.current.setStateListener((running) => {
-        if (running) setAudioBlocked(false);
-      });
+      // Start auspicious welcome music immediately (sound & voice ON by default)
       const started = audioRef.current.start();
       setAudioBlocked(!started);
 
@@ -93,15 +90,15 @@ export function WelcomeIntro() {
         window.speechSynthesis.getVoices();
       }
 
-      // Full 1-Minute (60-second) 3D cinematic welcome film with FAST bell-ring door opening:
+      // Fast, lively 26-second 3D cinematic sequence:
       //  0.0s -  0.15s: Grand crimson-gold doorway, Hanging Golden Temple Bell & Baby Ganesha ready (music ON)
-      //  0.15s - 2.2s : Baby Ganesha walks briskly up to the Golden Temple Bell + opening voice greeting
+      //  0.15s - 2.2s : Baby Ganesha walks briskly right up to the Golden Temple Bell + opening voice greeting
       //  2.2s -  3.1s : Baby Ganesha reaches up & RINGS the Golden Temple Bell (double bronze chime + swing + waves!)
       //  3.1s -  4.4s : Carved 3D double doors swing wide open RIGHT ON the bell ring!
-      //  4.2s - 21.0s : Luxury Banner 1 (SERKAR SWISS PRINTERS — A World of Beautiful Impressions) + Slow Voiceover 1
-      // 21.0s - 40.0s : Luxury Banner 2 (25+ Years in Switzerland — Crafted With Royal Precision) + Slow Voiceover 2
-      // 40.0s - 59.0s : Luxury Banner 3 (Grand Finale: Best Printing Shop + Your Ideas, Our Creativity!) + Slow Voiceover 3
-      // 59.0s - 60.0s : Smooth 3D zoom-through into existing homepage
+      //  4.2s - 11.2s : Luxury Banner 1 (SERKAR SWISS PRINTERS) + Impressive Ad Voiceover 1
+      // 11.2s - 18.2s : Luxury Banner 2 (25+ Years in Switzerland) + Impressive Ad Voiceover 2
+      // 18.2s - 25.5s : Luxury Banner 3 (Grand Finale Message) + Impressive Ad Voiceover 3
+      // 25.5s - 26.2s : Smooth 3D zoom-through into existing homepage
       setPhase("entrance");
       timersRef.current.push(
         window.setTimeout(() => {
@@ -125,7 +122,7 @@ export function WelcomeIntro() {
         window.setTimeout(() => {
           setPhase("reveal");
           audioRef.current?.speakAd(
-            "Welcome to... Serkar Swiss Printers. A world of beautiful impressions... where every print tells a story, crafted with elegance, warmth, and timeless beauty.",
+            "Welcome to... Serkar Swiss Printers. A world of beautiful impressions... where every print tells a story.",
           );
         }, 4200),
       );
@@ -133,19 +130,19 @@ export function WelcomeIntro() {
         window.setTimeout(() => {
           setPhase("craft");
           audioRef.current?.speakAd(
-            "Over twenty five years of trusted printing excellence in Switzerland... Crafting luxury wedding invitations, birthday cards, arangetram programs, flyers, banners, visiting cards, gift bags, books, and custom prints with royal precision.",
+            "Over twenty five years of trusted printing excellence in Switzerland... Crafting wedding invitations, birthday cards, flyers, gift bags, and custom prints with perfection.",
           );
-        }, 21000),
+        }, 11200),
       );
       timersRef.current.push(
         window.setTimeout(() => {
           setPhase("finale");
           audioRef.current?.speakAd(
-            "Welcome to the best printing shop! Where quality, creativity, and perfection come together... Your ideas, our creativity! We are honoured to bring your celebrations and business vision to life.",
+            "Welcome to the best printing shop! Where quality, creativity, and perfection come together... Your ideas, our creativity!",
           );
-        }, 40000),
+        }, 18200),
       );
-      timersRef.current.push(window.setTimeout(finishIntro, 59000));
+      timersRef.current.push(window.setTimeout(finishIntro, 25500));
     },
     [clearTimers, finishIntro],
   );
@@ -218,14 +215,10 @@ export function WelcomeIntro() {
     };
     window.addEventListener("keydown", onKey);
     window.addEventListener("pointerdown", onPointer);
-    window.addEventListener("touchstart", onPointer, { passive: true });
-    window.addEventListener("click", onPointer);
     return () => {
       document.body.style.overflow = prevOverflow;
       window.removeEventListener("keydown", onKey);
       window.removeEventListener("pointerdown", onPointer);
-      window.removeEventListener("touchstart", onPointer);
-      window.removeEventListener("click", onPointer);
     };
   }, [visible, finishIntro, muted, audioBlocked]);
 
