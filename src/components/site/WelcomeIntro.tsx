@@ -8,7 +8,7 @@ export const REPLAY_INTRO_EVENT = "sekar:replay-intro";
 
 type Phase = "entrance" | "running" | "pushing" | "opening" | "reveal" | "craft" | "finale" | "exiting";
 
-const TOTAL_DURATION_MS = 35000;
+const TOTAL_DURATION_MS = 20000;
 
 // In-memory flag only: plays FIRST every time a customer opens or refreshes the website,
 // while avoiding re-triggering during internal client-side navigation back to Home.
@@ -93,15 +93,13 @@ export function WelcomeIntro() {
         window.speechSynthesis.getVoices();
       }
 
-      // Fast, lively 26-second 3D cinematic sequence:
+      // Crisp, punchy 20-second 3D cinematic sequence (short sentences, zero bloat):
       //  0.0s -  0.15s: Grand crimson-gold doorway & Baby Ganesha ready (auspicious music ON)
       //  0.15s - 2.2s : Baby Ganesha walks briskly up to the carved wooden doors (music playing)
       //  2.2s -  3.1s : Baby Ganesha gently pushes the doors open (music playing)
       //  3.1s -  4.4s : Carved 3D double doors swing wide open + music fades out for voiceover
-      //  4.2s - 11.2s : Luxury Banner 1 (SERKAR SWISS PRINTERS) + Voice starts: "Welcome to..."
-      // 11.2s - 18.2s : Luxury Banner 2 (25+ Years in Switzerland) + Impressive Ad Voiceover 2
-      // 18.2s - 25.5s : Luxury Banner 3 (Grand Finale Message) + Impressive Ad Voiceover 3
-      // 25.5s - 26.2s : Smooth 3D zoom-through into existing homepage
+      //  4.2s - 10.8s : Luxury Banner 1 (SERKAR SWISS PRINTERS) + Short Voice 1
+      // 10.8s - ~19s  : Luxury Banner 2 (Grand Finale) + Short Voice 2 -> transitions 1.5s after speech ends
       setPhase("entrance");
       timersRef.current.push(
         window.setTimeout(() => {
@@ -123,32 +121,24 @@ export function WelcomeIntro() {
         window.setTimeout(() => {
           setPhase("reveal");
           audioRef.current?.speakAd(
-            "Welcome to... Serkar Swiss Printers. A world of beautiful impressions... where every print tells a story.",
+            "Welcome to Serkar Swiss Printers... Where every print tells a story.",
           );
         }, 4200),
       );
       timersRef.current.push(
         window.setTimeout(() => {
-          setPhase("craft");
-          audioRef.current?.speakAd(
-            "Over twenty five years of trusted printing excellence in Switzerland... Crafting wedding invitations, birthday cards, flyers, gift bags, and custom prints with perfection.",
-          );
-        }, 12200),
-      );
-      timersRef.current.push(
-        window.setTimeout(() => {
           setPhase("finale");
           audioRef.current?.speakAd(
-            "Welcome to the best printing shop! Where quality, creativity, and perfection come together... Your ideas, our creativity!",
+            "Welcome to the best printing shop! Quality, creativity, and perfection... Your ideas, our creativity!",
             () => {
               // Wait 1.5s after the last sentence completely finishes speaking before entering homepage
               timersRef.current.push(window.setTimeout(finishIntro, 1500));
             },
           );
-        }, 23000),
+        }, 10800),
       );
       // Generous fallback finish timer (in case voice is muted or browser does not fire onend)
-      timersRef.current.push(window.setTimeout(finishIntro, 35500));
+      timersRef.current.push(window.setTimeout(finishIntro, 21000));
     },
     [clearTimers, finishIntro],
   );
@@ -190,15 +180,14 @@ export function WelcomeIntro() {
             const cur = phaseRef.current;
             if (cur === "reveal") {
               audioRef.current?.speakAd(
-                "Welcome to... Serkar Swiss Printers. A world of beautiful impressions... where every print tells a story.",
-              );
-            } else if (cur === "craft") {
-              audioRef.current?.speakAd(
-                "Over twenty five years of trusted printing excellence in Switzerland... Crafting wedding invitations, birthday cards, flyers, gift bags, and custom prints with perfection.",
+                "Welcome to Serkar Swiss Printers... Where every print tells a story.",
               );
             } else if (cur === "finale") {
               audioRef.current?.speakAd(
-                "Welcome to the best printing shop! Where quality, creativity, and perfection come together... Your ideas, our creativity!",
+                "Welcome to the best printing shop! Quality, creativity, and perfection... Your ideas, our creativity!",
+                () => {
+                  timersRef.current.push(window.setTimeout(finishIntro, 1500));
+                },
               );
             }
           }
@@ -358,14 +347,12 @@ export function WelcomeIntro() {
       const started = audioRef.current.start();
       setMuted(false);
       setAudioBlocked(!started);
-      if (phase === "reveal" || phase === "craft" || phase === "finale") {
+      if (phase === "reveal" || phase === "finale") {
         audioRef.current.fadeOutMusicForVoice();
         audioRef.current.speakAd(
           phase === "reveal"
-            ? "Welcome to... Serkar Swiss Printers. A world of beautiful impressions... where every print tells a story."
-            : phase === "craft"
-              ? "Over twenty five years of trusted printing excellence in Switzerland... Crafting wedding invitations, birthday cards, flyers, gift bags, and custom prints with perfection."
-              : "Where quality, creativity, and perfection come together... Your ideas, our creativity!",
+            ? "Welcome to Serkar Swiss Printers... Where every print tells a story."
+            : "Welcome to the best printing shop! Quality, creativity, and perfection... Your ideas, our creativity!",
         );
       }
     } else {
