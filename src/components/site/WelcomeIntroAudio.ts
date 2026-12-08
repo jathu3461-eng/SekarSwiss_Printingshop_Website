@@ -119,6 +119,43 @@ export class IntroAudioEngine {
     return this.ctx.state === "running";
   }
 
+  /** Plays a resonant, authentic bronze Temple Bell ring (கோயில் மணி) when Baby Ganesha rings the bell. */
+  playTempleBell() {
+    if (this.muted) return;
+    if (!this.ctx || !this.master) {
+      this.start();
+    }
+    if (!this.ctx || !this.master) return;
+    if (this.ctx.state === "suspended") {
+      void this.ctx.resume().catch(() => {});
+    }
+
+    const now = this.ctx.currentTime;
+    // Authentic bronze temple bell partials (fundamental + inharmonic metallic overtones)
+    const partials: Array<[number, number, number]> = [
+      [523.25, 0.34, 3.6],
+      [1046.5, 0.2, 2.8],
+      [1480.0, 0.14, 2.1],
+      [2093.0, 0.1, 1.5],
+      [2793.8, 0.06, 1.0],
+    ];
+
+    partials.forEach(([freq, peak, dur]) => {
+      if (!this.ctx || !this.master) return;
+      const osc = this.ctx.createOscillator();
+      const g = this.ctx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(freq, now);
+      g.gain.setValueAtTime(0.0001, now);
+      g.gain.exponentialRampToValueAtTime(peak, now + 0.015);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+      osc.connect(g);
+      g.connect(this.master);
+      osc.start(now);
+      osc.stop(now + dur + 0.05);
+    });
+  }
+
   /** Plays a golden door-open chime and smoothly fades out the background music for the voiceover. */
   fadeOutMusicForVoice() {
     if (this.timer !== null) {
