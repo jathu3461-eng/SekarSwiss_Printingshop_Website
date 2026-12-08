@@ -71,22 +71,22 @@ export function WelcomeIntro() {
         return;
       }
 
-      // 15-second choreographed cinematic experience
+      // 15-second choreographed cinematic experience with slow graceful walk
       setPhase("entrance");
-      timersRef.current.push(window.setTimeout(() => setPhase("running"), 1300));
-      timersRef.current.push(window.setTimeout(() => setPhase("pushing"), 4000));
+      timersRef.current.push(window.setTimeout(() => setPhase("running"), 1000));
+      timersRef.current.push(window.setTimeout(() => setPhase("pushing"), 4600));
       timersRef.current.push(
         window.setTimeout(() => {
           setPhase("opening");
           audioRef.current?.playRevealChord();
-        }, 4950),
+        }, 5500),
       );
-      timersRef.current.push(window.setTimeout(() => setPhase("reveal"), 6250));
+      timersRef.current.push(window.setTimeout(() => setPhase("reveal"), 6800));
       timersRef.current.push(
         window.setTimeout(() => {
           setPhase("finale");
           audioRef.current?.playRevealChord();
-        }, 10500),
+        }, 10700),
       );
       timersRef.current.push(window.setTimeout(finishIntro, 14300));
     },
@@ -287,9 +287,9 @@ export function WelcomeIntro() {
         }
       : phase === "running"
         ? {
-            transform: "translate3d(5vw, 0px, 0) scale(1.04)",
+            transform: "translate3d(4vw, 0px, 0) scale(1.04)",
             opacity: 1,
-            transition: "transform 2.65s cubic-bezier(0.22, 0.61, 0.36, 1), opacity 0.45s ease-out",
+            transition: "transform 3.55s cubic-bezier(0.37, 0, 0.63, 1), opacity 0.6s ease-out",
           }
         : phase === "pushing"
           ? {
@@ -660,11 +660,11 @@ export function WelcomeIntro() {
                   style={{
                     animation:
                       phase === "running"
-                        ? "ganesha-run-bounce 0.48s ease-in-out infinite"
+                        ? "ganesha-run-bounce 0.92s ease-in-out infinite"
                         : phase === "pushing"
-                          ? "ganesha-push-lean 0.6s ease-out forwards"
+                          ? "ganesha-push-lean 0.75s ease-out forwards"
                           : doorsOpen
-                            ? "ganesha-blessing-float 3.2s ease-in-out infinite"
+                            ? "ganesha-blessing-float 3.4s ease-in-out infinite"
                             : undefined,
                   }}
                 />
@@ -675,7 +675,7 @@ export function WelcomeIntro() {
                   style={{
                     animation:
                       phase === "running"
-                        ? "ganesha-shadow-bounce 0.48s ease-in-out infinite"
+                        ? "ganesha-shadow-bounce 0.92s ease-in-out infinite"
                         : undefined,
                   }}
                 />
