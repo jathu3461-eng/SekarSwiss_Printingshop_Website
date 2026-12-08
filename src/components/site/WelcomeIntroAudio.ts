@@ -12,6 +12,13 @@ export class IntroAudioEngine {
   private musicActive = false;
   private muted = false;
 
+  private onStateChangeCb: ((running: boolean) => void) | null = null;
+
+  /** Optional callback fired whenever AudioContext transitions to running/suspended. */
+  setStateListener(cb: ((running: boolean) => void) | null) {
+    this.onStateChangeCb = cb;
+  }
+
   /** Starts the auspicious welcome music. Returns true if audio is playing immediately (not blocked by browser). */
   start(): boolean {
     this.muted = false;
@@ -27,8 +34,20 @@ export class IntroAudioEngine {
     if (!AudioCtx) return false;
 
     this.ctx = new AudioCtx();
+    this.ctx.onstatechange = () => {
+      if (this.ctx && this.onStateChangeCb) {
+        this.onStateChangeCb(this.ctx.state === "running");
+      }
+    };
     if (this.ctx.state === "suspended") {
-      void this.ctx.resume().catch(() => {});
+      void this.ctx
+        .resume()
+        .then(() => {
+          if (this.ctx && this.onStateChangeCb) {
+            this.onStateChangeCb(this.ctx.state === "running");
+          }
+        })
+        .catch(() => {});
     }
 
     this.master = this.ctx.createGain();
@@ -189,26 +208,14 @@ export class IntroAudioEngine {
       osc.stop(now + i * 0.06 + 1.85);
     });
 
-    // Smoothly fade master music down after the chime so voiceover is crystal clear
+    // Smoothly lower master music to a gentle, soft ambient bed so voiceover is crystal clear throughout the 1-minute film
     try {
       this.master.gain.cancelScheduledValues(now);
       this.master.gain.setValueAtTime(Math.max(0.0001, this.master.gain.value), now);
-      this.master.gain.exponentialRampToValueAtTime(0.0001, now + 1.6);
+      this.master.gain.exponentialRampToValueAtTime(0.055, now + 1.4);
     } catch {
       // ignore
     }
-
-    const oscs = this.droneOscs;
-    this.droneOscs = [];
-    window.setTimeout(() => {
-      oscs.forEach((o) => {
-        try {
-          o.stop();
-        } catch {
-          // already stopped
-        }
-      });
-    }, 1700);
   }
 
   /** Speaks a punchy, impressive advertisement-style voiceover line using the best available natural English voice. */
@@ -223,8 +230,8 @@ export class IntroAudioEngine {
         if (this.muted) return;
         const utter = new SpeechSynthesisUtterance(text);
         utter.lang = "en-US";
-        utter.rate = 0.84;
-        utter.pitch = 1.03;
+        utter.rate = 0.76;
+        utter.pitch = 1.02;
         utter.volume = 1;
 
         const voices = synth.getVoices();
