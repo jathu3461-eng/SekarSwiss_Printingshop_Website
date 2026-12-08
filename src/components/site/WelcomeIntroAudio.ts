@@ -169,7 +169,7 @@ export class IntroAudioEngine {
     }, 1700);
   }
 
-  /** Speaks an advertisement-style voiceover line using the best available natural English voice. */
+  /** Speaks a punchy, impressive advertisement-style voiceover line using the best available natural English voice. */
   speakAd(text: string) {
     if (this.muted || typeof window === "undefined" || !("speechSynthesis" in window)) return;
     try {
@@ -178,14 +178,18 @@ export class IntroAudioEngine {
 
       const utter = new SpeechSynthesisUtterance(text);
       utter.lang = "en-US";
-      utter.rate = 0.93;
-      utter.pitch = 1.05;
+      utter.rate = 0.88;
+      utter.pitch = 1.02;
       utter.volume = 1;
 
       const voices = synth.getVoices();
       if (voices.length > 0) {
         const preferred =
-          voices.find((v) => /Google US English|Google UK English Female|Microsoft Aria|Microsoft Jenny|Samantha|Daniel/i.test(v.name)) ||
+          voices.find((v) =>
+            /Google UK English Male|Google US English|Microsoft Guy|Microsoft Aria|Microsoft Jenny|Daniel|Samantha/i.test(
+              v.name,
+            ),
+          ) ||
           voices.find((v) => v.lang.startsWith("en-GB") || v.lang.startsWith("en-US")) ||
           voices.find((v) => v.lang.startsWith("en"));
         if (preferred) utter.voice = preferred;

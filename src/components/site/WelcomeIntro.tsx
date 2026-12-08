@@ -8,7 +8,7 @@ export const REPLAY_INTRO_EVENT = "sekar:replay-intro";
 
 type Phase = "entrance" | "running" | "pushing" | "opening" | "reveal" | "finale" | "exiting";
 
-const TOTAL_DURATION_MS = 19500;
+const TOTAL_DURATION_MS = 22000;
 
 // In-memory flag only: plays FIRST every time a customer opens or refreshes the website,
 // while avoiding re-triggering during internal client-side navigation back to Home.
@@ -81,44 +81,42 @@ export function WelcomeIntro() {
         return;
       }
 
-      // Start auspicious welcome music immediately (sound ON by default)
+      // Start auspicious welcome music immediately (sound & voice ON by default)
       const started = audioRef.current.start();
       setAudioBlocked(!started);
 
-      // Choreographed cinematic sequence:
-      // 0.0s - 1.0s: Grand crimson-gold doorway entrance (music playing)
-      // 1.0s - 6.2s: Baby Ganesha walks VERY SLOWLY toward the closed door (music playing)
-      // 6.2s - 7.1s: Baby Ganesha gently opens the doors (music playing)
-      // 7.1s - 8.2s: Doors swing open in 3D, golden chime & music fades out
-      // 8.2s - 13.6s: Brand Welcome Banner + Advertisement Voiceover Part 1
-      // 13.6s - 19.2s: Grand Finale Banner + Advertisement Voiceover Part 2
-      // 19.2s - 19.9s: Smooth transition into existing homepage
+      // 22-second majestic 3D cinematic sequence:
+      // 0.0s - 1.5s: Grand crimson-gold doorway entrance (music playing)
+      // 1.5s - 8.0s: Tall Baby Ganesha walks calmly & slowly up to the door handles (music playing)
+      // 8.0s - 9.8s: Baby Ganesha holds the brass door handles with golden sparkle glow (music playing)
+      // 9.8s - 12.0s: Doors swing open majestically in 3D, golden chime & music fades out
+      // 11.6s - 16.0s: Brand Welcome Banner + Impressive Voice Cue 1
+      // 16.0s - 21.2s: Grand Finale Banner + Impressive Voice Cue 2
+      // 21.2s - 22.0s: Smooth 3D zoom-through into existing homepage
       setPhase("entrance");
-      timersRef.current.push(window.setTimeout(() => setPhase("running"), 1000));
-      timersRef.current.push(window.setTimeout(() => setPhase("pushing"), 6200));
+      timersRef.current.push(window.setTimeout(() => setPhase("running"), 1500));
+      timersRef.current.push(window.setTimeout(() => setPhase("pushing"), 8000));
       timersRef.current.push(
         window.setTimeout(() => {
           setPhase("opening");
           audioRef.current?.fadeOutMusicForVoice();
-        }, 7100),
+        }, 9800),
       );
       timersRef.current.push(
         window.setTimeout(() => {
           setPhase("reveal");
-          audioRef.current?.speakAd(
-            "A world of beautiful impressions. Welcome to Serkar Swiss Printers. Where every print tells a story.",
-          );
-        }, 8200),
+          audioRef.current?.speakAd("Welcome to... Serkar Swiss Printers!");
+        }, 11600),
       );
       timersRef.current.push(
         window.setTimeout(() => {
           setPhase("finale");
           audioRef.current?.speakAd(
-            "Welcome to the best printing shop! Where quality, creativity, and perfection come together. Your ideas, our creativity!",
+            "Where quality, creativity, and perfection come together... Your ideas, our creativity!",
           );
-        }, 13600),
+        }, 16000),
       );
-      timersRef.current.push(window.setTimeout(finishIntro, 19200));
+      timersRef.current.push(window.setTimeout(finishIntro, 21200));
     },
     [clearTimers, finishIntro],
   );
@@ -313,8 +311,8 @@ export function WelcomeIntro() {
         audioRef.current.fadeOutMusicForVoice();
         audioRef.current.speakAd(
           phase === "reveal"
-            ? "A world of beautiful impressions. Welcome to Serkar Swiss Printers. Where every print tells a story."
-            : "Welcome to the best printing shop! Where quality, creativity, and perfection come together. Your ideas, our creativity!",
+            ? "Welcome to... Serkar Swiss Printers!"
+            : "Where quality, creativity, and perfection come together... Your ideas, our creativity!",
         );
       }
     } else {
@@ -332,36 +330,36 @@ export function WelcomeIntro() {
   const isExiting = phase === "exiting";
 
   // Full-runway Baby Ganesha choreography:
-  // 1. Starts clearly visible on the far-right courtyard path (smaller in perspective)
-  // 2. Runs smoothly & joyfully across to the center door seam (growing naturally as he approaches)
-  // 3. Leans forward gently to push open the brass handles
-  // 4. Glides happily to the side as a smiling blessing host beside the luxury welcome banner!
+  // 1. Starts calmly on the far-right courtyard path
+  // 2. Walks VERY SLOWLY & gracefully (6.5s) up to the center brass door handles
+  // 3. Pauses & reaches for the brass door handle (kampi) with a glowing golden touch
+  // 4. Steps gracefully aside as the carved 3D doors swing majestically open
   const ganeshaContainerStyle: React.CSSProperties =
     phase === "entrance"
       ? {
-          transform: "translate3d(44vw, 24px, 0) scale(0.74)",
+          transform: "translate3d(44vw, 24px, 0) scale(0.76)",
           opacity: 0,
         }
       : phase === "running"
         ? {
-            transform: "translate3d(2vw, 0px, 0) scale(1.05)",
+            transform: "translate3d(1vw, -10px, 0) scale(1.06)",
             opacity: 1,
-            transition: "transform 5.15s cubic-bezier(0.37, 0, 0.63, 1), opacity 0.65s ease-out",
+            transition: "transform 6.4s cubic-bezier(0.37, 0, 0.63, 1), opacity 0.8s ease-out",
           }
         : phase === "pushing"
           ? {
-              transform: "translate3d(1vw, -2px, 0) scale(1.08)",
+              transform: "translate3d(0vw, -16px, 0) scale(1.1)",
               opacity: 1,
-              transition: "transform 0.65s ease-out",
+              transition: "transform 1.1s ease-out",
             }
           : phase === "opening"
             ? {
-                transform: "translate3d(30vw, 18px, 0) scale(0.86)",
+                transform: "translate3d(33vw, 18px, 0) scale(0.84)",
                 opacity: 1,
-                transition: "transform 1.15s cubic-bezier(0.22, 1, 0.36, 1)",
+                transition: "transform 1.5s cubic-bezier(0.22, 1, 0.36, 1)",
               }
             : {
-                transform: "translate3d(32vw, 22px, 0) scale(0.82)",
+                transform: "translate3d(34vw, 22px, 0) scale(0.82)",
                 opacity: isExiting ? 0 : 0.96,
                 transition: "transform 0.9s ease-out, opacity 0.55s ease-out",
               };
@@ -420,7 +418,7 @@ export function WelcomeIntro() {
             <Volume2 className="h-3.5 w-3.5 text-amber-300" />
           )}
           <span className="hidden sm:inline">
-            {muted ? "Sound Off" : audioBlocked ? "Tap for Sound" : "Sound On"}
+            {muted ? "Voice Off" : audioBlocked ? "Tap for Voice" : "Voice On"}
           </span>
         </button>
         <button
@@ -647,14 +645,28 @@ export function WelcomeIntro() {
               }}
             />
 
+            {/* Golden handle glow right on the brass ring handles (kampi) when Baby Ganesha grasps them */}
+            <div
+              aria-hidden
+              className="pointer-events-none absolute left-1/2 top-1/2 z-30 -translate-x-1/2 -translate-y-1/2 rounded-full transition-all duration-700"
+              style={{
+                width: phase === "pushing" ? "110px" : "44px",
+                height: phase === "pushing" ? "110px" : "44px",
+                opacity: phase === "pushing" ? 0.95 : phase === "running" ? 0.3 : 0,
+                background:
+                  "radial-gradient(circle, rgba(255,251,235,0.95) 0%, rgba(253,224,71,0.7) 40%, rgba(245,158,11,0) 75%)",
+                filter: "blur(6px)",
+              }}
+            />
+
             {/* LEFT 3D Carved Wooden Door Leaf */}
             <div
               aria-hidden
               className="absolute inset-y-0 left-0 z-20 w-1/2 overflow-hidden border-r border-amber-500/40 shadow-[inset_-12px_0_24px_rgba(0,0,0,0.45)]"
               style={{
                 transformOrigin: "left center",
-                transform: doorsOpen ? "rotateY(-114deg)" : "rotateY(0deg)",
-                transition: reducedMotion ? "opacity 0.4s ease" : "transform 1.45s cubic-bezier(0.22, 1, 0.36, 1)",
+                transform: doorsOpen ? "rotateY(-116deg)" : "rotateY(0deg)",
+                transition: reducedMotion ? "opacity 0.4s ease" : "transform 2.1s cubic-bezier(0.22, 1, 0.36, 1)",
                 opacity: reducedMotion && doorsOpen ? 0 : 1,
                 backfaceVisibility: "hidden",
               }}
@@ -673,8 +685,8 @@ export function WelcomeIntro() {
               className="absolute inset-y-0 right-0 z-20 w-1/2 overflow-hidden border-l border-amber-500/40 shadow-[inset_12px_0_24px_rgba(0,0,0,0.45)]"
               style={{
                 transformOrigin: "right center",
-                transform: doorsOpen ? "rotateY(114deg)" : "rotateY(0deg)",
-                transition: reducedMotion ? "opacity 0.4s ease" : "transform 1.45s cubic-bezier(0.22, 1, 0.36, 1)",
+                transform: doorsOpen ? "rotateY(116deg)" : "rotateY(0deg)",
+                transition: reducedMotion ? "opacity 0.4s ease" : "transform 2.1s cubic-bezier(0.22, 1, 0.36, 1)",
                 opacity: reducedMotion && doorsOpen ? 0 : 1,
                 backfaceVisibility: "hidden",
               }}
@@ -719,13 +731,13 @@ export function WelcomeIntro() {
                 <img
                   src="/images/intro/baby-ganesha.png"
                   alt="Baby Lord Ganesha welcoming you to Serkar Swiss Printers"
-                  className="relative w-32 select-none drop-shadow-[0_14px_24px_rgba(0,0,0,0.65)] sm:w-44 md:w-52"
+                  className="relative w-44 select-none drop-shadow-[0_14px_24px_rgba(0,0,0,0.65)] sm:w-56 md:w-64"
                   style={{
                     animation:
                       phase === "running"
-                        ? "ganesha-run-bounce 1.15s ease-in-out infinite"
+                        ? "ganesha-run-bounce 1.25s ease-in-out infinite"
                         : phase === "pushing"
-                          ? "ganesha-push-lean 0.8s ease-out forwards"
+                          ? "ganesha-push-lean 1.1s ease-out forwards"
                           : doorsOpen
                             ? "ganesha-blessing-float 3.4s ease-in-out infinite"
                             : undefined,
@@ -734,11 +746,11 @@ export function WelcomeIntro() {
                 {/* Synchronized ground contact shadow under Baby Ganesha's feet */}
                 <div
                   aria-hidden
-                  className="-mt-3 h-4 w-24 rounded-full bg-black/60 blur-md sm:w-32"
+                  className="-mt-3 h-4 w-28 rounded-full bg-black/60 blur-md sm:w-40"
                   style={{
                     animation:
                       phase === "running"
-                        ? "ganesha-shadow-bounce 1.15s ease-in-out infinite"
+                        ? "ganesha-shadow-bounce 1.25s ease-in-out infinite"
                         : undefined,
                   }}
                 />
