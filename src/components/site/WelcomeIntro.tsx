@@ -8,7 +8,7 @@ export const REPLAY_INTRO_EVENT = "sekar:replay-intro";
 
 type Phase = "entrance" | "running" | "pushing" | "opening" | "reveal" | "finale" | "exiting";
 
-const TOTAL_DURATION_MS = 15000;
+const TOTAL_DURATION_MS = 19500;
 
 // In-memory flag only: plays FIRST every time a customer opens or refreshes the website,
 // while avoiding re-triggering during internal client-side navigation back to Home.
@@ -31,7 +31,8 @@ export function WelcomeIntro() {
   // Start visible immediately on fresh page load so there is zero flash of homepage before the intro
   const [visible, setVisible] = useState(() => !playedOnThisLoad);
   const [phase, setPhase] = useState<Phase>("entrance");
-  const [muted, setMuted] = useState(true);
+  const [muted, setMuted] = useState(false);
+  const [audioBlocked, setAudioBlocked] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(false);
 
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -53,7 +54,7 @@ export function WelcomeIntro() {
     playedOnThisLoad = true;
     setPhase("exiting");
     audioRef.current?.stop();
-    setMuted(true);
+    setAudioBlocked(false);
     const id = window.setTimeout(() => {
       setVisible(false);
     }, 700);
@@ -64,31 +65,60 @@ export function WelcomeIntro() {
     (isReduced: boolean) => {
       clearTimers();
       setVisible(true);
+      setMuted(false);
+
+      if (!audioRef.current) {
+        audioRef.current = new IntroAudioEngine();
+      }
+      audioRef.current.stopSpeech();
 
       if (isReduced) {
         setPhase("finale");
-        timersRef.current.push(window.setTimeout(finishIntro, 3200));
+        audioRef.current.speakAd(
+          "Welcome to the best printing shop! Serkar Swiss Printers. Where quality, creativity, and perfection come together. Your ideas, our creativity!",
+        );
+        timersRef.current.push(window.setTimeout(finishIntro, 4500));
         return;
       }
 
-      // 15-second choreographed cinematic experience with very slow graceful walk
+      // Start auspicious welcome music immediately (sound ON by default)
+      const started = audioRef.current.start();
+      setAudioBlocked(!started);
+
+      // Choreographed cinematic sequence:
+      // 0.0s - 1.0s: Grand crimson-gold doorway entrance (music playing)
+      // 1.0s - 6.2s: Baby Ganesha walks VERY SLOWLY toward the closed door (music playing)
+      // 6.2s - 7.1s: Baby Ganesha gently opens the doors (music playing)
+      // 7.1s - 8.2s: Doors swing open in 3D, golden chime & music fades out
+      // 8.2s - 13.6s: Brand Welcome Banner + Advertisement Voiceover Part 1
+      // 13.6s - 19.2s: Grand Finale Banner + Advertisement Voiceover Part 2
+      // 19.2s - 19.9s: Smooth transition into existing homepage
       setPhase("entrance");
-      timersRef.current.push(window.setTimeout(() => setPhase("running"), 800));
-      timersRef.current.push(window.setTimeout(() => setPhase("pushing"), 5600));
+      timersRef.current.push(window.setTimeout(() => setPhase("running"), 1000));
+      timersRef.current.push(window.setTimeout(() => setPhase("pushing"), 6200));
       timersRef.current.push(
         window.setTimeout(() => {
           setPhase("opening");
-          audioRef.current?.playRevealChord();
-        }, 6500),
+          audioRef.current?.fadeOutMusicForVoice();
+        }, 7100),
       );
-      timersRef.current.push(window.setTimeout(() => setPhase("reveal"), 7800));
+      timersRef.current.push(
+        window.setTimeout(() => {
+          setPhase("reveal");
+          audioRef.current?.speakAd(
+            "A world of beautiful impressions. Welcome to Serkar Swiss Printers. Where every print tells a story.",
+          );
+        }, 8200),
+      );
       timersRef.current.push(
         window.setTimeout(() => {
           setPhase("finale");
-          audioRef.current?.playRevealChord();
-        }, 11300),
+          audioRef.current?.speakAd(
+            "Welcome to the best printing shop! Where quality, creativity, and perfection come together. Your ideas, our creativity!",
+          );
+        }, 13600),
       );
-      timersRef.current.push(window.setTimeout(finishIntro, 14500));
+      timersRef.current.push(window.setTimeout(finishIntro, 19200));
     },
     [clearTimers, finishIntro],
   );
@@ -117,20 +147,37 @@ export function WelcomeIntro() {
     };
   }, [startSequence, clearTimers]);
 
-  // Body scroll lock & Escape key to skip
+  // Body scroll lock, Escape key to skip, and auto-unlock audio on first pointer/key interaction if browser suspended autoplay
   useEffect(() => {
     if (!visible) return;
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") finishIntro();
+      if (e.key === "Escape") {
+        finishIntro();
+        return;
+      }
+      if (!muted && audioBlocked) {
+        void audioRef.current?.resumeIfSuspended().then((ok) => {
+          if (ok) setAudioBlocked(false);
+        });
+      }
+    };
+    const onPointer = () => {
+      if (!muted && audioBlocked) {
+        void audioRef.current?.resumeIfSuspended().then((ok) => {
+          if (ok) setAudioBlocked(false);
+        });
+      }
     };
     window.addEventListener("keydown", onKey);
+    window.addEventListener("pointerdown", onPointer);
     return () => {
       document.body.style.overflow = prevOverflow;
       window.removeEventListener("keydown", onKey);
+      window.removeEventListener("pointerdown", onPointer);
     };
-  }, [visible, finishIntro]);
+  }, [visible, finishIntro, muted, audioBlocked]);
 
   // Floating golden & warm-crimson sparkle particle system
   useEffect(() => {
@@ -258,12 +305,22 @@ export function WelcomeIntro() {
     if (!audioRef.current) {
       audioRef.current = new IntroAudioEngine();
     }
-    if (muted) {
-      audioRef.current.start();
+    if (muted || audioBlocked) {
+      const started = audioRef.current.start();
       setMuted(false);
+      setAudioBlocked(!started);
+      if (phase === "reveal" || phase === "finale") {
+        audioRef.current.fadeOutMusicForVoice();
+        audioRef.current.speakAd(
+          phase === "reveal"
+            ? "A world of beautiful impressions. Welcome to Serkar Swiss Printers. Where every print tells a story."
+            : "Welcome to the best printing shop! Where quality, creativity, and perfection come together. Your ideas, our creativity!",
+        );
+      }
     } else {
       audioRef.current.stop();
       setMuted(true);
+      setAudioBlocked(false);
     }
   }
 
@@ -282,31 +339,31 @@ export function WelcomeIntro() {
   const ganeshaContainerStyle: React.CSSProperties =
     phase === "entrance"
       ? {
-          transform: "translate3d(40vw, 24px, 0) scale(0.7)",
+          transform: "translate3d(44vw, 24px, 0) scale(0.74)",
           opacity: 0,
         }
       : phase === "running"
         ? {
-            transform: "translate3d(0px, 0px, 0) scale(1.04)",
+            transform: "translate3d(2vw, 0px, 0) scale(1.05)",
             opacity: 1,
-            transition: "transform 4.75s cubic-bezier(0.37, 0, 0.63, 1), opacity 0.8s ease-out",
+            transition: "transform 5.15s cubic-bezier(0.37, 0, 0.63, 1), opacity 0.65s ease-out",
           }
         : phase === "pushing"
           ? {
-              transform: "translate3d(0px, -2px, 0) scale(1.08)",
+              transform: "translate3d(1vw, -2px, 0) scale(1.08)",
               opacity: 1,
-              transition: "transform 0.75s ease-out",
+              transition: "transform 0.65s ease-out",
             }
           : phase === "opening"
             ? {
-                transform: "translate3d(30vw, 18px, 0) scale(0.84)",
+                transform: "translate3d(30vw, 18px, 0) scale(0.86)",
                 opacity: 1,
-                transition: "transform 1.3s cubic-bezier(0.22, 1, 0.36, 1)",
+                transition: "transform 1.15s cubic-bezier(0.22, 1, 0.36, 1)",
               }
             : {
                 transform: "translate3d(32vw, 22px, 0) scale(0.82)",
                 opacity: isExiting ? 0 : 0.96,
-                transition: "transform 1s ease-out, opacity 0.55s ease-out",
+                transition: "transform 0.9s ease-out, opacity 0.55s ease-out",
               };
 
   return (
@@ -357,8 +414,14 @@ export function WelcomeIntro() {
           className="inline-flex items-center gap-1.5 rounded-full border border-amber-300/45 bg-[#3d0000]/75 px-3.5 py-2 text-xs font-semibold text-amber-100 backdrop-blur-md transition hover:border-amber-300 hover:bg-[#5c0000]/90"
           aria-label={muted ? "Unmute background music" : "Mute background music"}
         >
-          {muted ? <VolumeX className="h-3.5 w-3.5 text-amber-300" /> : <Volume2 className="h-3.5 w-3.5 text-amber-300" />}
-          <span className="hidden sm:inline">{muted ? "Sound Off" : "Sound On"}</span>
+          {muted || audioBlocked ? (
+            <VolumeX className="h-3.5 w-3.5 text-amber-300" />
+          ) : (
+            <Volume2 className="h-3.5 w-3.5 text-amber-300" />
+          )}
+          <span className="hidden sm:inline">
+            {muted ? "Sound Off" : audioBlocked ? "Tap for Sound" : "Sound On"}
+          </span>
         </button>
         <button
           type="button"
@@ -660,11 +723,11 @@ export function WelcomeIntro() {
                   style={{
                     animation:
                       phase === "running"
-                        ? "ganesha-run-bounce 1.25s ease-in-out infinite"
+                        ? "ganesha-run-bounce 1.15s ease-in-out infinite"
                         : phase === "pushing"
-                          ? "ganesha-push-lean 0.85s ease-out forwards"
+                          ? "ganesha-push-lean 0.8s ease-out forwards"
                           : doorsOpen
-                            ? "ganesha-blessing-float 3.6s ease-in-out infinite"
+                            ? "ganesha-blessing-float 3.4s ease-in-out infinite"
                             : undefined,
                   }}
                 />
@@ -675,7 +738,7 @@ export function WelcomeIntro() {
                   style={{
                     animation:
                       phase === "running"
-                        ? "ganesha-shadow-bounce 1.25s ease-in-out infinite"
+                        ? "ganesha-shadow-bounce 1.15s ease-in-out infinite"
                         : undefined,
                   }}
                 />

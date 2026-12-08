@@ -1,38 +1,49 @@
 /**
- * Subtle, zero-dependency Web Audio API instrumental engine for the Welcome Intro.
- * Starts muted by default; only creates/resumes AudioContext on explicit user interaction.
- * Plays a serene warm tanpura pad + gentle pentatonic Indian harp/sitar chimes (Raga Bhupali: C D E G A).
+ * Cinematic Web Audio instrumental music + Advertisement Voiceover engine for the Welcome Intro.
+ * - Plays an auspicious Indian-inspired harp/chime welcome melody while Baby Ganesha walks to the door.
+ * - Plays a golden reveal chime & smoothly fades out music once the doors open.
+ * - Speaks the on-screen welcome & closing banners in a clear, warm advertisement voice (Web Speech API).
  */
 export class IntroAudioEngine {
   private ctx: AudioContext | null = null;
   private master: GainNode | null = null;
   private timer: number | null = null;
   private droneOscs: OscillatorNode[] = [];
-  private active = false;
+  private musicActive = false;
+  private muted = false;
 
-  start() {
-    if (this.active) return;
-    const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
-    if (!AudioCtx) return;
+  /** Starts the auspicious welcome music. Returns true if audio is playing immediately (not blocked by browser). */
+  start(): boolean {
+    this.muted = false;
+    if (this.musicActive && this.ctx) {
+      if (this.ctx.state === "suspended") {
+        void this.ctx.resume().catch(() => {});
+      }
+      return this.ctx.state === "running";
+    }
+
+    const AudioCtx =
+      window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+    if (!AudioCtx) return false;
 
     this.ctx = new AudioCtx();
     if (this.ctx.state === "suspended") {
-      void this.ctx.resume();
+      void this.ctx.resume().catch(() => {});
     }
 
     this.master = this.ctx.createGain();
     this.master.gain.setValueAtTime(0.0001, this.ctx.currentTime);
-    this.master.gain.exponentialRampToValueAtTime(0.18, this.ctx.currentTime + 0.9);
+    this.master.gain.exponentialRampToValueAtTime(0.22, this.ctx.currentTime + 0.8);
     this.master.connect(this.ctx.destination);
 
-    // Warm tanpura-like drone (C3 + G3 + C4) through low-pass filter
+    // Warm tanpura-like drone pad (C3 + G3 + C4)
     const filter = this.ctx.createBiquadFilter();
     filter.type = "lowpass";
-    filter.frequency.setValueAtTime(520, this.ctx.currentTime);
+    filter.frequency.setValueAtTime(600, this.ctx.currentTime);
     filter.connect(this.master);
 
-    const freqs = [130.81, 196.0, 261.63];
-    this.droneOscs = freqs.map((freq, idx) => {
+    const droneFreqs = [130.81, 196.0, 261.63];
+    this.droneOscs = droneFreqs.map((freq, idx) => {
       const osc = this.ctx!.createOscillator();
       const g = this.ctx!.createGain();
       osc.type = idx === 0 ? "triangle" : "sine";
@@ -44,53 +55,162 @@ export class IntroAudioEngine {
       return osc;
     });
 
-    // Gentle auspicious pentatonic chimes (C5, D5, E5, G5, A5, C6)
-    const notes = [523.25, 587.33, 659.25, 783.99, 880.0, 1046.5, 783.99, 659.25];
+    // Auspicious pentatonic melody (Raga Bhupali: C D E G A C) with warm harmonic shimmer
+    const melody = [
+      523.25, 587.33, 659.25, 783.99, 880.0, 1046.5,
+      880.0, 783.99, 659.25, 783.99, 880.0, 659.25,
+    ];
     let step = 0;
+
     const playNote = () => {
-      if (!this.ctx || !this.master || !this.active) return;
+      if (!this.ctx || !this.master || !this.musicActive) return;
+      if (this.ctx.state === "suspended") return;
       const now = this.ctx.currentTime;
+      const freq = melody[step % melody.length];
+
+      // Primary warm pluck
       const osc = this.ctx.createOscillator();
       const gain = this.ctx.createGain();
-      osc.type = "sine";
-      osc.frequency.setValueAtTime(notes[step % notes.length], now);
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(freq, now);
       gain.gain.setValueAtTime(0.0001, now);
-      gain.gain.exponentialRampToValueAtTime(0.16, now + 0.04);
-      gain.gain.exponentialRampToValueAtTime(0.0001, now + 1.6);
+      gain.gain.exponentialRampToValueAtTime(0.18, now + 0.035);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 1.45);
       osc.connect(gain);
       gain.connect(this.master);
       osc.start(now);
-      osc.stop(now + 1.65);
+      osc.stop(now + 1.5);
+
+      // Soft octave bell overtone
+      const bell = this.ctx.createOscillator();
+      const bellGain = this.ctx.createGain();
+      bell.type = "sine";
+      bell.frequency.setValueAtTime(freq * 2, now);
+      bellGain.gain.setValueAtTime(0.0001, now);
+      bellGain.gain.exponentialRampToValueAtTime(0.05, now + 0.03);
+      bellGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.9);
+      bell.connect(bellGain);
+      bellGain.connect(this.master);
+      bell.start(now);
+      bell.stop(now + 0.95);
+
       step++;
     };
 
-    this.active = true;
+    this.musicActive = true;
     playNote();
-    this.timer = window.setInterval(playNote, 680);
+    this.timer = window.setInterval(playNote, 560);
+    return this.ctx.state === "running";
   }
 
-  /** Plays a warm shimmering golden chord when the doors swing open. */
-  playRevealChord() {
-    if (!this.ctx || !this.master || !this.active) return;
+  /** Resumes audio context on user interaction if browser initially suspended autoplay. */
+  async resumeIfSuspended(): Promise<boolean> {
+    if (this.muted) return false;
+    if (!this.ctx) {
+      return this.start();
+    }
+    if (this.ctx.state === "suspended") {
+      try {
+        await this.ctx.resume();
+      } catch {
+        return false;
+      }
+    }
+    return this.ctx.state === "running";
+  }
+
+  /** Plays a golden door-open chime and smoothly fades out the background music for the voiceover. */
+  fadeOutMusicForVoice() {
+    if (this.timer !== null) {
+      window.clearInterval(this.timer);
+      this.timer = null;
+    }
+    this.musicActive = false;
+
+    if (!this.ctx || !this.master || this.muted) return;
+
     const now = this.ctx.currentTime;
+    // Play radiant golden door-open chord
     const chord = [523.25, 659.25, 783.99, 1046.5, 1318.51];
     chord.forEach((freq, i) => {
-      const osc = this.ctx!.createOscillator();
-      const g = this.ctx!.createGain();
+      if (!this.ctx || !this.master) return;
+      const osc = this.ctx.createOscillator();
+      const g = this.ctx.createGain();
       osc.type = "sine";
-      osc.frequency.setValueAtTime(freq, now + i * 0.07);
-      g.gain.setValueAtTime(0.0001, now + i * 0.07);
-      g.gain.exponentialRampToValueAtTime(0.14, now + i * 0.07 + 0.08);
-      g.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.07 + 2.4);
+      osc.frequency.setValueAtTime(freq, now + i * 0.06);
+      g.gain.setValueAtTime(0.0001, now + i * 0.06);
+      g.gain.exponentialRampToValueAtTime(0.14, now + i * 0.06 + 0.06);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.06 + 1.8);
       osc.connect(g);
-      g.connect(this.master!);
-      osc.start(now + i * 0.07);
-      osc.stop(now + i * 0.07 + 2.5);
+      g.connect(this.master);
+      osc.start(now + i * 0.06);
+      osc.stop(now + i * 0.06 + 1.85);
     });
+
+    // Smoothly fade master music down after the chime so voiceover is crystal clear
+    try {
+      this.master.gain.cancelScheduledValues(now);
+      this.master.gain.setValueAtTime(Math.max(0.0001, this.master.gain.value), now);
+      this.master.gain.exponentialRampToValueAtTime(0.0001, now + 1.6);
+    } catch {
+      // ignore
+    }
+
+    const oscs = this.droneOscs;
+    this.droneOscs = [];
+    window.setTimeout(() => {
+      oscs.forEach((o) => {
+        try {
+          o.stop();
+        } catch {
+          // already stopped
+        }
+      });
+    }, 1700);
+  }
+
+  /** Speaks an advertisement-style voiceover line using the best available natural English voice. */
+  speakAd(text: string) {
+    if (this.muted || typeof window === "undefined" || !("speechSynthesis" in window)) return;
+    try {
+      const synth = window.speechSynthesis;
+      synth.cancel();
+
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = "en-US";
+      utter.rate = 0.93;
+      utter.pitch = 1.05;
+      utter.volume = 1;
+
+      const voices = synth.getVoices();
+      if (voices.length > 0) {
+        const preferred =
+          voices.find((v) => /Google US English|Google UK English Female|Microsoft Aria|Microsoft Jenny|Samantha|Daniel/i.test(v.name)) ||
+          voices.find((v) => v.lang.startsWith("en-GB") || v.lang.startsWith("en-US")) ||
+          voices.find((v) => v.lang.startsWith("en"));
+        if (preferred) utter.voice = preferred;
+      }
+
+      synth.speak(utter);
+    } catch {
+      // ignore speech synthesis errors on unsupported browsers
+    }
+  }
+
+  stopSpeech() {
+    if (typeof window !== "undefined" && "speechSynthesis" in window) {
+      try {
+        window.speechSynthesis.cancel();
+      } catch {
+        // ignore
+      }
+    }
   }
 
   stop() {
-    this.active = false;
+    this.muted = true;
+    this.musicActive = false;
+    this.stopSpeech();
     if (this.timer !== null) {
       window.clearInterval(this.timer);
       this.timer = null;
@@ -100,9 +220,9 @@ export class IntroAudioEngine {
         const now = this.ctx.currentTime;
         this.master.gain.cancelScheduledValues(now);
         this.master.gain.setValueAtTime(Math.max(0.0001, this.master.gain.value), now);
-        this.master.gain.exponentialRampToValueAtTime(0.0001, now + 0.35);
+        this.master.gain.exponentialRampToValueAtTime(0.0001, now + 0.25);
       } catch {
-        // ignore audio teardown errors
+        // ignore
       }
       const ctxRef = this.ctx;
       const oscs = this.droneOscs;
@@ -115,7 +235,7 @@ export class IntroAudioEngine {
           }
         });
         void ctxRef.close().catch(() => {});
-      }, 400);
+      }, 300);
     }
     this.droneOscs = [];
     this.ctx = null;
