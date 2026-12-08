@@ -119,7 +119,7 @@ export class IntroAudioEngine {
     return this.ctx.state === "running";
   }
 
-  /** Plays a resonant, authentic bronze Temple Bell ring (கோயில் மணி) when Baby Ganesha rings the bell. */
+  /** Plays a resonant, authentic double-strike bronze Temple Bell ring (கோயில் மணி) when Baby Ganesha rings the bell. */
   playTempleBell() {
     if (this.muted) return;
     if (!this.ctx || !this.master) {
@@ -130,29 +130,34 @@ export class IntroAudioEngine {
       void this.ctx.resume().catch(() => {});
     }
 
-    const now = this.ctx.currentTime;
-    // Authentic bronze temple bell partials (fundamental + inharmonic metallic overtones)
+    const baseNow = this.ctx.currentTime;
+    // Two joyful temple bell strikes (DING! DING!) 0.36s apart
+    const strikes = [0, 0.36];
     const partials: Array<[number, number, number]> = [
-      [523.25, 0.34, 3.6],
-      [1046.5, 0.2, 2.8],
-      [1480.0, 0.14, 2.1],
-      [2093.0, 0.1, 1.5],
-      [2793.8, 0.06, 1.0],
+      [587.33, 0.42, 3.4],
+      [1174.66, 0.26, 2.6],
+      [1661.22, 0.18, 2.0],
+      [2349.32, 0.13, 1.4],
+      [3135.96, 0.08, 0.9],
     ];
 
-    partials.forEach(([freq, peak, dur]) => {
-      if (!this.ctx || !this.master) return;
-      const osc = this.ctx.createOscillator();
-      const g = this.ctx.createGain();
-      osc.type = "sine";
-      osc.frequency.setValueAtTime(freq, now);
-      g.gain.setValueAtTime(0.0001, now);
-      g.gain.exponentialRampToValueAtTime(peak, now + 0.015);
-      g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
-      osc.connect(g);
-      g.connect(this.master);
-      osc.start(now);
-      osc.stop(now + dur + 0.05);
+    strikes.forEach((offset, sIdx) => {
+      const startAt = baseNow + offset;
+      const gainScale = sIdx === 0 ? 1 : 0.88;
+      partials.forEach(([freq, peak, dur]) => {
+        if (!this.ctx || !this.master) return;
+        const osc = this.ctx.createOscillator();
+        const g = this.ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(freq, startAt);
+        g.gain.setValueAtTime(0.0001, startAt);
+        g.gain.exponentialRampToValueAtTime(peak * gainScale, startAt + 0.012);
+        g.gain.exponentialRampToValueAtTime(0.0001, startAt + dur);
+        osc.connect(g);
+        g.connect(this.master);
+        osc.start(startAt);
+        osc.stop(startAt + dur + 0.05);
+      });
     });
   }
 
@@ -212,27 +217,46 @@ export class IntroAudioEngine {
     try {
       const synth = window.speechSynthesis;
       synth.cancel();
+      if (synth.paused) synth.resume();
 
-      const utter = new SpeechSynthesisUtterance(text);
-      utter.lang = "en-US";
-      utter.rate = 0.78;
-      utter.pitch = 1.02;
-      utter.volume = 1;
+      const doSpeak = () => {
+        if (this.muted) return;
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.lang = "en-US";
+        utter.rate = 0.84;
+        utter.pitch = 1.03;
+        utter.volume = 1;
 
-      const voices = synth.getVoices();
-      if (voices.length > 0) {
-        const preferred =
-          voices.find((v) =>
-            /Google UK English Male|Google US English|Microsoft Guy|Microsoft Aria|Microsoft Jenny|Daniel|Samantha/i.test(
-              v.name,
-            ),
-          ) ||
-          voices.find((v) => v.lang.startsWith("en-GB") || v.lang.startsWith("en-US")) ||
-          voices.find((v) => v.lang.startsWith("en"));
-        if (preferred) utter.voice = preferred;
+        const voices = synth.getVoices();
+        if (voices.length > 0) {
+          const preferred =
+            voices.find((v) =>
+              /Google UK English Male|Google US English|Microsoft Guy|Microsoft Aria|Microsoft Jenny|Daniel|Samantha/i.test(
+                v.name,
+              ),
+            ) ||
+            voices.find((v) => v.lang.startsWith("en-GB") || v.lang.startsWith("en-US")) ||
+            voices.find((v) => v.lang.startsWith("en"));
+          if (preferred) utter.voice = preferred;
+        }
+
+        synth.speak(utter);
+      };
+
+      // On fresh page load some browsers populate getVoices() asynchronously
+      if (synth.getVoices().length === 0) {
+        let spoken = false;
+        const triggerOnce = () => {
+          if (spoken) return;
+          spoken = true;
+          synth.removeEventListener?.("voiceschanged", triggerOnce);
+          doSpeak();
+        };
+        synth.addEventListener?.("voiceschanged", triggerOnce);
+        window.setTimeout(triggerOnce, 180);
+      } else {
+        doSpeak();
       }
-
-      synth.speak(utter);
     } catch {
       // ignore speech synthesis errors on unsupported browsers
     }
