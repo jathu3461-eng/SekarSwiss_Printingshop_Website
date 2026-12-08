@@ -71,24 +71,24 @@ export function WelcomeIntro() {
         return;
       }
 
-      // 15-second choreographed cinematic experience with slow graceful walk
+      // 15-second choreographed cinematic experience with very slow graceful walk
       setPhase("entrance");
-      timersRef.current.push(window.setTimeout(() => setPhase("running"), 1000));
-      timersRef.current.push(window.setTimeout(() => setPhase("pushing"), 4600));
+      timersRef.current.push(window.setTimeout(() => setPhase("running"), 800));
+      timersRef.current.push(window.setTimeout(() => setPhase("pushing"), 5600));
       timersRef.current.push(
         window.setTimeout(() => {
           setPhase("opening");
           audioRef.current?.playRevealChord();
-        }, 5500),
+        }, 6500),
       );
-      timersRef.current.push(window.setTimeout(() => setPhase("reveal"), 6800));
+      timersRef.current.push(window.setTimeout(() => setPhase("reveal"), 7800));
       timersRef.current.push(
         window.setTimeout(() => {
           setPhase("finale");
           audioRef.current?.playRevealChord();
-        }, 10700),
+        }, 11300),
       );
-      timersRef.current.push(window.setTimeout(finishIntro, 14300));
+      timersRef.current.push(window.setTimeout(finishIntro, 14500));
     },
     [clearTimers, finishIntro],
   );
@@ -282,31 +282,31 @@ export function WelcomeIntro() {
   const ganeshaContainerStyle: React.CSSProperties =
     phase === "entrance"
       ? {
-          transform: "translate3d(44vw, 24px, 0) scale(0.74)",
+          transform: "translate3d(40vw, 24px, 0) scale(0.7)",
           opacity: 0,
         }
       : phase === "running"
         ? {
-            transform: "translate3d(4vw, 0px, 0) scale(1.04)",
+            transform: "translate3d(0px, 0px, 0) scale(1.04)",
             opacity: 1,
-            transition: "transform 3.55s cubic-bezier(0.37, 0, 0.63, 1), opacity 0.6s ease-out",
+            transition: "transform 4.75s cubic-bezier(0.37, 0, 0.63, 1), opacity 0.8s ease-out",
           }
         : phase === "pushing"
           ? {
-              transform: "translate3d(1vw, -2px, 0) scale(1.08)",
+              transform: "translate3d(0px, -2px, 0) scale(1.08)",
               opacity: 1,
-              transition: "transform 0.65s ease-out",
+              transition: "transform 0.75s ease-out",
             }
           : phase === "opening"
             ? {
-                transform: "translate3d(30vw, 18px, 0) scale(0.86)",
+                transform: "translate3d(30vw, 18px, 0) scale(0.84)",
                 opacity: 1,
-                transition: "transform 1.15s cubic-bezier(0.22, 1, 0.36, 1)",
+                transition: "transform 1.3s cubic-bezier(0.22, 1, 0.36, 1)",
               }
             : {
                 transform: "translate3d(32vw, 22px, 0) scale(0.82)",
                 opacity: isExiting ? 0 : 0.96,
-                transition: "transform 0.9s ease-out, opacity 0.55s ease-out",
+                transition: "transform 1s ease-out, opacity 0.55s ease-out",
               };
 
   return (
@@ -660,11 +660,11 @@ export function WelcomeIntro() {
                   style={{
                     animation:
                       phase === "running"
-                        ? "ganesha-run-bounce 0.92s ease-in-out infinite"
+                        ? "ganesha-run-bounce 1.25s ease-in-out infinite"
                         : phase === "pushing"
-                          ? "ganesha-push-lean 0.75s ease-out forwards"
+                          ? "ganesha-push-lean 0.85s ease-out forwards"
                           : doorsOpen
-                            ? "ganesha-blessing-float 3.4s ease-in-out infinite"
+                            ? "ganesha-blessing-float 3.6s ease-in-out infinite"
                             : undefined,
                   }}
                 />
@@ -675,7 +675,7 @@ export function WelcomeIntro() {
                   style={{
                     animation:
                       phase === "running"
-                        ? "ganesha-shadow-bounce 0.92s ease-in-out infinite"
+                        ? "ganesha-shadow-bounce 1.25s ease-in-out infinite"
                         : undefined,
                   }}
                 />
