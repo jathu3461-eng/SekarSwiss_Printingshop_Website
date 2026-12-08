@@ -91,11 +91,11 @@ export function WelcomeIntro() {
       }
 
       // Fast, lively 26-second 3D cinematic sequence:
-      //  0.0s -  0.15s: Grand crimson-gold doorway, Hanging Golden Temple Bell & Baby Ganesha ready (music ON)
-      //  0.15s - 2.2s : Baby Ganesha walks briskly right up to the Golden Temple Bell + opening voice greeting
-      //  2.2s -  3.1s : Baby Ganesha reaches up & RINGS the Golden Temple Bell (double bronze chime + swing + waves!)
-      //  3.1s -  4.4s : Carved 3D double doors swing wide open RIGHT ON the bell ring!
-      //  4.2s - 11.2s : Luxury Banner 1 (SERKAR SWISS PRINTERS) + Impressive Ad Voiceover 1
+      //  0.0s -  0.15s: Grand crimson-gold doorway & Baby Ganesha ready (auspicious music ON)
+      //  0.15s - 2.2s : Baby Ganesha walks briskly up to the carved wooden doors (music playing)
+      //  2.2s -  3.1s : Baby Ganesha gently pushes the doors open (music playing)
+      //  3.1s -  4.4s : Carved 3D double doors swing wide open + music fades out for voiceover
+      //  4.2s - 11.2s : Luxury Banner 1 (SERKAR SWISS PRINTERS) + Voice starts: "Welcome to..."
       // 11.2s - 18.2s : Luxury Banner 2 (25+ Years in Switzerland) + Impressive Ad Voiceover 2
       // 18.2s - 25.5s : Luxury Banner 3 (Grand Finale Message) + Impressive Ad Voiceover 3
       // 25.5s - 26.2s : Smooth 3D zoom-through into existing homepage
@@ -103,13 +103,11 @@ export function WelcomeIntro() {
       timersRef.current.push(
         window.setTimeout(() => {
           setPhase("running");
-          audioRef.current?.speakAd("Welcome to Serkar Swiss Printers!");
         }, 150),
       );
       timersRef.current.push(
         window.setTimeout(() => {
           setPhase("pushing");
-          audioRef.current?.playTempleBell();
         }, 2200),
       );
       timersRef.current.push(
@@ -182,9 +180,7 @@ export function WelcomeIntro() {
           if (ok) {
             setAudioBlocked(false);
             const cur = phaseRef.current;
-            if (cur === "pushing") {
-              audioRef.current?.playTempleBell();
-            } else if (cur === "reveal") {
+            if (cur === "reveal") {
               audioRef.current?.speakAd(
                 "Welcome to... Serkar Swiss Printers. A world of beautiful impressions... where every print tells a story.",
               );
@@ -196,8 +192,6 @@ export function WelcomeIntro() {
               audioRef.current?.speakAd(
                 "Welcome to the best printing shop! Where quality, creativity, and perfection come together... Your ideas, our creativity!",
               );
-            } else {
-              audioRef.current?.speakAd("Welcome to Serkar Swiss Printers!");
             }
           }
         });
@@ -524,83 +518,6 @@ export function WelcomeIntro() {
             })}
           </svg>
 
-          {/* Large Hanging Ornate Golden Temple Bell (கோயில் மணி) hanging right down to Baby Ganesha's reach */}
-          <div
-            className={`pointer-events-none absolute top-0 left-1/2 z-40 flex -translate-x-1/2 flex-col items-center transition-all duration-700 ${
-              doorsOpen ? "-translate-y-24 opacity-0" : "translate-y-0 opacity-100"
-            }`}
-          >
-            {/* Bright golden impact burst & expanding soundwave ripples when Baby Ganesha rings the bell */}
-            {phase === "pushing" && !reducedMotion && (
-              <>
-                <span
-                  aria-hidden
-                  className="absolute top-[112px] h-28 w-28 rounded-full bg-amber-300/45 blur-xl"
-                />
-                <span
-                  aria-hidden
-                  className="absolute top-[120px] h-16 w-16 rounded-full border-[3px] border-amber-200"
-                  style={{ animation: "bell-wave-pulse 0.85s ease-out infinite" }}
-                />
-                <span
-                  aria-hidden
-                  className="absolute top-[120px] h-16 w-16 rounded-full border-[2.5px] border-amber-300/85"
-                  style={{ animation: "bell-wave-pulse 0.85s ease-out 0.28s infinite" }}
-                />
-                <span
-                  aria-hidden
-                  className="absolute top-[120px] h-16 w-16 rounded-full border-2 border-yellow-100/70"
-                  style={{ animation: "bell-wave-pulse 0.85s ease-out 0.56s infinite" }}
-                />
-              </>
-            )}
-            <svg
-              aria-hidden
-              viewBox="0 0 110 230"
-              className="h-48 w-24 origin-top drop-shadow-[0_12px_22px_rgba(0,0,0,0.75)] sm:h-56 sm:w-28"
-              style={{
-                animation:
-                  phase === "pushing" && !reducedMotion
-                    ? "temple-bell-swing 0.85s ease-in-out infinite"
-                    : undefined,
-              }}
-              fill="none"
-            >
-              <defs>
-                <linearGradient id="templeBellGold" x1="0%" y1="0%" x2="100%" y2="100%">
-                  <stop offset="0%" stopColor="#fef9c3" />
-                  <stop offset="30%" stopColor="#fbbf24" />
-                  <stop offset="68%" stopColor="#b45309" />
-                  <stop offset="100%" stopColor="#fde047" />
-                </linearGradient>
-                <linearGradient id="bellRopeCrimson" x1="0%" y1="0%" x2="0%" y2="100%">
-                  <stop offset="0%" stopColor="#fde047" />
-                  <stop offset="50%" stopColor="#dc2626" />
-                  <stop offset="100%" stopColor="#fbbf24" />
-                </linearGradient>
-              </defs>
-              {/* Long ornate hanging golden chain from top of archway */}
-              <line x1="55" y1="0" x2="55" y2="74" stroke="#fde68a" strokeWidth="4.2" strokeDasharray="7 3" />
-              {/* Decorative golden lotus hook */}
-              <circle cx="55" cy="78" r="9" stroke="url(#templeBellGold)" strokeWidth="3.5" fill="#7c2d12" />
-              {/* Large Ornate Temple Bell Dome */}
-              <path
-                d="M55 85 C34 88 23 110 18 142 L10 154 C10 159 15 162 22 162 L88 162 C95 162 100 159 100 154 L92 142 C87 110 76 88 55 85 Z"
-                fill="url(#templeBellGold)"
-                stroke="#fef3c7"
-                strokeWidth="2"
-              />
-              {/* Engraved temple bands on bell */}
-              <path d="M23 132 Q55 139 87 132" stroke="#7c2d12" strokeWidth="2.8" strokeOpacity="0.7" />
-              <path d="M18 146 Q55 153 92 146" stroke="#fef9c3" strokeWidth="2.2" strokeOpacity="0.9" />
-              {/* Bell clapper */}
-              <circle cx="55" cy="169" r="9" fill="#fde047" stroke="#92400e" strokeWidth="2" />
-              {/* Hanging Crimson & Gold Silk Pull-Tassel right at Baby Ganesha's hand level */}
-              <line x1="55" y1="178" x2="55" y2="210" stroke="url(#bellRopeCrimson)" strokeWidth="4.5" strokeLinecap="round" />
-              <circle cx="55" cy="215" r="7" fill="#dc2626" stroke="#fde047" strokeWidth="2" />
-            </svg>
-          </div>
-
           {/* Outer Ornate Crimson & Gold Doorway Frame */}
           <div
             className="relative h-full w-full overflow-hidden rounded-t-[36px] border-[3px] border-amber-300/85 bg-[#2a0004] shadow-[0_30px_90px_rgba(0,0,0,0.85),0_0_75px_rgba(254,0,0,0.38),0_0_45px_rgba(251,191,36,0.3)]"
@@ -902,7 +819,7 @@ export function WelcomeIntro() {
                       phase === "running"
                         ? "ganesha-run-bounce 0.9s ease-in-out infinite"
                         : phase === "pushing"
-                          ? "ganesha-ring-bell 0.85s ease-in-out forwards"
+                          ? "ganesha-push-door 0.85s ease-in-out forwards"
                           : doorsOpen
                             ? "ganesha-blessing-float 3.6s ease-in-out infinite"
                             : undefined,
@@ -933,7 +850,7 @@ export function WelcomeIntro() {
               className="mb-1 inline-flex animate-pulse items-center gap-2 rounded-full border border-amber-300 bg-gradient-to-r from-amber-400 via-yellow-300 to-amber-400 px-4 py-1.5 text-xs font-extrabold text-[#4a0404] shadow-[0_0_24px_rgba(251,191,36,0.65)] transition hover:scale-105"
             >
               <Volume2 className="h-3.5 w-3.5" />
-              <span>Tap Anywhere for Voice &amp; Bell Sound</span>
+              <span>Tap Anywhere for Music &amp; Voice</span>
             </button>
           )}
           {!reducedMotion && (
@@ -963,7 +880,7 @@ export function WelcomeIntro() {
           <p className="text-[11px] font-medium tracking-[0.22em] text-amber-200/85 uppercase">
             {phase === "entrance" && "Welcome to Sekar Swiss"}
             {phase === "running" && "Opening the doors of fine printing…"}
-            {phase === "pushing" && "Ringing the temple bell…"}
+            {phase === "pushing" && "Opening the doors…"}
             {phase === "opening" && "Entering Serkar Swiss Printers"}
             {phase === "reveal" && "Where Every Print Tells a Story"}
             {phase === "craft" && "25+ Years of Swiss Print Excellence"}
