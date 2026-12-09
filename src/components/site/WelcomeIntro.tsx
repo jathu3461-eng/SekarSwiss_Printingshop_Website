@@ -179,15 +179,37 @@ export function WelcomeIntro() {
         exiting ? "pointer-events-none opacity-0" : "opacity-100"
       }`}
     >
-      {/* Full-Screen Uploaded Intro Video */}
-      <video
-        ref={videoRef}
-        src="/videos/welcome-intro.mp4"
-        playsInline
-        preload="auto"
-        onEnded={finishIntro}
-        className="h-full w-full object-contain"
-      />
+      {/* Full-Screen 16:9 Locked Stage so Brand Logo Badges align with exact video corners on every screen */}
+      <div className="relative aspect-video max-h-screen w-full max-w-[177.78vh] overflow-hidden bg-black">
+        <video
+          ref={videoRef}
+          src="/videos/welcome-intro.mp4"
+          playsInline
+          preload="auto"
+          onEnded={finishIntro}
+          className="h-full w-full object-cover"
+        />
+
+        {/* Top-Left SEKAR SWISS Brand Badge */}
+        <div className="pointer-events-none absolute left-[1.2%] top-[1.8%] z-20 flex w-[18%] min-w-[110px] max-w-[210px] items-center justify-center rounded-xl border-2 border-amber-400/90 bg-white px-2 py-1 shadow-[0_8px_24px_rgba(0,0,0,0.65)]">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/images/intro/sekar-badge-logo.jpg"
+            alt="Sekar Swiss Printers"
+            className="h-auto w-full object-contain"
+          />
+        </div>
+
+        {/* Bottom-Right SEKAR SWISS Brand Badge */}
+        <div className="pointer-events-none absolute bottom-[2%] right-[1.2%] z-20 flex w-[25%] min-w-[150px] max-w-[280px] items-center justify-center rounded-xl border-2 border-amber-400/90 bg-white px-2.5 py-1.5 shadow-[0_8px_24px_rgba(0,0,0,0.65)]">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/images/intro/sekar-badge-logo.jpg"
+            alt="Sekar Swiss Printers"
+            className="h-auto w-full object-contain"
+          />
+        </div>
+      </div>
 
       {/* Top-Right Controls: Sound On/Off + Skip Intro */}
       <div className="fixed right-4 top-4 z-50 flex items-center gap-2 sm:right-6 sm:top-6">
