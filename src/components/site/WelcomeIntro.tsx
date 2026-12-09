@@ -15,6 +15,7 @@ export function WelcomeIntro() {
   const [exiting, setExiting] = useState(false);
   const [muted, setMuted] = useState(false);
   const [soundBlocked, setSoundBlocked] = useState(false);
+  const [showWideBrand, setShowWideBrand] = useState(true);
 
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const exitTimerRef = useRef<number | null>(null);
@@ -48,6 +49,7 @@ export function WelcomeIntro() {
     v.muted = false;
     setMuted(false);
     setSoundBlocked(false);
+    setShowWideBrand(true);
 
     try {
       await v.play();
@@ -186,18 +188,41 @@ export function WelcomeIntro() {
           src="/videos/welcome-intro.mp4"
           playsInline
           preload="auto"
+          onTimeUpdate={(e) => {
+            const t = e.currentTarget.currentTime;
+            setShowWideBrand(t < 3.8);
+          }}
           onEnded={finishIntro}
           className="h-full w-full object-cover"
         />
 
-        {/* Small Circular SEKAR SWISS Brand Emblem (Top-Left Corner) */}
-        <div className="pointer-events-none absolute left-[1.5%] top-[2%] z-20 aspect-square w-[7%] min-w-[46px] max-w-[74px] overflow-hidden rounded-full border-2 border-amber-400/90 bg-white shadow-[0_6px_18px_rgba(0,0,0,0.65)]">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src="/images/intro/sekar-round-logo.png"
-            alt="Sekar Swiss Printers"
-            className="h-full w-full object-cover"
-          />
+        {/* Top-Left SEKAR SWISS Brand Badge:
+            - First 3.8s: solid opaque "[Logo] SEKAR SWISS" gold pill (100% covers wide watermark text)
+            - After 3.8s: smoothly collapses into the compact circular SEKAR SWISS emblem */}
+        <div
+          className={`pointer-events-none absolute left-[1.2%] top-[2%] z-20 flex items-center overflow-hidden rounded-full border-2 border-amber-400/90 bg-[#090502] shadow-[0_6px_22px_rgba(0,0,0,0.85)] transition-all duration-500 ease-out ${
+            showWideBrand
+              ? "h-[9%] min-h-[42px] max-h-[68px] w-[17.5%] min-w-[162px] max-w-[235px] gap-2 pl-1 pr-3.5"
+              : "aspect-square w-[7%] min-w-[44px] max-w-[68px] justify-center p-0"
+          }`}
+        >
+          <div
+            className={`shrink-0 overflow-hidden rounded-full bg-white ${
+              showWideBrand ? "h-[86%] aspect-square" : "h-full w-full"
+            }`}
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/images/intro/sekar-round-logo.png"
+              alt="Sekar Swiss Printers"
+              className="h-full w-full object-cover"
+            />
+          </div>
+          {showWideBrand && (
+            <span className="truncate font-serif text-xs font-extrabold tracking-[0.12em] text-amber-200 sm:text-sm md:text-base">
+              SEKAR SWISS
+            </span>
+          )}
         </div>
       </div>
 
