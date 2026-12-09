@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { FastForward, Volume2, VolumeX } from "lucide-react";
+import { FastForward, Play, Volume2, VolumeX } from "lucide-react";
 
 export const REPLAY_INTRO_EVENT = "sekar:replay-intro";
 
@@ -13,9 +13,9 @@ export function WelcomeIntro() {
   // Start visible immediately on fresh page load so there is zero flash of homepage before the video
   const [visible, setVisible] = useState(() => !playedOnThisLoad);
   const [exiting, setExiting] = useState(false);
-  // Track actual video muted state so UI is always 100% accurate on mobile & desktop
-  const [isMuted, setIsMuted] = useState(true);
-  const [userChoseMute, setUserChoseMute] = useState(false);
+  const [isMuted, setIsMuted] = useState(false);
+  // Shown ONLY when mobile/browser OS policy blocks unmuted autoplay, so the video opens from 0:00 with FULL SOUND
+  const [needsTapToPlay, setNeedsTapToPlay] = useState(false);
 
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const exitTimerRef = useRef<number | null>(null);
@@ -27,6 +27,7 @@ export function WelcomeIntro() {
     }
     playedOnThisLoad = true;
     setExiting(true);
+    setNeedsTapToPlay(false);
     const v = videoRef.current;
     if (v) {
       try {
@@ -41,68 +42,69 @@ export function WelcomeIntro() {
     }, 650);
   }, []);
 
-  /** Synchronous unmute + play directly inside a user tap/click handler (required by iOS Safari & Android Chrome). */
-  const unmuteSynchronously = useCallback(() => {
+  /** Synchronously starts the video from 0:00 with FULL SOUND ON inside a user tap/click gesture. */
+  const startWithSoundFromTap = useCallback(() => {
     const v = videoRef.current;
     if (!v) return;
+    v.currentTime = 0;
     v.defaultMuted = false;
     v.muted = false;
     v.volume = 1;
-    setUserChoseMute(false);
     setIsMuted(false);
+    setNeedsTapToPlay(false);
     const p = v.play();
     if (p) {
       p.catch(() => {
-        // If browser still blocks unmuted play, revert UI truthfully
-        if (v.muted) setIsMuted(true);
+        setNeedsTapToPlay(true);
       });
     }
   }, []);
 
-  const startPlayback = useCallback(async (fromUserGesture = false) => {
+  const attemptAutoplayWithSound = useCallback(async () => {
     const v = videoRef.current;
     if (!v) return;
 
     v.currentTime = 0;
-    v.volume = 1;
-    setUserChoseMute(false);
-
-    // Attempt unmuted playback first
     v.defaultMuted = false;
     v.muted = false;
+    v.volume = 1;
+    setIsMuted(false);
+    setNeedsTapToPlay(false);
+
     try {
       await v.play();
-      setIsMuted(v.muted);
-      return;
-    } catch {
-      // Mobile browsers (iOS Safari / Android Chrome) block unmuted autoplay without a user gesture.
-      // Fall back to muted autoplay immediately so the video plays smoothly right away.
-      if (!fromUserGesture) {
-        v.muted = true;
-        setIsMuted(true);
-        try {
-          await v.play();
-        } catch {
-          // ignore
-        }
+      if (v.muted) {
+        v.pause();
+        v.currentTime = 0;
+        setNeedsTapToPlay(true);
       }
+    } catch {
+      // Browser OS policy (iOS Safari / Android Chrome) requires a single tap for unmuted video:
+      // Show the grand SEKAR SWISS Tap-to-Enter cover so the video opens at 0:00 with 100% FULL SOUND ON.
+      try {
+        v.pause();
+        v.currentTime = 0;
+      } catch {
+        // ignore
+      }
+      setNeedsTapToPlay(true);
     }
   }, []);
 
-  // Play automatically on fresh page load
+  // Try unmuted autoplay on fresh page load
   useEffect(() => {
     if (!playedOnThisLoad) {
       playedOnThisLoad = true;
       setVisible(true);
       setExiting(false);
       const id = window.setTimeout(() => {
-        void startPlayback(false);
+        void attemptAutoplayWithSound();
       }, 40);
       return () => window.clearTimeout(id);
     }
-  }, [startPlayback]);
+  }, [attemptAutoplayWithSound]);
 
-  // Listen for homepage Replay Intro button
+  // Listen for homepage Replay Intro button (user gesture -> always plays immediately with full sound)
   useEffect(() => {
     const onReplay = () => {
       if (exitTimerRef.current !== null) {
@@ -112,7 +114,7 @@ export function WelcomeIntro() {
       setExiting(false);
       setVisible(true);
       window.setTimeout(() => {
-        void startPlayback(true);
+        void attemptAutoplayWithSound();
       }, 40);
     };
 
@@ -123,7 +125,7 @@ export function WelcomeIntro() {
         window.clearTimeout(exitTimerRef.current);
       }
     };
-  }, [startPlayback]);
+  }, [attemptAutoplayWithSound]);
 
   // Body scroll lock & Escape key to skip
   useEffect(() => {
@@ -136,8 +138,8 @@ export function WelcomeIntro() {
         finishIntro();
         return;
       }
-      if (isMuted && !userChoseMute) {
-        unmuteSynchronously();
+      if (needsTapToPlay && (e.key === "Enter" || e.key === " ")) {
+        startWithSoundFromTap();
       }
     };
 
@@ -146,18 +148,7 @@ export function WelcomeIntro() {
       document.body.style.overflow = prevOverflow;
       window.removeEventListener("keydown", onKey);
     };
-  }, [visible, finishIntro, isMuted, userChoseMute, unmuteSynchronously]);
-
-  // Tapping anywhere on the video unmutes immediately on mobile & desktop
-  function handleStageClick() {
-    const v = videoRef.current;
-    if (!v) return;
-    if (v.muted && !userChoseMute) {
-      unmuteSynchronously();
-    } else if (v.paused) {
-      void v.play().catch(() => {});
-    }
-  }
+  }, [visible, finishIntro, needsTapToPlay, startWithSoundFromTap]);
 
   function handleToggleSound(e: React.MouseEvent) {
     e.stopPropagation();
@@ -165,10 +156,13 @@ export function WelcomeIntro() {
     if (!v) return;
 
     if (v.muted) {
-      unmuteSynchronously();
+      v.defaultMuted = false;
+      v.muted = false;
+      v.volume = 1;
+      setIsMuted(false);
+      if (v.paused) void v.play().catch(() => {});
     } else {
       v.muted = true;
-      setUserChoseMute(true);
       setIsMuted(true);
     }
   }
@@ -185,7 +179,6 @@ export function WelcomeIntro() {
       role="dialog"
       aria-modal="true"
       aria-label="Welcome to Serkar Swiss Printers"
-      onClick={handleStageClick}
       className={`fixed inset-0 z-[9999] flex items-center justify-center overflow-hidden bg-black transition-opacity duration-700 ease-out ${
         exiting ? "pointer-events-none opacity-0" : "opacity-100"
       }`}
@@ -195,7 +188,6 @@ export function WelcomeIntro() {
         <video
           ref={videoRef}
           src="/videos/welcome-intro.mp4"
-          autoPlay
           muted={isMuted}
           playsInline
           disablePictureInPicture
@@ -209,42 +201,101 @@ export function WelcomeIntro() {
         />
 
         {/* Top-Left SEKAR SWISS Brand Pill: proportional on mobile & desktop landscape */}
-        <div className="pointer-events-none absolute left-[1.2%] top-[2%] z-30 flex h-[10.5%] min-h-[22px] max-h-[70px] w-[19%] min-w-[78px] max-w-[235px] items-center gap-1 overflow-hidden rounded-full border border-amber-400/90 bg-white pl-0.5 pr-1.5 shadow-[0_4px_16px_rgba(0,0,0,0.8)] sm:h-[9%] sm:min-h-[40px] sm:w-[17.5%] sm:min-w-[145px] sm:gap-2 sm:border-2 sm:pl-1.5 sm:pr-3.5">
-          <div className="aspect-square h-[84%] shrink-0 overflow-hidden rounded-full bg-white">
+        {!needsTapToPlay && (
+          <div className="pointer-events-none absolute left-[1.2%] top-[2%] z-30 flex h-[10.5%] min-h-[22px] max-h-[70px] w-[19%] min-w-[78px] max-w-[235px] items-center gap-1 overflow-hidden rounded-full border border-amber-400/90 bg-white pl-0.5 pr-1.5 shadow-[0_4px_16px_rgba(0,0,0,0.8)] sm:h-[9%] sm:min-h-[40px] sm:w-[17.5%] sm:min-w-[145px] sm:gap-2 sm:border-2 sm:pl-1.5 sm:pr-3.5">
+            <div className="aspect-square h-[84%] shrink-0 overflow-hidden rounded-full bg-white">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/images/intro/sekar-round-logo.png"
+                alt="Sekar Swiss Printers Emblem"
+                className="h-full w-full object-cover"
+              />
+            </div>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/images/intro/sekar-wordmark.jpg"
+              alt="Sekar Swiss"
+              className="h-[78%] w-auto min-w-0 flex-1 object-contain object-left"
+            />
+          </div>
+        )}
+      </div>
+
+      {/* Grand Tap-to-Enter Cover (appears ONLY if mobile/browser blocks unmuted autoplay -> guarantees 0:00 FULL SOUND ON!) */}
+      {needsTapToPlay && (
+        <div
+          onClick={startWithSoundFromTap}
+          className="absolute inset-0 z-40 flex cursor-pointer flex-col items-center justify-center px-6 text-center"
+          style={{
+            background: "radial-gradient(ellipse at 50% 45%, #3d0000 0%, #160402 58%, #050201 100%)",
+          }}
+        >
+          {/* Official Brand Crest */}
+          <div className="flex items-center gap-3 rounded-full border-2 border-amber-400/90 bg-white px-5 py-2.5 shadow-[0_12px_40px_rgba(251,191,36,0.35)]">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src="/images/intro/sekar-round-logo.png"
-              alt="Sekar Swiss Printers Emblem"
-              className="h-full w-full object-cover"
+              alt="Sekar Swiss Emblem"
+              className="h-12 w-12 rounded-full object-cover sm:h-14 sm:w-14"
+            />
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/images/intro/sekar-wordmark.jpg"
+              alt="Sekar Swiss"
+              className="h-10 w-auto object-contain sm:h-12"
             />
           </div>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src="/images/intro/sekar-wordmark.jpg"
-            alt="Sekar Swiss"
-            className="h-[78%] w-auto min-w-0 flex-1 object-contain object-left"
-          />
+
+          <p
+            lang="ta"
+            className="mt-6 text-xl font-bold text-amber-200 sm:text-2xl"
+            style={{ fontFamily: "var(--font-tamil)" }}
+          >
+            வணக்கம்!
+          </p>
+          <p className="mt-1 font-serif text-xs tracking-[0.22em] text-amber-100/80 uppercase sm:text-sm">
+            Welcome to Serkar Swiss Printers
+          </p>
+
+          {/* Prominent Golden Play-with-Sound Button */}
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              startWithSoundFromTap();
+            }}
+            className="mt-8 inline-flex animate-pulse items-center gap-2.5 rounded-full border-2 border-amber-200 bg-gradient-to-r from-amber-400 via-yellow-300 to-amber-500 px-8 py-3.5 text-sm font-extrabold text-[#2b0c02] shadow-[0_0_36px_rgba(251,191,36,0.7)] transition active:scale-95 sm:text-base"
+          >
+            <Play className="h-5 w-5 fill-current" />
+            <span>Tap to Enter</span>
+          </button>
+
+          <p className="mt-3 text-[11px] font-medium tracking-wider text-amber-200/70">
+            Plays welcome video with full sound
+          </p>
         </div>
-      </div>
+      )}
 
       {/* Top-Right Controls: Always pinned & guaranteed visible on BOTH mobile & desktop */}
       <div
         className="absolute right-3 top-4 z-50 flex items-center gap-2 sm:right-6 sm:top-6"
         style={{ paddingTop: "env(safe-area-inset-top, 0px)" }}
       >
-        <button
-          type="button"
-          onClick={handleToggleSound}
-          className="inline-flex items-center gap-1.5 rounded-full border border-amber-300/75 bg-black/80 px-3 py-2 text-xs font-semibold text-amber-100 shadow-lg backdrop-blur-md transition active:scale-95 sm:px-3.5"
-          aria-label={isMuted ? "Turn sound on" : "Mute sound"}
-        >
-          {isMuted ? (
-            <VolumeX className="h-4 w-4 text-amber-300" />
-          ) : (
-            <Volume2 className="h-4 w-4 text-amber-300" />
-          )}
-          <span>{isMuted ? "Sound Off" : "Sound On"}</span>
-        </button>
+        {!needsTapToPlay && (
+          <button
+            type="button"
+            onClick={handleToggleSound}
+            className="inline-flex items-center gap-1.5 rounded-full border border-amber-300/75 bg-black/80 px-3 py-2 text-xs font-semibold text-amber-100 shadow-lg backdrop-blur-md transition active:scale-95 sm:px-3.5"
+            aria-label={isMuted ? "Turn sound on" : "Mute sound"}
+          >
+            {isMuted ? (
+              <VolumeX className="h-4 w-4 text-amber-300" />
+            ) : (
+              <Volume2 className="h-4 w-4 text-amber-300" />
+            )}
+            <span>{isMuted ? "Sound Off" : "Sound On"}</span>
+          </button>
+        )}
 
         <button
           type="button"
@@ -255,26 +306,6 @@ export function WelcomeIntro() {
           <FastForward className="h-3.5 w-3.5" />
         </button>
       </div>
-
-      {/* Bottom Prominent Tap-for-Sound Pill (shown on mobile/desktop whenever browser muted initial autoplay) */}
-      {isMuted && !userChoseMute && (
-        <div
-          className="absolute inset-x-0 bottom-7 z-50 flex justify-center px-4"
-          style={{ paddingBottom: "env(safe-area-inset-bottom, 0px)" }}
-        >
-          <button
-            type="button"
-            onClick={(e) => {
-              e.stopPropagation();
-              unmuteSynchronously();
-            }}
-            className="inline-flex animate-pulse items-center gap-2 rounded-full border-2 border-amber-200 bg-gradient-to-r from-amber-400 via-yellow-300 to-amber-400 px-6 py-3 text-sm font-extrabold text-[#2b1202] shadow-[0_0_28px_rgba(251,191,36,0.85)] transition active:scale-95"
-          >
-            <Volume2 className="h-4 w-4" />
-            <span>Tap for Sound</span>
-          </button>
-        </div>
-      )}
     </div>
   );
 }
