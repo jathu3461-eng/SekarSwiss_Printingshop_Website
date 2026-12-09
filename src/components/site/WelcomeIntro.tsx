@@ -190,15 +190,13 @@ export function WelcomeIntro() {
         exiting ? "pointer-events-none opacity-0" : "opacity-100"
       }`}
     >
-      {/* Video Stage:
-          - Mobile portrait (< sm): Full-screen portrait fill (h-full w-full object-cover object-center)
-          - Desktop / Landscape (sm+): Exact 16:9 locked stage so top-left logo aligns cleanly over corner */}
-      <div className="relative h-full w-full overflow-hidden bg-black sm:aspect-video sm:h-auto sm:max-h-full sm:w-full sm:max-w-[177.78vh]">
+      {/* Landscape 16:9 Locked Stage on BOTH Mobile & Desktop (zero cropping, logo aligned to exact video corner) */}
+      <div className="relative aspect-video max-h-full w-full max-w-[177.78vh] overflow-hidden border-y border-amber-400/35 bg-black shadow-[0_0_60px_rgba(217,119,6,0.22)] sm:border-y-0">
         <video
           ref={videoRef}
           src="/videos/welcome-intro.mp4"
           autoPlay
-          muted
+          muted={isMuted}
           playsInline
           disablePictureInPicture
           controlsList="nodownload noplaybackrate"
@@ -207,11 +205,11 @@ export function WelcomeIntro() {
             setIsMuted(e.currentTarget.muted);
           }}
           onEnded={finishIntro}
-          className="h-full w-full object-cover object-center"
+          className="h-full w-full object-cover"
         />
 
-        {/* Top-Left SEKAR SWISS Brand Pill (visible throughout full video on mobile & desktop) */}
-        <div className="pointer-events-none absolute left-3 top-4 z-30 flex h-10 w-[142px] items-center gap-1.5 overflow-hidden rounded-full border-2 border-amber-400/90 bg-white pl-1 pr-2.5 shadow-[0_6px_20px_rgba(0,0,0,0.85)] sm:left-[1.2%] sm:top-[2%] sm:h-[9%] sm:min-h-[42px] sm:max-h-[70px] sm:w-[17.5%] sm:min-w-[155px] sm:max-w-[235px] sm:gap-2 sm:pl-1.5 sm:pr-3.5">
+        {/* Top-Left SEKAR SWISS Brand Pill: proportional on mobile & desktop landscape */}
+        <div className="pointer-events-none absolute left-[1.2%] top-[2%] z-30 flex h-[10.5%] min-h-[22px] max-h-[70px] w-[19%] min-w-[78px] max-w-[235px] items-center gap-1 overflow-hidden rounded-full border border-amber-400/90 bg-white pl-0.5 pr-1.5 shadow-[0_4px_16px_rgba(0,0,0,0.8)] sm:h-[9%] sm:min-h-[40px] sm:w-[17.5%] sm:min-w-[145px] sm:gap-2 sm:border-2 sm:pl-1.5 sm:pr-3.5">
           <div className="aspect-square h-[84%] shrink-0 overflow-hidden rounded-full bg-white">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
