@@ -175,23 +175,28 @@ export function WelcomeIntro() {
       role="dialog"
       aria-modal="true"
       aria-label="Welcome to Serkar Swiss Printers"
-      className={`fixed inset-0 z-[100] flex h-screen w-screen items-center justify-center overflow-hidden bg-black transition-opacity duration-700 ease-out ${
+      className={`fixed inset-0 z-[100] flex h-[100dvh] w-screen flex-col items-center justify-center overflow-hidden transition-opacity duration-700 ease-out ${
         exiting ? "pointer-events-none opacity-0" : "opacity-100"
       }`}
+      style={{
+        background: "radial-gradient(ellipse at 50% 50%, #1f0e04 0%, #0a0402 62%, #000000 100%)",
+      }}
     >
-      {/* Full-Screen 16:9 Locked Stage so Brand Logo Badges align with exact video corners on every screen */}
-      <div className="relative aspect-video max-h-screen w-full max-w-[177.78vh] overflow-hidden bg-black">
+      {/* Full-Screen 16:9 Locked Stage: fills 100% on desktop/landscape & scales cleanly with zero crop on mobile portrait */}
+      <div className="relative aspect-video max-h-[100dvh] w-full max-w-[177.78dvh] overflow-hidden border-y border-amber-400/35 bg-black shadow-[0_0_60px_rgba(217,119,6,0.22)] sm:border-y-0">
         <video
           ref={videoRef}
           src="/videos/welcome-intro.mp4"
           playsInline
+          disablePictureInPicture
+          controlsList="nodownload noplaybackrate"
           preload="auto"
           onEnded={finishIntro}
           className="h-full w-full object-cover"
         />
 
-        {/* Top-Left SEKAR SWISS Brand Pill (Round Ganesha Emblem + Official Stacked SEKAR SWISS Wordmark) */}
-        <div className="pointer-events-none absolute left-[1.2%] top-[2%] z-20 flex h-[9%] min-h-[44px] max-h-[70px] w-[17.5%] min-w-[162px] max-w-[235px] items-center gap-2 overflow-hidden rounded-full border-2 border-amber-400/90 bg-white pl-1.5 pr-3.5 shadow-[0_6px_22px_rgba(0,0,0,0.85)]">
+        {/* Top-Left SEKAR SWISS Brand Pill: scales proportionally on mobile & desktop to cover corner cleanly */}
+        <div className="pointer-events-none absolute left-[1.2%] top-[2%] z-20 flex h-[10.5%] min-h-[22px] max-h-[70px] w-[19%] min-w-[78px] max-w-[235px] items-center gap-1 overflow-hidden rounded-full border border-amber-400/90 bg-white pl-0.5 pr-1.5 shadow-[0_4px_16px_rgba(0,0,0,0.8)] sm:h-[9%] sm:min-h-[38px] sm:w-[17.5%] sm:min-w-[140px] sm:gap-2 sm:border-2 sm:pl-1.5 sm:pr-3.5">
           <div className="aspect-square h-[84%] shrink-0 overflow-hidden rounded-full bg-white">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
@@ -209,12 +214,22 @@ export function WelcomeIntro() {
         </div>
       </div>
 
-      {/* Top-Right Controls: Sound On/Off + Skip Intro */}
-      <div className="fixed right-4 top-4 z-50 flex items-center gap-2 sm:right-6 sm:top-6">
+      {/* Subtle brand footer visible only on portrait mobile screens beneath the 16:9 cinema frame */}
+      <div className="pointer-events-none mt-5 flex flex-col items-center gap-1 px-4 text-center sm:hidden">
+        <p className="font-serif text-xs font-bold tracking-[0.22em] text-amber-200/90 uppercase">
+          SEKAR SWISS PRINTERS
+        </p>
+        <p className="text-[10px] tracking-[0.16em] text-amber-300/65 uppercase">
+          Where Every Print Tells a Story
+        </p>
+      </div>
+
+      {/* Top-Right Controls: Safe-area aware on iPhone/Android + desktop */}
+      <div className="fixed right-3 top-3 z-50 flex items-center gap-2 pt-[env(safe-area-inset-top)] sm:right-6 sm:top-6">
         <button
           type="button"
           onClick={toggleSound}
-          className="inline-flex items-center gap-1.5 rounded-full border border-amber-300/60 bg-black/65 px-3.5 py-2 text-xs font-semibold text-amber-100 backdrop-blur-md transition hover:border-amber-200 hover:bg-black/85"
+          className="inline-flex items-center gap-1.5 rounded-full border border-amber-300/60 bg-black/70 px-3 py-1.5 text-[11px] font-semibold text-amber-100 backdrop-blur-md transition hover:border-amber-200 hover:bg-black/85 sm:px-3.5 sm:py-2 sm:text-xs"
           aria-label={muted ? "Unmute intro video" : "Mute intro video"}
         >
           {muted || soundBlocked ? (
@@ -228,16 +243,16 @@ export function WelcomeIntro() {
         <button
           type="button"
           onClick={finishIntro}
-          className="inline-flex items-center gap-1.5 rounded-full border border-amber-300/70 bg-gradient-to-r from-[#8a0000]/90 via-[#c80000]/90 to-[#8a0000]/90 px-4 py-2 text-xs font-semibold text-white shadow-lg backdrop-blur-md transition hover:border-amber-200 hover:from-amber-400 hover:to-amber-500 hover:text-[#2b0505]"
+          className="inline-flex items-center gap-1.5 rounded-full border border-amber-300/70 bg-gradient-to-r from-[#8a0000]/90 via-[#c80000]/90 to-[#8a0000]/90 px-3.5 py-1.5 text-[11px] font-semibold text-white shadow-lg backdrop-blur-md transition hover:border-amber-200 hover:from-amber-400 hover:to-amber-500 hover:text-[#2b0505] sm:px-4 sm:py-2 sm:text-xs"
         >
           <span>Skip Intro</span>
           <FastForward className="h-3.5 w-3.5" />
         </button>
       </div>
 
-      {/* Bottom Autoplay Sound Prompt (only shown if browser blocked unmuted autoplay on fresh tab) */}
+      {/* Bottom Autoplay Sound Prompt (safe-area aware on mobile) */}
       {soundBlocked && !muted && (
-        <div className="fixed inset-x-0 bottom-6 z-50 flex justify-center px-4">
+        <div className="fixed inset-x-0 bottom-5 z-50 flex justify-center px-4 pb-[env(safe-area-inset-bottom)]">
           <button
             type="button"
             onClick={toggleSound}
