@@ -190,19 +190,22 @@ export function WelcomeIntro() {
           className="h-full w-full object-cover"
         />
 
-        {/* Top-Left SEKAR SWISS Brand Pill (stays visible cleanly throughout the full intro video) */}
-        <div className="pointer-events-none absolute left-[1.2%] top-[2%] z-20 flex h-[9%] min-h-[42px] max-h-[68px] w-[17.5%] min-w-[162px] max-w-[235px] items-center gap-2 overflow-hidden rounded-full border-2 border-amber-400/90 bg-white pl-1 pr-3.5 shadow-[0_6px_22px_rgba(0,0,0,0.85)]">
-          <div className="aspect-square h-[86%] shrink-0 overflow-hidden rounded-full bg-white">
+        {/* Top-Left SEKAR SWISS Brand Pill (Round Ganesha Emblem + Official Stacked SEKAR SWISS Wordmark) */}
+        <div className="pointer-events-none absolute left-[1.2%] top-[2%] z-20 flex h-[9%] min-h-[44px] max-h-[70px] w-[17.5%] min-w-[162px] max-w-[235px] items-center gap-2 overflow-hidden rounded-full border-2 border-amber-400/90 bg-white pl-1.5 pr-3.5 shadow-[0_6px_22px_rgba(0,0,0,0.85)]">
+          <div className="aspect-square h-[84%] shrink-0 overflow-hidden rounded-full bg-white">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src="/images/intro/sekar-round-logo.png"
-              alt="Sekar Swiss Printers"
+              alt="Sekar Swiss Printers Emblem"
               className="h-full w-full object-cover"
             />
           </div>
-          <span className="truncate font-serif text-xs font-extrabold tracking-[0.1em] text-[#e00000] sm:text-sm md:text-base">
-            SEKAR SWISS
-          </span>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/images/intro/sekar-wordmark.jpg"
+            alt="Sekar Swiss"
+            className="h-[78%] w-auto min-w-0 flex-1 object-contain object-left"
+          />
         </div>
       </div>
 
