@@ -15,18 +15,23 @@ export class IntroAudioEngine {
   private melodyTimer: number | null = null;
   private droneOscs: OscillatorNode[] = [];
   private active = false;
+  private onStateChangeCb: ((running: boolean) => void) | null = null;
+
+  setStateListener(cb: ((running: boolean) => void) | null) {
+    this.onStateChangeCb = cb;
+  }
 
   isActive(): boolean {
     return this.active;
   }
 
-  /** Starts temple ambience & soft Indian instrumental music. Call ONLY from a user gesture. */
+  /** Starts temple ambience & soft Indian instrumental music. Returns true if playing immediately (not blocked). */
   start(): boolean {
     if (this.active && this.ctx) {
       if (this.ctx.state === "suspended") {
         void this.ctx.resume().catch(() => {});
       }
-      return true;
+      return this.ctx.state === "running";
     }
 
     const AudioCtx =
@@ -35,8 +40,20 @@ export class IntroAudioEngine {
     if (!AudioCtx) return false;
 
     this.ctx = new AudioCtx();
+    this.ctx.onstatechange = () => {
+      if (this.ctx && this.onStateChangeCb) {
+        this.onStateChangeCb(this.ctx.state === "running");
+      }
+    };
     if (this.ctx.state === "suspended") {
-      void this.ctx.resume().catch(() => {});
+      void this.ctx
+        .resume()
+        .then(() => {
+          if (this.ctx && this.onStateChangeCb) {
+            this.onStateChangeCb(this.ctx.state === "running");
+          }
+        })
+        .catch(() => {});
     }
 
     const now = this.ctx.currentTime;
@@ -95,7 +112,22 @@ export class IntroAudioEngine {
     this.active = true;
     playPluck();
     this.melodyTimer = window.setInterval(playPluck, 720);
-    return true;
+    return this.ctx.state === "running";
+  }
+
+  /** Resumes audio context on first user interaction if browser suspended initial autoplay. */
+  async resumeIfSuspended(): Promise<boolean> {
+    if (!this.ctx) {
+      return this.start();
+    }
+    if (this.ctx.state === "suspended") {
+      try {
+        await this.ctx.resume();
+      } catch {
+        return false;
+      }
+    }
+    return this.ctx.state === "running";
   }
 
   /**
