@@ -66,18 +66,18 @@ export function HeroSlider({ slides }: { slides: Slide[] }) {
         <circle cx="200" cy="200" r="105" fill="none" stroke="currentColor" strokeWidth="2" />
       </svg>
 
-      <div className="container-x relative z-10 grid min-h-[450px] items-center gap-8 pb-16 pt-12 sm:pb-20 md:min-h-[540px] md:grid-cols-12 md:pt-14">
+      <div className="container-x relative z-10 grid min-h-[340px] items-center gap-6 pb-12 pt-8 sm:min-h-[450px] sm:gap-8 sm:pb-20 sm:pt-12 md:min-h-[540px] md:grid-cols-12 md:pt-14">
         <div key={current.id} className="animate-fade-up md:col-span-7">
-          <div className="inline-flex items-center gap-2 rounded-full border border-amber-300/40 bg-white/10 px-3.5 py-1 text-xs font-semibold text-amber-200 backdrop-blur-md">
-            <Sparkles className="h-3.5 w-3.5 text-amber-300" /> Premium Offset &amp; Gold Foil Printing
+          <div className="inline-flex items-center gap-1.5 rounded-full border border-amber-300/40 bg-white/10 px-3 py-1 text-[11px] font-semibold text-amber-200 backdrop-blur-md sm:gap-2 sm:px-3.5 sm:text-xs">
+            <Sparkles className="h-3 w-3 text-amber-300 sm:h-3.5 sm:w-3.5" /> Premium Offset &amp; Gold Foil Printing
           </div>
 
           {current.kicker && (
-            <p className="mt-4 font-[family-name:var(--font-script)] text-3xl text-amber-200 sm:text-4xl">
+            <p className="mt-3 font-[family-name:var(--font-script)] text-2xl text-amber-200 sm:mt-4 sm:text-4xl">
               {current.kicker}
             </p>
           )}
-          <h1 className="mt-1 font-serif text-4xl font-extrabold leading-tight text-white drop-shadow-lg sm:text-5xl lg:text-6xl">
+          <h1 className="mt-1 font-serif text-2xl font-extrabold leading-tight text-white drop-shadow-lg sm:text-5xl lg:text-6xl">
             {current.title}{" "}
             {current.highlight && (
               <span className="block bg-gradient-to-r from-[#fff5be] via-[#f6d365] to-[#fbbf24] bg-clip-text text-transparent">
@@ -85,20 +85,20 @@ export function HeroSlider({ slides }: { slides: Slide[] }) {
               </span>
             )}
           </h1>
-          {current.subtitle && <p className="mt-3 max-w-lg text-sm text-rose-100/95 sm:text-base">{current.subtitle}</p>}
+          {current.subtitle && <p className="mt-2.5 max-w-lg text-xs text-rose-100/95 sm:mt-3 sm:text-base">{current.subtitle}</p>}
 
-          <div className="mt-7 flex flex-wrap gap-3">
-            <Link href={current.link || "/products"} className="btn-gold shine-on-hover">
-              {current.buttonText || "Explore Our Products"} <ArrowRight className="h-4 w-4" />
+          <div className="mt-5 flex flex-wrap gap-2.5 sm:mt-7 sm:gap-3">
+            <Link href={current.link || "/products"} className="btn-gold shine-on-hover px-4 py-2 text-xs sm:px-5 sm:py-2.5 sm:text-sm">
+              {current.buttonText || "Explore Our Products"} <ArrowRight className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
             </Link>
-            <Link href="/contact" className="btn border-2 border-amber-300/60 bg-black/25 text-white backdrop-blur-md hover:bg-white hover:text-brand-700">
+            <Link href="/contact" className="btn border-2 border-amber-300/60 bg-black/25 px-4 py-2 text-xs text-white backdrop-blur-md hover:bg-white hover:text-brand-700 sm:px-5 sm:py-2.5 sm:text-sm">
               Request Quote
             </Link>
           </div>
 
-          <div className="mt-8 flex flex-wrap gap-2.5 text-xs">
+          <div className="mt-6 flex flex-wrap gap-2 text-[11px] sm:mt-8 sm:gap-2.5 sm:text-xs">
             {["Custom Tamil & English", "Gold Foil & Laser-Cut", "Fast Delivery"].map((tag) => (
-              <span key={tag} className="rounded-full border border-white/20 bg-black/25 px-3 py-1 text-rose-100 backdrop-blur-md">
+              <span key={tag} className="rounded-full border border-white/20 bg-black/25 px-2.5 py-1 text-rose-100 backdrop-blur-md sm:px-3">
                 ✓ {tag}
               </span>
             ))}

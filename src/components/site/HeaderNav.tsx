@@ -55,13 +55,13 @@ export function HeaderNav({ categories }: { categories: NavCat[] }) {
 
   return (
     <div className={cn("border-b border-amber-200/60 bg-[#fff9f7]/95 backdrop-blur transition-shadow", scrolled && "shadow-lg shadow-brand-900/10")}>
-      <div className="container-x flex h-16 items-center justify-between gap-3 sm:h-20">
+      <div className="container-x flex h-14 items-center justify-between gap-2 sm:h-20 sm:gap-3">
         <Link href="/" className="flex shrink-0 items-center" aria-label="SEKAR SWISS home">
           <Img
             src="/images/brand/logo-full.jpg"
             alt="SEKAR SWISS – Sekar Offset Printers"
             loading="eager"
-            className="h-12 w-auto mix-blend-multiply sm:h-16"
+            className="h-10 w-auto mix-blend-multiply sm:h-16"
           />
         </Link>
 

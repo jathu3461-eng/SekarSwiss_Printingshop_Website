@@ -250,18 +250,18 @@ export function WelcomeIntro() {
           />
 
           {/* Top: Official SEKAR SWISS Brand Crest */}
-          <div className="relative z-10 mt-6 flex items-center gap-3 rounded-full border-2 border-amber-400/90 bg-white px-5 py-2.5 shadow-[0_12px_36px_rgba(0,0,0,0.65)] sm:mt-4">
+          <div className="relative z-10 mt-8 flex items-center gap-2.5 rounded-full border-2 border-amber-400/90 bg-white px-4 py-2 shadow-[0_10px_30px_rgba(0,0,0,0.65)] sm:mt-4 sm:gap-3 sm:px-5 sm:py-2.5">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src="/images/intro/sekar-round-logo.png"
               alt="Sekar Swiss Emblem"
-              className="h-11 w-11 rounded-full object-cover sm:h-13 sm:w-13"
+              className="h-9 w-9 rounded-full object-cover sm:h-12 sm:w-12"
             />
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src="/images/intro/sekar-wordmark.jpg"
               alt="Sekar Swiss"
-              className="h-9 w-auto object-contain sm:h-11"
+              className="h-7 w-auto object-contain sm:h-10"
             />
           </div>
 
@@ -270,7 +270,7 @@ export function WelcomeIntro() {
             <div className="relative flex items-center justify-center">
               <div
                 aria-hidden
-                className="pointer-events-none absolute -inset-5 rounded-full blur-2xl"
+                className="pointer-events-none absolute -inset-4 rounded-full blur-2xl"
                 style={{
                   background:
                     "radial-gradient(circle, rgba(254,240,138,0.65) 0%, rgba(217,119,6,0.28) 52%, transparent 74%)",
@@ -280,44 +280,44 @@ export function WelcomeIntro() {
               <img
                 src="/images/intro/golden-baby-ganesha.png"
                 alt="Lord Ganesha blessing visitors"
-                className="relative h-44 w-44 select-none drop-shadow-[0_14px_28px_rgba(0,0,0,0.85)] sm:h-52 sm:w-52"
+                className="relative h-36 w-36 select-none drop-shadow-[0_14px_28px_rgba(0,0,0,0.85)] sm:h-52 sm:w-52"
               />
             </div>
 
             <p
               lang="ta"
-              className="mt-3 bg-gradient-to-r from-amber-200 via-yellow-100 to-amber-300 bg-clip-text text-3xl font-bold text-transparent drop-shadow-[0_2px_10px_rgba(251,191,36,0.45)] sm:text-4xl"
+              className="mt-2.5 bg-gradient-to-r from-amber-200 via-yellow-100 to-amber-300 bg-clip-text text-2xl font-bold text-transparent drop-shadow-[0_2px_10px_rgba(251,191,36,0.45)] sm:text-4xl"
               style={{ fontFamily: "var(--font-tamil)" }}
             >
               வணக்கம்!
             </p>
             <p
               lang="ta"
-              className="mt-1.5 max-w-xs text-sm font-semibold leading-relaxed text-amber-100/95 sm:max-w-md sm:text-base"
+              className="mt-1 max-w-[270px] text-xs font-semibold leading-relaxed text-amber-100/95 sm:max-w-md sm:text-base"
               style={{ fontFamily: "var(--font-tamil)" }}
             >
               எங்கள் இல்லத்திற்கு உங்களை அன்புடன் வரவேற்கிறோம்!
             </p>
-            <p className="mt-2 font-serif text-xs font-semibold tracking-[0.22em] text-amber-300/90 uppercase">
+            <p className="mt-1.5 font-serif text-[11px] font-semibold tracking-[0.2em] text-amber-300/90 uppercase sm:text-xs">
               SEKAR SWISS PRINTERS
             </p>
           </div>
 
           {/* Bottom Thumb-Zone: Big Luxury Golden Enter Button */}
-          <div className="relative z-10 flex w-full max-w-xs flex-col items-center gap-2.5 pb-2">
+          <div className="relative z-10 flex w-full max-w-[260px] flex-col items-center gap-2 pb-2 sm:max-w-xs">
             <button
               type="button"
               onClick={(e) => {
                 e.stopPropagation();
                 startWithSoundFromTap();
               }}
-              className="inline-flex w-full animate-pulse items-center justify-center gap-2.5 rounded-full border-2 border-amber-200 bg-gradient-to-r from-amber-400 via-yellow-300 to-amber-500 px-8 py-4 text-base font-extrabold text-[#2b0c02] shadow-[0_0_36px_rgba(251,191,36,0.75)] transition active:scale-95"
+              className="inline-flex w-full animate-pulse items-center justify-center gap-2 rounded-full border-2 border-amber-200 bg-gradient-to-r from-amber-400 via-yellow-300 to-amber-500 px-6 py-3.5 text-sm font-extrabold text-[#2b0c02] shadow-[0_0_32px_rgba(251,191,36,0.75)] transition active:scale-95 sm:px-8 sm:py-4 sm:text-base"
             >
-              <Play className="h-5 w-5 fill-current" />
+              <Play className="h-4 w-4 fill-current sm:h-5 sm:w-5" />
               <span>Tap to Enter</span>
             </button>
 
-            <p className="text-xs font-medium tracking-wide text-amber-200/80">
+            <p className="text-[11px] font-medium tracking-wide text-amber-200/80 sm:text-xs">
               Plays welcome video with full sound
             </p>
           </div>
