@@ -56,7 +56,7 @@ export default function CartPage() {
               <div className="flex items-center justify-between gap-4 sm:justify-end">
                 <div className="inline-flex items-center rounded-xl border border-gray-200">
                   <button
-                    onClick={() => update(item.key, item.qty - (item.minQty >= 50 ? 25 : 1))}
+                    onClick={() => update(item.key, item.qty - 1)}
                     className="p-2 text-gray-600 hover:text-brand-600"
                     aria-label="Decrease"
                   >
@@ -64,13 +64,13 @@ export default function CartPage() {
                   </button>
                   <input
                     type="number"
-                    min={item.minQty || 1}
+                    min={1}
                     value={item.qty}
                     onChange={(e) => update(item.key, Number(e.target.value))}
-                    className="w-16 border-x border-gray-200 py-1.5 text-center text-sm font-semibold focus:outline-none"
+                    className="w-20 border-x border-gray-200 py-1.5 text-center text-sm font-semibold focus:outline-none"
                   />
                   <button
-                    onClick={() => update(item.key, item.qty + (item.minQty >= 50 ? 25 : 1))}
+                    onClick={() => update(item.key, item.qty + 1)}
                     className="p-2 text-gray-600 hover:text-brand-600"
                     aria-label="Increase"
                   >

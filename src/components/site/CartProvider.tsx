@@ -70,12 +70,10 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
         const found = prev.find((p) => p.key === key);
         if (found) {
           return prev.map((p) =>
-            p.key === key
-              ? { ...p, qty: item.maxQty ? Math.min(p.qty + item.qty, item.maxQty) : p.qty + item.qty }
-              : p,
+            p.key === key ? { ...p, qty: p.qty + Math.max(1, Math.floor(item.qty) || 1) } : p,
           );
         }
-        return [...prev, { ...item, key }];
+        return [...prev, { ...item, minQty: 1, maxQty: null, qty: Math.max(1, Math.floor(item.qty) || 1), key }];
       });
       showToast(`${item.name} added to cart`);
     },
@@ -86,9 +84,8 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     setItems((prev) =>
       prev.map((p) => {
         if (p.key !== key) return p;
-        let q = Math.max(p.minQty || 1, Math.floor(qty) || 1);
-        if (p.maxQty) q = Math.min(q, p.maxQty);
-        return { ...p, qty: q };
+        const q = Math.max(1, Math.floor(qty) || 1);
+        return { ...p, minQty: 1, maxQty: null, qty: q };
       }),
     );
   }, []);

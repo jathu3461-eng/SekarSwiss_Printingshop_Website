@@ -8,7 +8,7 @@ import { isOrderable } from "@/lib/utils";
 
 const itemSchema = z.object({
   productId: z.string().min(1),
-  qty: z.number().int().min(1).max(100000),
+  qty: z.number().int().min(1),
   options: z.string().max(400).optional().default(""),
 });
 
@@ -94,11 +94,8 @@ export async function POST(req: Request) {
       if (!p || !isOrderable(p)) {
         return NextResponse.json({ error: `${p?.name || "A product"} is no longer available.` }, { status: 400 });
       }
-      if (reqItem.qty < p.minQty) {
-        return NextResponse.json({ error: `${p.name} requires a minimum quantity of ${p.minQty}.` }, { status: 400 });
-      }
-      if (p.stockMode === "PHYSICAL" && reqItem.qty > p.stockQty) {
-        return NextResponse.json({ error: `Only ${p.stockQty} left in stock for ${p.name}.` }, { status: 400 });
+      if (reqItem.qty < 1) {
+        return NextResponse.json({ error: `${p.name} requires a minimum quantity of 1.` }, { status: 400 });
       }
       if (p.priceType !== "REQUEST") estTotal += p.price * reqItem.qty;
       orderItemsData.push({

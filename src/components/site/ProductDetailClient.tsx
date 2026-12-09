@@ -36,8 +36,8 @@ export function ProductDetailClient({ product, orderable }: Props) {
   const [selected, setSelected] = useState<Record<string, string>>(() =>
     Object.fromEntries(optionGroups.map((g) => [g.name, g.values[0] || ""])),
   );
-  const [qty, setQty] = useState(Math.max(1, product.minQty));
-  const maxQty = product.stockMode === "PHYSICAL" ? product.stockQty : null;
+  const [qty, setQty] = useState(1);
+  const maxQty: number | null = null;
 
   const optionString = optionGroups.map((g) => `${g.name}: ${selected[g.name]}`).join(", ");
   const siteUrl = typeof window !== "undefined" ? window.location.href : "";
@@ -53,7 +53,7 @@ export function ProductDetailClient({ product, orderable }: Props) {
       price: product.price,
       priceType: product.priceType,
       priceUnit: product.priceUnit,
-      minQty: product.minQty,
+      minQty: 1,
       maxQty,
       qty,
       options: optionString,
@@ -78,12 +78,11 @@ export function ProductDetailClient({ product, orderable }: Props) {
         {orderable ? (
           <span className="badge bg-green-100 text-green-700">
             <Check className="h-3.5 w-3.5" />
-            {product.stockMode === "PHYSICAL" ? `In Stock (${product.stockQty})` : "Available to Print"}
+            Available to Print
           </span>
         ) : (
           <span className="badge bg-red-100 text-red-700">Currently Out of Stock</span>
         )}
-        {product.minQty > 1 && <span className="badge bg-brand-50 text-brand-700">Min. order: {product.minQty}</span>}
       </div>
 
       {optionGroups.map((g) => (
@@ -114,7 +113,7 @@ export function ProductDetailClient({ product, orderable }: Props) {
           <div className="inline-flex items-center rounded-xl border border-gray-200 bg-white">
             <button
               type="button"
-              onClick={() => setQty((q) => Math.max(product.minQty || 1, q - (product.minQty >= 50 ? 25 : 1)))}
+              onClick={() => setQty((q) => Math.max(1, q - 1))}
               className="p-3 text-gray-600 hover:text-brand-600"
               aria-label="Decrease quantity"
             >
@@ -122,21 +121,17 @@ export function ProductDetailClient({ product, orderable }: Props) {
             </button>
             <input
               type="number"
-              min={product.minQty || 1}
-              max={maxQty ?? undefined}
+              min={1}
               value={qty}
               onChange={(e) => {
-                const v = Math.max(product.minQty || 1, Number(e.target.value) || 1);
-                setQty(maxQty ? Math.min(v, maxQty) : v);
+                const v = Math.max(1, Math.floor(Number(e.target.value)) || 1);
+                setQty(v);
               }}
-              className="w-20 border-x border-gray-200 py-2 text-center text-sm font-bold focus:outline-none"
+              className="w-24 border-x border-gray-200 py-2 text-center text-sm font-bold focus:outline-none"
             />
             <button
               type="button"
-              onClick={() => setQty((q) => {
-                const next = q + (product.minQty >= 50 ? 25 : 1);
-                return maxQty ? Math.min(next, maxQty) : next;
-              })}
+              onClick={() => setQty((q) => q + 1)}
               className="p-3 text-gray-600 hover:text-brand-600"
               aria-label="Increase quantity"
             >

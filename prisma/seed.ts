@@ -370,7 +370,7 @@ async function seedBirthdayCards() {
         price: 2.5,
         priceType: "FROM",
         priceUnit: "per card",
-        minQty: 25,
+        minQty: 1,
         stockMode: "MADE_TO_ORDER",
         stockQty: 500,
         published: true,
@@ -701,7 +701,7 @@ async function seedFlyers() {
         price: 0.35,
         priceType: "FROM",
         priceUnit: "per flyer",
-        minQty: 250,
+        minQty: 1,
         stockMode: "MADE_TO_ORDER",
         stockQty: 2000,
         published: true,
@@ -815,7 +815,7 @@ async function seedVisitingCards() {
         price: 45,
         priceType: "FROM",
         priceUnit: "per 250 cards",
-        minQty: 250,
+        minQty: 1,
         stockMode: "MADE_TO_ORDER",
         stockQty: 5000,
         published: true,
@@ -929,7 +929,7 @@ async function seedArangetram() {
         price: 3.5,
         priceType: "FROM",
         priceUnit: "per card",
-        minQty: 50,
+        minQty: 1,
         stockMode: "MADE_TO_ORDER",
         stockQty: 500,
         published: true,
@@ -1094,7 +1094,7 @@ async function seedBooks() {
         price: 12,
         priceType: "FROM",
         priceUnit: "per book",
-        minQty: 50,
+        minQty: 1,
         stockMode: "MADE_TO_ORDER",
         stockQty: 1000,
         published: true,
@@ -1180,7 +1180,7 @@ async function seedKalvettu() {
         price: 4.5,
         priceType: "FROM",
         priceUnit: "per booklet",
-        minQty: 50,
+        minQty: 1,
         stockMode: "MADE_TO_ORDER",
         stockQty: 500,
         published: true,
@@ -1377,7 +1377,7 @@ async function seedGiftBags() {
         price: 1.8,
         priceType: "FROM",
         priceUnit: "per bag",
-        minQty: 50,
+        minQty: 1,
         stockMode: "MADE_TO_ORDER",
         stockQty: 1000,
         published: true,
@@ -1541,7 +1541,7 @@ async function seedWeddingInvitations() {
         price: 3.5,
         priceType: "FROM",
         priceUnit: "per card",
-        minQty: 50,
+        minQty: 1,
         stockMode: "MADE_TO_ORDER",
         stockQty: 1000,
         published: true,
@@ -1621,7 +1621,7 @@ async function seedPubertyCeremony() {
         price: 3.5,
         priceType: "FROM",
         priceUnit: "per card",
-        minQty: 50,
+        minQty: 1,
         stockMode: "MADE_TO_ORDER",
         stockQty: 1000,
         published: true,
@@ -1671,6 +1671,9 @@ async function seedGalleryFromProducts() {
   if (toCreate.length > 0) {
     await prisma.galleryImage.createMany({ data: toCreate });
   }
+
+  // Ensure every product supports ordering from minimum 1 card with unlimited maximum
+  await prisma.product.updateMany({ data: { minQty: 1 } });
 }
 
 main()

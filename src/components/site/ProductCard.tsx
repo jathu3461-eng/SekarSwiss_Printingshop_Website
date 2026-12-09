@@ -34,9 +34,9 @@ export function ProductCard({ product }: { product: ProductCardData }) {
       price: product.price,
       priceType: product.priceType,
       priceUnit: product.priceUnit,
-      minQty: product.minQty,
-      maxQty: product.stockMode === "PHYSICAL" ? product.stockQty : null,
-      qty: product.minQty,
+      minQty: 1,
+      maxQty: null,
+      qty: 1,
       options: "",
     });
   }
@@ -56,9 +56,9 @@ export function ProductCard({ product }: { product: ProductCardData }) {
           price: product.price,
           priceType: product.priceType,
           priceUnit: product.priceUnit,
-          minQty: product.minQty,
-          maxQty: product.stockMode === "PHYSICAL" ? product.stockQty : null,
-          qty: product.minQty,
+          minQty: 1,
+          maxQty: null,
+          qty: 1,
           options: "",
         },
       ]),
@@ -101,7 +101,6 @@ export function ProductCard({ product }: { product: ProductCardData }) {
             <span className="text-sm font-extrabold text-brand-700">{priceLabel(product, s.currency)}</span>
             {product.priceType !== "REQUEST" && <span className="text-[11px] text-gray-500">{product.priceUnit}</span>}
           </div>
-          {product.minQty > 1 && <p className="mt-1 text-[11px] text-gray-500">Min. order: {product.minQty}</p>}
 
           <div className="mt-auto grid grid-cols-2 gap-1.5 pt-3">
             <button onClick={addToCart} disabled={!orderable} className="btn-outline btn-sm px-2">

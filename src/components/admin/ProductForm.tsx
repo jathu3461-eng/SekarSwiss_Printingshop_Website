@@ -116,7 +116,7 @@ export function ProductForm({
         </div>
         <div>
           <label className="label">Min. Order Qty</label>
-          <input name="minQty" type="number" min="1" defaultValue={product?.minQty ?? 50} className="input" />
+          <input name="minQty" type="number" min="1" defaultValue={product?.minQty ?? 1} className="input" />
         </div>
       </div>
 
