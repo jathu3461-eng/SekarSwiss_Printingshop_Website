@@ -13,7 +13,7 @@ export function WelcomeIntro() {
   // Start visible immediately on fresh page load so there is zero flash of homepage before the video
   const [visible, setVisible] = useState(() => !playedOnThisLoad);
   const [exiting, setExiting] = useState(false);
-  const [muted, setMuted] = useState(false);
+  const [userMuted, setUserMuted] = useState(false);
   const [soundBlocked, setSoundBlocked] = useState(false);
 
   const videoRef = useRef<HTMLVideoElement | null>(null);
@@ -40,22 +40,44 @@ export function WelcomeIntro() {
     }, 650);
   }, []);
 
+  const unmuteAndPlay = useCallback(() => {
+    const v = videoRef.current;
+    if (!v) return;
+    v.defaultMuted = false;
+    v.muted = false;
+    v.volume = 1;
+    setUserMuted(false);
+    setSoundBlocked(false);
+    const p = v.play();
+    if (p) {
+      p.catch(() => {
+        // If browser still requires another tap, keep prompt visible
+        if (v.muted) setSoundBlocked(true);
+      });
+    }
+  }, []);
+
   const playVideo = useCallback(async (fromUserGesture = false) => {
     const v = videoRef.current;
     if (!v) return;
 
     v.currentTime = 0;
+    v.defaultMuted = false;
     v.muted = false;
-    setMuted(false);
+    v.volume = 1;
+    setUserMuted(false);
     setSoundBlocked(false);
 
     try {
       await v.play();
+      // Some mobile browsers silently mute even when play() resolves
+      if (v.muted) {
+        setSoundBlocked(true);
+      }
     } catch {
       if (fromUserGesture) {
-        // Fallback if browser still blocks unmuted play
         v.muted = true;
-        setMuted(true);
+        setUserMuted(true);
         try {
           await v.play();
         } catch {
@@ -63,8 +85,8 @@ export function WelcomeIntro() {
         }
         return;
       }
-      // Browser autoplay policy blocked unmuted autoplay on fresh tab:
-      // start muted immediately so video never freezes, and unmute on first tap/click.
+      // Mobile / desktop autoplay policy blocked unmuted autoplay on fresh tab:
+      // start muted immediately so video plays smoothly, and show Tap for Sound.
       v.muted = true;
       setSoundBlocked(true);
       try {
@@ -75,13 +97,12 @@ export function WelcomeIntro() {
     }
   }, []);
 
-  // Play automatically on fresh page load & listen for homepage Replay Intro button
+  // Play automatically on fresh page load
   useEffect(() => {
     if (!playedOnThisLoad) {
       playedOnThisLoad = true;
       setVisible(true);
       setExiting(false);
-      // Let React commit the <video> element before calling play()
       const id = window.setTimeout(() => {
         void playVideo(false);
       }, 30);
@@ -89,6 +110,7 @@ export function WelcomeIntro() {
     }
   }, [playVideo]);
 
+  // Listen for homepage Replay Intro button
   useEffect(() => {
     const onReplay = () => {
       if (exitTimerRef.current !== null) {
@@ -111,70 +133,66 @@ export function WelcomeIntro() {
     };
   }, [playVideo]);
 
-  // Body scroll lock, Escape to skip, and auto-unmute on first tap/click/key if browser muted autoplay
+  // Body scroll lock & Escape key to skip
   useEffect(() => {
     if (!visible) return;
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
-
-    const unlockSound = () => {
-      const v = videoRef.current;
-      if (v && soundBlocked && !muted) {
-        v.muted = false;
-        setSoundBlocked(false);
-        if (v.paused) {
-          void v.play().catch(() => {});
-        }
-      }
-    };
 
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         finishIntro();
         return;
       }
-      unlockSound();
+      if (soundBlocked && !userMuted) {
+        unmuteAndPlay();
+      }
     };
 
     window.addEventListener("keydown", onKey);
-    window.addEventListener("pointerdown", unlockSound);
-    window.addEventListener("touchstart", unlockSound, { passive: true });
-    window.addEventListener("click", unlockSound);
     return () => {
       document.body.style.overflow = prevOverflow;
       window.removeEventListener("keydown", onKey);
-      window.removeEventListener("pointerdown", unlockSound);
-      window.removeEventListener("touchstart", unlockSound);
-      window.removeEventListener("click", unlockSound);
     };
-  }, [visible, finishIntro, soundBlocked, muted]);
+  }, [visible, finishIntro, soundBlocked, userMuted, unmuteAndPlay]);
 
+  // Tapping anywhere on the video stage unlocks sound cleanly on iOS & Android
+  function handleStageTap() {
+    if (soundBlocked && !userMuted) {
+      unmuteAndPlay();
+    }
+  }
+
+  // Top-right button toggles directly against the real DOM video.muted state (no double-fire bug on mobile)
   function toggleSound(e: React.MouseEvent) {
     e.stopPropagation();
     const v = videoRef.current;
     if (!v) return;
 
-    if (muted || soundBlocked) {
-      v.muted = false;
-      setMuted(false);
-      setSoundBlocked(false);
-      if (v.paused) {
-        void v.play().catch(() => {});
-      }
+    if (v.muted || userMuted || soundBlocked) {
+      unmuteAndPlay();
     } else {
       v.muted = true;
-      setMuted(true);
+      setUserMuted(true);
       setSoundBlocked(false);
     }
   }
 
+  function handleSkip(e: React.MouseEvent) {
+    e.stopPropagation();
+    finishIntro();
+  }
+
   if (!visible) return null;
+
+  const isMutedUI = userMuted || soundBlocked;
 
   return (
     <div
       role="dialog"
       aria-modal="true"
       aria-label="Welcome to Serkar Swiss Printers"
+      onClick={handleStageTap}
       className={`fixed inset-0 z-[100] flex h-[100dvh] w-screen flex-col items-center justify-center overflow-hidden transition-opacity duration-700 ease-out ${
         exiting ? "pointer-events-none opacity-0" : "opacity-100"
       }`}
@@ -230,19 +248,19 @@ export function WelcomeIntro() {
           type="button"
           onClick={toggleSound}
           className="inline-flex items-center gap-1.5 rounded-full border border-amber-300/60 bg-black/70 px-3 py-1.5 text-[11px] font-semibold text-amber-100 backdrop-blur-md transition hover:border-amber-200 hover:bg-black/85 sm:px-3.5 sm:py-2 sm:text-xs"
-          aria-label={muted ? "Unmute intro video" : "Mute intro video"}
+          aria-label={isMutedUI ? "Unmute intro video" : "Mute intro video"}
         >
-          {muted || soundBlocked ? (
+          {isMutedUI ? (
             <VolumeX className="h-3.5 w-3.5 text-amber-300" />
           ) : (
             <Volume2 className="h-3.5 w-3.5 text-amber-300" />
           )}
-          <span>{muted ? "Sound Off" : soundBlocked ? "Tap for Sound" : "Sound On"}</span>
+          <span>{userMuted ? "Sound Off" : soundBlocked ? "Tap for Sound" : "Sound On"}</span>
         </button>
 
         <button
           type="button"
-          onClick={finishIntro}
+          onClick={handleSkip}
           className="inline-flex items-center gap-1.5 rounded-full border border-amber-300/70 bg-gradient-to-r from-[#8a0000]/90 via-[#c80000]/90 to-[#8a0000]/90 px-3.5 py-1.5 text-[11px] font-semibold text-white shadow-lg backdrop-blur-md transition hover:border-amber-200 hover:from-amber-400 hover:to-amber-500 hover:text-[#2b0505] sm:px-4 sm:py-2 sm:text-xs"
         >
           <span>Skip Intro</span>
@@ -250,16 +268,19 @@ export function WelcomeIntro() {
         </button>
       </div>
 
-      {/* Bottom Autoplay Sound Prompt (safe-area aware on mobile) */}
-      {soundBlocked && !muted && (
+      {/* Bottom Autoplay Sound Prompt (tapping directly calls unmuteAndPlay with zero race condition) */}
+      {soundBlocked && !userMuted && (
         <div className="fixed inset-x-0 bottom-5 z-50 flex justify-center px-4 pb-[env(safe-area-inset-bottom)]">
           <button
             type="button"
-            onClick={toggleSound}
-            className="inline-flex animate-pulse items-center gap-2 rounded-full border border-amber-300 bg-gradient-to-r from-amber-400 via-yellow-300 to-amber-400 px-5 py-2 text-xs font-extrabold text-[#2b1202] shadow-[0_0_24px_rgba(251,191,36,0.75)] transition hover:scale-105"
+            onClick={(e) => {
+              e.stopPropagation();
+              unmuteAndPlay();
+            }}
+            className="inline-flex animate-pulse items-center gap-2 rounded-full border border-amber-300 bg-gradient-to-r from-amber-400 via-yellow-300 to-amber-400 px-5 py-2.5 text-xs font-extrabold text-[#2b1202] shadow-[0_0_24px_rgba(251,191,36,0.75)] transition active:scale-95"
           >
             <Volume2 className="h-4 w-4" />
-            <span>Tap Anywhere for Sound</span>
+            <span>Tap for Sound</span>
           </button>
         </div>
       )}
