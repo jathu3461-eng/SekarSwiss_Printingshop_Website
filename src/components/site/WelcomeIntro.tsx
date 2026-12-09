@@ -221,58 +221,106 @@ export function WelcomeIntro() {
         )}
       </div>
 
-      {/* Grand Tap-to-Enter Cover (appears ONLY if mobile/browser blocks unmuted autoplay -> guarantees 0:00 FULL SOUND ON!) */}
+      {/* Grand Mobile-First Luxury Temple Tap-to-Enter Screen (appears ONLY if browser blocks unmuted autoplay) */}
       {needsTapToPlay && (
         <div
           onClick={startWithSoundFromTap}
-          className="absolute inset-0 z-40 flex cursor-pointer flex-col items-center justify-center px-6 text-center"
-          style={{
-            background: "radial-gradient(ellipse at 50% 45%, #3d0000 0%, #160402 58%, #050201 100%)",
-          }}
+          className="absolute inset-0 z-40 flex cursor-pointer flex-col items-center justify-between overflow-hidden px-5 py-12 text-center sm:py-14"
         >
-          {/* Official Brand Crest */}
-          <div className="flex items-center gap-3 rounded-full border-2 border-amber-400/90 bg-white px-5 py-2.5 shadow-[0_12px_40px_rgba(251,191,36,0.35)]">
+          {/* Rich Golden Temple Sanctum Full-Screen Backdrop */}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/images/intro/golden-sanctuary-interior.jpg"
+            alt=""
+            aria-hidden
+            className="pointer-events-none absolute inset-0 h-full w-full scale-105 object-cover opacity-45"
+          />
+          <div
+            aria-hidden
+            className="pointer-events-none absolute inset-0"
+            style={{
+              background:
+                "linear-gradient(180deg, rgba(24,4,2,0.88) 0%, rgba(45,8,2,0.62) 45%, rgba(16,3,1,0.92) 100%)",
+            }}
+          />
+          {/* Subtle Luxury Gold Inner Frame */}
+          <div
+            aria-hidden
+            className="pointer-events-none absolute inset-3 rounded-3xl border border-amber-400/35 sm:inset-5"
+          />
+
+          {/* Top: Official SEKAR SWISS Brand Crest */}
+          <div className="relative z-10 mt-6 flex items-center gap-3 rounded-full border-2 border-amber-400/90 bg-white px-5 py-2.5 shadow-[0_12px_36px_rgba(0,0,0,0.65)] sm:mt-4">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src="/images/intro/sekar-round-logo.png"
               alt="Sekar Swiss Emblem"
-              className="h-12 w-12 rounded-full object-cover sm:h-14 sm:w-14"
+              className="h-11 w-11 rounded-full object-cover sm:h-13 sm:w-13"
             />
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src="/images/intro/sekar-wordmark.jpg"
               alt="Sekar Swiss"
-              className="h-10 w-auto object-contain sm:h-12"
+              className="h-9 w-auto object-contain sm:h-11"
             />
           </div>
 
-          <p
-            lang="ta"
-            className="mt-6 text-xl font-bold text-amber-200 sm:text-2xl"
-            style={{ fontFamily: "var(--font-tamil)" }}
-          >
-            வணக்கம்!
-          </p>
-          <p className="mt-1 font-serif text-xs tracking-[0.22em] text-amber-100/80 uppercase sm:text-sm">
-            Welcome to Serkar Swiss Printers
-          </p>
+          {/* Center: Adorable Golden Baby Ganesha + Luminous Tamil Welcome */}
+          <div className="relative z-10 flex flex-col items-center">
+            <div className="relative flex items-center justify-center">
+              <div
+                aria-hidden
+                className="pointer-events-none absolute -inset-5 rounded-full blur-2xl"
+                style={{
+                  background:
+                    "radial-gradient(circle, rgba(254,240,138,0.65) 0%, rgba(217,119,6,0.28) 52%, transparent 74%)",
+                }}
+              />
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/images/intro/golden-baby-ganesha.png"
+                alt="Lord Ganesha blessing visitors"
+                className="relative h-44 w-44 select-none drop-shadow-[0_14px_28px_rgba(0,0,0,0.85)] sm:h-52 sm:w-52"
+              />
+            </div>
 
-          {/* Prominent Golden Play-with-Sound Button */}
-          <button
-            type="button"
-            onClick={(e) => {
-              e.stopPropagation();
-              startWithSoundFromTap();
-            }}
-            className="mt-8 inline-flex animate-pulse items-center gap-2.5 rounded-full border-2 border-amber-200 bg-gradient-to-r from-amber-400 via-yellow-300 to-amber-500 px-8 py-3.5 text-sm font-extrabold text-[#2b0c02] shadow-[0_0_36px_rgba(251,191,36,0.7)] transition active:scale-95 sm:text-base"
-          >
-            <Play className="h-5 w-5 fill-current" />
-            <span>Tap to Enter</span>
-          </button>
+            <p
+              lang="ta"
+              className="mt-3 bg-gradient-to-r from-amber-200 via-yellow-100 to-amber-300 bg-clip-text text-3xl font-bold text-transparent drop-shadow-[0_2px_10px_rgba(251,191,36,0.45)] sm:text-4xl"
+              style={{ fontFamily: "var(--font-tamil)" }}
+            >
+              வணக்கம்!
+            </p>
+            <p
+              lang="ta"
+              className="mt-1.5 max-w-xs text-sm font-semibold leading-relaxed text-amber-100/95 sm:max-w-md sm:text-base"
+              style={{ fontFamily: "var(--font-tamil)" }}
+            >
+              எங்கள் இல்லத்திற்கு உங்களை அன்புடன் வரவேற்கிறோம்!
+            </p>
+            <p className="mt-2 font-serif text-xs font-semibold tracking-[0.22em] text-amber-300/90 uppercase">
+              SEKAR SWISS PRINTERS
+            </p>
+          </div>
 
-          <p className="mt-3 text-[11px] font-medium tracking-wider text-amber-200/70">
-            Plays welcome video with full sound
-          </p>
+          {/* Bottom Thumb-Zone: Big Luxury Golden Enter Button */}
+          <div className="relative z-10 flex w-full max-w-xs flex-col items-center gap-2.5 pb-2">
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                startWithSoundFromTap();
+              }}
+              className="inline-flex w-full animate-pulse items-center justify-center gap-2.5 rounded-full border-2 border-amber-200 bg-gradient-to-r from-amber-400 via-yellow-300 to-amber-500 px-8 py-4 text-base font-extrabold text-[#2b0c02] shadow-[0_0_36px_rgba(251,191,36,0.75)] transition active:scale-95"
+            >
+              <Play className="h-5 w-5 fill-current" />
+              <span>Tap to Enter</span>
+            </button>
+
+            <p className="text-xs font-medium tracking-wide text-amber-200/80">
+              Plays welcome video with full sound
+            </p>
+          </div>
         </div>
       )}
 
