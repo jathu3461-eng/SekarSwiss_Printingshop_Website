@@ -5,14 +5,11 @@ import { FastForward, Sparkles, Volume2, VolumeX } from "lucide-react";
 import { IntroAudioEngine } from "./WelcomeIntroAudio";
 
 export const REPLAY_INTRO_EVENT = "sekar:replay-intro";
+const SESSION_KEY = "sekar_swiss_temple_intro_seen";
 
-type Phase = "entrance" | "running" | "pushing" | "opening" | "reveal" | "craft" | "finale" | "exiting";
+type Phase = "doors" | "bell" | "opening" | "ganesha" | "welcome" | "exiting";
 
-const TOTAL_DURATION_MS = 20000;
-
-// In-memory flag only: plays FIRST every time a customer opens or refreshes the website,
-// while avoiding re-triggering during internal client-side navigation back to Home.
-let playedOnThisLoad = false;
+const TOTAL_DURATION_MS = 16000;
 
 type Particle = {
   x: number;
@@ -24,21 +21,19 @@ type Particle = {
   twinkle: number;
   phase: number;
   star: boolean;
-  tint: "gold" | "crimson";
 };
 
 export function WelcomeIntro() {
-  // Start visible immediately on fresh page load so there is zero flash of homepage before the intro
-  const [visible, setVisible] = useState(() => !playedOnThisLoad);
-  const [phase, setPhase] = useState<Phase>("entrance");
-  const [muted, setMuted] = useState(false);
-  const [audioBlocked, setAudioBlocked] = useState(false);
+  const [visible, setVisible] = useState(false);
+  const [phase, setPhase] = useState<Phase>("doors");
+  // Strictly optional audio: starts OFF and activates ONLY after user interaction
+  const [soundOn, setSoundOn] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(false);
 
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const audioRef = useRef<IntroAudioEngine | null>(null);
   const timersRef = useRef<number[]>([]);
-  const phaseRef = useRef<Phase>("entrance");
+  const phaseRef = useRef<Phase>("doors");
 
   useEffect(() => {
     phaseRef.current = phase;
@@ -51,13 +46,17 @@ export function WelcomeIntro() {
 
   const finishIntro = useCallback(() => {
     clearTimers();
-    playedOnThisLoad = true;
+    try {
+      sessionStorage.setItem(SESSION_KEY, "1");
+    } catch {
+      // ignore storage errors in private browsing
+    }
     setPhase("exiting");
     audioRef.current?.stop();
-    setAudioBlocked(false);
+    setSoundOn(false);
     const id = window.setTimeout(() => {
       setVisible(false);
-    }, 700);
+    }, 1200);
     timersRef.current.push(id);
   }, [clearTimers]);
 
@@ -65,85 +64,54 @@ export function WelcomeIntro() {
     (isReduced: boolean) => {
       clearTimers();
       setVisible(true);
-      setMuted(false);
 
       if (!audioRef.current) {
         audioRef.current = new IntroAudioEngine();
       }
-      audioRef.current.stopSpeech();
 
       if (isReduced) {
-        setPhase("finale");
-        audioRef.current.speakAd(
-          "Welcome to the best printing shop! Serkar Swiss Printers. Where quality, creativity, and perfection come together. Your ideas, our creativity!",
-        );
-        timersRef.current.push(window.setTimeout(finishIntro, 4500));
+        setPhase("welcome");
+        timersRef.current.push(window.setTimeout(finishIntro, 4200));
         return;
       }
 
-      // Start auspicious welcome music immediately (sound & voice ALWAYS ON by default)
-      audioRef.current.setStateListener((running) => {
-        if (running) setAudioBlocked(false);
-      });
-      const started = audioRef.current.start();
-      setAudioBlocked(!started);
-
-      // Pre-warm speech voices list so the best natural voice is ready immediately
-      if (typeof window !== "undefined" && "speechSynthesis" in window) {
-        window.speechSynthesis.getVoices();
-      }
-
-      // Crisp, punchy 20-second 3D cinematic sequence (short sentences, zero bloat):
-      //  0.0s -  0.15s: Grand crimson-gold doorway & Baby Ganesha ready (auspicious music ON)
-      //  0.15s - 2.2s : Baby Ganesha walks briskly up to the carved wooden doors (music playing)
-      //  2.2s -  3.1s : Baby Ganesha gently pushes the doors open (music playing)
-      //  3.1s -  4.4s : Carved 3D double doors swing wide open + music fades out for voiceover
-      //  4.2s - 10.8s : Luxury Banner 1 (SERKAR SWISS PRINTERS) + Short Voice 1
-      // 10.8s - ~19s  : Luxury Banner 2 (Grand Finale) + Short Voice 2 -> transitions 1.5s after speech ends
-      setPhase("entrance");
+      // 6-Scene Grand South Indian Golden Temple Cinematic Sequence (16 seconds):
+      // Scene 1 (0.0s - 1.5s) : Grand Antique Golden Temple Doors
+      // Scene 2 (1.5s - 3.8s) : Hanging Golden Temple Bell swings & rings (synced with bell sound)
+      // Scene 3 (3.8s - 6.8s) : Golden Temple Doors slowly open INWARD revealing golden sanctum + light rays
+      // Scene 4 (5.6s - 9.0s) : Adorable 3D Golden Baby Lord Ganesha emerges in center with Abhaya Mudra blessing
+      // Scene 5 (8.6s - 14.6s): Tamil Welcome ("வணக்கம்!" + "எங்கள் இல்லத்திற்கு உங்களை அன்புடன் வரவேற்கிறோம்!") & SERKAR SWISS PRINTERS
+      // Scene 6 (14.6s - 16.0s): Warm golden light fills screen & gently dissolves into homepage
+      setPhase("doors");
       timersRef.current.push(
         window.setTimeout(() => {
-          setPhase("running");
-        }, 150),
-      );
-      timersRef.current.push(
-        window.setTimeout(() => {
-          setPhase("pushing");
-        }, 2200),
+          setPhase("bell");
+          audioRef.current?.playTempleBell();
+        }, 1500),
       );
       timersRef.current.push(
         window.setTimeout(() => {
           setPhase("opening");
-          audioRef.current?.fadeOutMusicForVoice();
-        }, 3100),
+          audioRef.current?.playDoorOpenMagic();
+        }, 3800),
       );
       timersRef.current.push(
         window.setTimeout(() => {
-          setPhase("reveal");
-          audioRef.current?.speakAd(
-            "Welcome to Serkar Swiss Printers... Where every print tells a story.",
-          );
-        }, 4200),
+          setPhase("ganesha");
+        }, 5600),
       );
       timersRef.current.push(
         window.setTimeout(() => {
-          setPhase("finale");
-          audioRef.current?.speakAd(
-            "Welcome to the best printing shop! Quality, creativity, and perfection... Your ideas, our creativity!",
-            () => {
-              // Wait 1.5s after the last sentence completely finishes speaking before entering homepage
-              timersRef.current.push(window.setTimeout(finishIntro, 1500));
-            },
-          );
-        }, 10800),
+          setPhase("welcome");
+          audioRef.current?.playRevealSwell();
+        }, 8600),
       );
-      // Generous fallback finish timer (in case voice is muted or browser does not fire onend)
-      timersRef.current.push(window.setTimeout(finishIntro, 21000));
+      timersRef.current.push(window.setTimeout(finishIntro, 14600));
     },
     [clearTimers, finishIntro],
   );
 
-  // Always play first on fresh website open + listen for Replay button
+  // Show once per browser session + listen for homepage Replay Intro button
   useEffect(() => {
     const prefersReduced =
       typeof window !== "undefined" &&
@@ -151,12 +119,23 @@ export function WelcomeIntro() {
       window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     setReducedMotion(prefersReduced);
 
-    if (!playedOnThisLoad) {
-      playedOnThisLoad = true;
+    let seen = false;
+    try {
+      seen = sessionStorage.getItem(SESSION_KEY) === "1";
+    } catch {
+      seen = false;
+    }
+
+    if (!seen) {
       startSequence(prefersReduced);
     }
 
     const onReplay = () => {
+      try {
+        sessionStorage.removeItem(SESSION_KEY);
+      } catch {
+        // ignore
+      }
       startSequence(prefersReduced);
     };
     window.addEventListener(REPLAY_INTRO_EVENT, onReplay);
@@ -167,57 +146,22 @@ export function WelcomeIntro() {
     };
   }, [startSequence, clearTimers]);
 
-  // Body scroll lock, Escape key to skip, and auto-unlock audio on first pointer/key interaction if browser suspended autoplay
+  // Body scroll lock & Escape key to skip
   useEffect(() => {
     if (!visible) return;
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
-    const unlockAudioNow = () => {
-      if (!muted && audioBlocked) {
-        void audioRef.current?.resumeIfSuspended().then((ok) => {
-          if (ok) {
-            setAudioBlocked(false);
-            const cur = phaseRef.current;
-            if (cur === "reveal") {
-              audioRef.current?.speakAd(
-                "Welcome to Serkar Swiss Printers... Where every print tells a story.",
-              );
-            } else if (cur === "finale") {
-              audioRef.current?.speakAd(
-                "Welcome to the best printing shop! Quality, creativity, and perfection... Your ideas, our creativity!",
-                () => {
-                  timersRef.current.push(window.setTimeout(finishIntro, 1500));
-                },
-              );
-            }
-          }
-        });
-      }
-    };
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        finishIntro();
-        return;
-      }
-      unlockAudioNow();
-    };
-    const onPointer = () => {
-      unlockAudioNow();
+      if (e.key === "Escape") finishIntro();
     };
     window.addEventListener("keydown", onKey);
-    window.addEventListener("pointerdown", onPointer);
-    window.addEventListener("touchstart", onPointer, { passive: true });
-    window.addEventListener("click", onPointer);
     return () => {
       document.body.style.overflow = prevOverflow;
       window.removeEventListener("keydown", onKey);
-      window.removeEventListener("pointerdown", onPointer);
-      window.removeEventListener("touchstart", onPointer);
-      window.removeEventListener("click", onPointer);
     };
-  }, [visible, finishIntro, muted, audioBlocked]);
+  }, [visible, finishIntro]);
 
-  // Floating golden & warm-crimson sparkle particle system
+  // Floating golden dust & divine temple sparkle particles
   useEffect(() => {
     if (!visible || reducedMotion) return;
     const canvas = canvasRef.current;
@@ -241,35 +185,33 @@ export function WelcomeIntro() {
       const h = window.innerHeight;
       if (burst) {
         const angle = Math.random() * Math.PI * 2;
-        const speed = 0.4 + Math.random() * 1.2;
+        const speed = 0.35 + Math.random() * 1.1;
         return {
-          x: w / 2 + (Math.random() - 0.5) * 140,
-          y: h / 2 + (Math.random() - 0.5) * 160,
+          x: w / 2 + (Math.random() - 0.5) * 160,
+          y: h / 2 + (Math.random() - 0.5) * 180,
           vx: Math.cos(angle) * speed,
-          vy: Math.sin(angle) * speed - 0.35,
-          size: 1.6 + Math.random() * 3.4,
+          vy: Math.sin(angle) * speed - 0.3,
+          size: 1.5 + Math.random() * 3.2,
           alpha: 0.5 + Math.random() * 0.5,
           twinkle: 0.02 + Math.random() * 0.04,
           phase: Math.random() * Math.PI * 2,
-          star: Math.random() > 0.5,
-          tint: Math.random() > 0.8 ? "crimson" : "gold",
+          star: Math.random() > 0.55,
         };
       }
       return {
         x: Math.random() * w,
         y: Math.random() * h,
-        vx: (Math.random() - 0.5) * 0.25,
-        vy: -0.22 - Math.random() * 0.45,
-        size: 1.2 + Math.random() * 2.5,
-        alpha: 0.28 + Math.random() * 0.5,
+        vx: (Math.random() - 0.5) * 0.22,
+        vy: -0.18 - Math.random() * 0.42,
+        size: 1.1 + Math.random() * 2.4,
+        alpha: 0.25 + Math.random() * 0.48,
         twinkle: 0.015 + Math.random() * 0.03,
         phase: Math.random() * Math.PI * 2,
-        star: Math.random() > 0.7,
-        tint: "gold",
+        star: Math.random() > 0.72,
       };
     };
 
-    const particles: Particle[] = Array.from({ length: 38 }, () => spawn(false));
+    const particles: Particle[] = Array.from({ length: 42 }, () => spawn(false));
     let burstAdded = false;
 
     const draw = () => {
@@ -277,10 +219,10 @@ export function WelcomeIntro() {
       const h = window.innerHeight;
       ctx.clearRect(0, 0, w, h);
 
-      const curPhase = phaseRef.current;
-      if ((curPhase === "opening" || curPhase === "reveal" || curPhase === "finale") && !burstAdded) {
+      const cur = phaseRef.current;
+      if ((cur === "opening" || cur === "ganesha" || cur === "welcome") && !burstAdded) {
         burstAdded = true;
-        for (let i = 0; i < 48; i++) particles.push(spawn(true));
+        for (let i = 0; i < 55; i++) particles.push(spawn(true));
       }
 
       for (const p of particles) {
@@ -301,7 +243,7 @@ export function WelcomeIntro() {
 
         if (p.star) {
           ctx.translate(p.x, p.y);
-          ctx.fillStyle = p.tint === "crimson" ? "#fda4af" : "#fde68a";
+          ctx.fillStyle = "#fef08a";
           const s = p.size * 2.1;
           ctx.beginPath();
           ctx.moveTo(0, -s);
@@ -311,19 +253,13 @@ export function WelcomeIntro() {
           ctx.quadraticCurveTo(0, 0, 0, -s);
           ctx.fill();
         } else {
-          const grad = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.size * 2.2);
-          if (p.tint === "crimson") {
-            grad.addColorStop(0, "rgba(255, 228, 230, 1)");
-            grad.addColorStop(0.5, "rgba(254, 0, 0, 0.55)");
-            grad.addColorStop(1, "rgba(184, 0, 0, 0)");
-          } else {
-            grad.addColorStop(0, "rgba(255, 244, 200, 1)");
-            grad.addColorStop(0.45, "rgba(246, 211, 101, 0.78)");
-            grad.addColorStop(1, "rgba(212, 175, 55, 0)");
-          }
+          const grad = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.size * 2.3);
+          grad.addColorStop(0, "rgba(255, 249, 219, 1)");
+          grad.addColorStop(0.45, "rgba(246, 211, 101, 0.78)");
+          grad.addColorStop(1, "rgba(212, 175, 55, 0)");
           ctx.fillStyle = grad;
           ctx.beginPath();
-          ctx.arc(p.x, p.y, p.size * 2.2, 0, Math.PI * 2);
+          ctx.arc(p.x, p.y, p.size * 2.3, 0, Math.PI * 2);
           ctx.fill();
         }
         ctx.restore();
@@ -339,261 +275,355 @@ export function WelcomeIntro() {
     };
   }, [visible, reducedMotion]);
 
-  function toggleAudio() {
+  function toggleSound() {
     if (!audioRef.current) {
       audioRef.current = new IntroAudioEngine();
     }
-    if (muted || audioBlocked) {
-      const started = audioRef.current.start();
-      setMuted(false);
-      setAudioBlocked(!started);
-      if (phase === "reveal" || phase === "finale") {
-        audioRef.current.fadeOutMusicForVoice();
-        audioRef.current.speakAd(
-          phase === "reveal"
-            ? "Welcome to Serkar Swiss Printers... Where every print tells a story."
-            : "Welcome to the best printing shop! Quality, creativity, and perfection... Your ideas, our creativity!",
-        );
+    if (!soundOn) {
+      const ok = audioRef.current.start();
+      if (ok) {
+        setSoundOn(true);
+        // Trigger contextual sound immediately so the user hears the temple atmosphere right away
+        if (phase === "bell" || phase === "doors") {
+          audioRef.current.playTempleBell();
+        } else if (phase === "opening" || phase === "ganesha") {
+          audioRef.current.playDoorOpenMagic();
+        } else if (phase === "welcome") {
+          audioRef.current.playRevealSwell();
+        }
       }
     } else {
       audioRef.current.stop();
-      setMuted(true);
-      setAudioBlocked(false);
+      setSoundOn(false);
     }
   }
 
   if (!visible) return null;
 
-  const doorsOpen =
-    phase === "opening" || phase === "reveal" || phase === "craft" || phase === "finale" || phase === "exiting";
-  const showBrandReveal = phase === "reveal";
-  const showCraftBanner = phase === "craft";
-  const showFinale = phase === "finale" || phase === "exiting";
+  const bellRinging = phase === "bell";
+  const doorsOpen = phase === "opening" || phase === "ganesha" || phase === "welcome" || phase === "exiting";
+  const showGanesha = phase === "ganesha" || phase === "welcome" || phase === "exiting";
+  const showWelcome = phase === "welcome" || phase === "exiting";
   const isExiting = phase === "exiting";
-
-  // Fast, joyful Baby Ganesha temple-bell choreography:
-  // 1. Starts immediately visible on the right courtyard path
-  // 2. Walks briskly (2.05s) right up under the hanging Golden Temple Bell
-  // 3. Reaches up & rings the Golden Temple Bell (triggers instant 3D door opening!)
-  // 4. Glides gracefully beside the open doorway to bless the welcome banners
-  const ganeshaContainerStyle: React.CSSProperties =
-    phase === "entrance"
-      ? {
-          transform: "translate3d(38vw, 18px, 0) scale(0.84)",
-          opacity: 1,
-        }
-      : phase === "running"
-        ? {
-            transform: "translate3d(0vw, -8px, 0) scale(1.06)",
-            opacity: 1,
-            transition: "transform 2.05s cubic-bezier(0.32, 0, 0.58, 1)",
-          }
-        : phase === "pushing"
-          ? {
-              transform: "translate3d(0vw, -24px, 0) scale(1.12)",
-              opacity: 1,
-              transition: "transform 0.35s ease-out",
-            }
-          : phase === "opening"
-            ? {
-                transform: "translate3d(34vw, 18px, 0) scale(0.84)",
-                opacity: 1,
-                transition: "transform 1.15s cubic-bezier(0.22, 1, 0.36, 1)",
-              }
-            : {
-                transform: "translate3d(35vw, 22px, 0) scale(0.82)",
-                opacity: isExiting ? 0 : 0.96,
-                transition: "transform 0.9s ease-out, opacity 0.6s ease-out",
-              };
 
   return (
     <div
       role="dialog"
       aria-modal="true"
       aria-label="Welcome to Serkar Swiss Printers"
-      className={`fixed inset-0 z-[100] flex items-center justify-center overflow-hidden transition-all duration-700 ease-out ${
-        isExiting ? "pointer-events-none scale-[1.06] opacity-0" : "scale-100 opacity-100"
+      className={`fixed inset-0 z-[100] flex items-center justify-center overflow-hidden transition-opacity duration-1000 ease-out ${
+        isExiting ? "pointer-events-none opacity-0" : "opacity-100"
       }`}
       style={{
-        background:
-          "radial-gradient(ellipse at 50% 42%, #990000 0%, #520006 48%, #220003 100%)",
+        background: "radial-gradient(ellipse at 50% 45%, #231407 0%, #100803 55%, #050301 100%)",
       }}
     >
-      {/* SEKAR SWISS Royal Crimson & Warm Golden Ambience */}
+      {/* Scene 6: Warm Golden Light Bloom filling the screen during final cinematic transition */}
+      <div
+        aria-hidden
+        className="pointer-events-none fixed inset-0 z-50 transition-opacity duration-1000 ease-in"
+        style={{
+          opacity: isExiting ? 0.96 : 0,
+          background:
+            "radial-gradient(circle at 50% 50%, #fffbeb 0%, #fde68a 42%, #d97706 100%)",
+        }}
+      />
+
+      {/* Ambient Golden Temple Glow behind the doorway */}
       <div
         aria-hidden
         className="pointer-events-none absolute inset-0 transition-opacity duration-1000"
         style={{
-          opacity: doorsOpen ? 1 : 0.45,
+          opacity: doorsOpen ? 0.95 : 0.35,
           background:
-            "radial-gradient(circle at 50% 48%, rgba(255, 242, 204, 0.94) 0%, rgba(254, 180, 60, 0.48) 28%, rgba(224, 0, 0, 0.36) 56%, rgba(45, 0, 4, 0) 82%)",
+            "radial-gradient(circle at 50% 48%, rgba(255, 241, 184, 0.72) 0%, rgba(217, 155, 38, 0.28) 38%, rgba(15, 8, 2, 0) 75%)",
         }}
       />
 
-      {/* Golden light rays expanding as doors swing open */}
+      {/* Volumetric Golden Light Rays emerging when the temple doors open */}
       {doorsOpen && !reducedMotion && (
         <div
           aria-hidden
           className="pointer-events-none absolute inset-0"
           style={{
             background:
-              "conic-gradient(from 0deg at 50% 50%, transparent 0deg, rgba(253,230,138,0.18) 14deg, transparent 32deg, rgba(254,0,0,0.14) 52deg, transparent 74deg, rgba(253,230,138,0.2) 98deg, transparent 122deg, rgba(251,191,36,0.16) 150deg, transparent 180deg, rgba(253,230,138,0.18) 210deg, transparent 240deg, rgba(254,0,0,0.12) 275deg, transparent 310deg, rgba(253,230,138,0.18) 340deg, transparent 360deg)",
-            animation: "intro-light-rays 8s ease-out forwards",
+              "conic-gradient(from 0deg at 50% 48%, transparent 0deg, rgba(254,240,138,0.22) 14deg, transparent 32deg, rgba(245,158,11,0.16) 54deg, transparent 76deg, rgba(254,240,138,0.24) 102deg, transparent 128deg, rgba(251,191,36,0.18) 156deg, transparent 184deg, rgba(254,240,138,0.22) 212deg, transparent 244deg, rgba(245,158,11,0.15) 276deg, transparent 312deg, rgba(254,240,138,0.22) 342deg, transparent 360deg)",
+            animation: "intro-light-rays 9s ease-out forwards",
           }}
         />
       )}
 
-      {/* Floating golden particles canvas */}
+      {/* Floating golden temple dust & sparkle particles */}
       <canvas ref={canvasRef} aria-hidden className="pointer-events-none absolute inset-0 z-40 h-full w-full" />
 
-      {/* Top Controls: Mute/Unmute Music + Skip Intro */}
+      {/* Top Controls: Optional Temple Sound (starts only on click) + Skip Intro */}
       <div className="absolute right-4 top-4 z-50 flex items-center gap-2 sm:right-6 sm:top-6">
         <button
           type="button"
-          onClick={toggleAudio}
-          className="inline-flex items-center gap-1.5 rounded-full border border-amber-300/45 bg-[#3d0000]/75 px-3.5 py-2 text-xs font-semibold text-amber-100 backdrop-blur-md transition hover:border-amber-300 hover:bg-[#5c0000]/90"
-          aria-label={muted ? "Unmute background music" : "Mute background music"}
+          onClick={toggleSound}
+          className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-2 text-xs font-semibold backdrop-blur-md transition ${
+            soundOn
+              ? "border-amber-300/80 bg-amber-500/25 text-amber-100 hover:bg-amber-500/35"
+              : "border-amber-400/50 bg-black/65 text-amber-200 hover:border-amber-300 hover:bg-amber-950/70"
+          }`}
+          aria-label={soundOn ? "Mute temple sound" : "Enable temple bell and music"}
         >
-          {muted || audioBlocked ? (
-            <VolumeX className="h-3.5 w-3.5 text-amber-300" />
-          ) : (
+          {soundOn ? (
             <Volume2 className="h-3.5 w-3.5 text-amber-300" />
+          ) : (
+            <VolumeX className="h-3.5 w-3.5 text-amber-300" />
           )}
-          <span>
-            {muted ? "Voice Off" : audioBlocked ? "Tap for Voice" : "Voice On"}
-          </span>
+          <span>{soundOn ? "Temple Sound On" : "Enable Sound"}</span>
         </button>
         <button
           type="button"
           onClick={finishIntro}
-          className="inline-flex items-center gap-1.5 rounded-full border border-amber-300/65 bg-gradient-to-r from-[#b80000]/90 to-[#e00000]/90 px-4 py-2 text-xs font-semibold text-white shadow-lg backdrop-blur-md transition hover:border-amber-200 hover:from-amber-400 hover:to-amber-500 hover:text-[#3b0008]"
+          className="inline-flex items-center gap-1.5 rounded-full border border-amber-300/65 bg-gradient-to-r from-[#78350f]/90 via-[#b45309]/90 to-[#92400e]/90 px-4 py-2 text-xs font-semibold text-amber-50 shadow-lg backdrop-blur-md transition hover:border-amber-200 hover:from-amber-400 hover:to-amber-500 hover:text-[#231002]"
         >
           <span>Skip Intro</span>
           <FastForward className="h-3.5 w-3.5" />
         </button>
       </div>
 
-      {/* Main 3D Stage */}
-      <div className="relative z-20 flex h-full w-full flex-col items-center justify-center px-4">
-        {/* Grand Carved Archway & Double Door Frame */}
+      {/* Main 3D Cinematic Camera Stage */}
+      <div
+        className="relative z-20 flex h-full w-full flex-col items-center justify-center px-4 transition-transform duration-[3200ms] ease-out"
+        style={{
+          transform: reducedMotion
+            ? "scale(1)"
+            : isExiting
+              ? "scale(1.16)"
+              : doorsOpen
+                ? "scale(1.05)"
+                : "scale(1)",
+        }}
+      >
+        {/* Grand South Indian Golden Temple Archway & Door Frame */}
         <div
           className="relative flex items-center justify-center"
           style={{
-            width: "min(92vw, 620px)",
-            height: "min(70vh, 560px)",
+            width: "min(92vw, 680px)",
+            height: "min(76vh, 610px)",
             perspective: "1800px",
           }}
         >
-          {/* Decorative Crimson & Gold Wedding-Stationery Floral Arch Toran (Top) */}
+          {/* Ornamental Golden Temple Arch Crown (Top Gopuram Trim) */}
           <svg
             aria-hidden
-            viewBox="0 0 600 84"
-            className="pointer-events-none absolute -top-9 left-1/2 z-40 w-[108%] -translate-x-1/2 drop-shadow-[0_8px_18px_rgba(0,0,0,0.65)] transition-opacity duration-700"
+            viewBox="0 0 640 70"
+            className="pointer-events-none absolute -top-8 left-1/2 z-40 w-[106%] -translate-x-1/2 drop-shadow-[0_10px_22px_rgba(0,0,0,0.85)]"
             fill="none"
           >
             <defs>
-              <linearGradient id="toranGold" x1="0%" y1="0%" x2="100%" y2="0%">
-                <stop offset="0%" stopColor="#d97706" />
-                <stop offset="30%" stopColor="#fde68a" />
-                <stop offset="50%" stopColor="#f59e0b" />
-                <stop offset="70%" stopColor="#fde68a" />
-                <stop offset="100%" stopColor="#d97706" />
+              <linearGradient id="templeArchGold" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stopColor="#92400e" />
+                <stop offset="25%" stopColor="#fde68a" />
+                <stop offset="50%" stopColor="#d97706" />
+                <stop offset="75%" stopColor="#fef08a" />
+                <stop offset="100%" stopColor="#92400e" />
               </linearGradient>
             </defs>
-            <path d="M18 18 Q105 62 195 26 Q300 72 405 26 Q495 62 582 18" stroke="url(#toranGold)" strokeWidth="4.4" strokeLinecap="round" />
-            <path d="M36 22 Q115 52 195 30 Q300 62 405 30 Q485 52 564 22" stroke="#ffe4e6" strokeOpacity="0.8" strokeWidth="1.6" strokeDasharray="3 6" />
-            {[105, 195, 300, 405, 495].map((cx, i) => {
-              const cy = i === 2 ? 52 : i % 2 === 0 ? 44 : 30;
-              const r = i === 2 ? 12 : 8;
-              return (
-                <g key={cx}>
-                  <circle cx={cx} cy={cy} r={r} fill="url(#toranGold)" />
-                  <circle cx={cx} cy={cy} r={r * 0.5} fill="#fe0000" />
-                  <circle cx={cx} cy={cy} r={r * 0.22} fill="#fff7ed" />
-                  <line x1={cx} y1={cy + r} x2={cx} y2={cy + r + (i === 2 ? 16 : 10)} stroke="url(#toranGold)" strokeWidth="1.6" />
-                  <circle cx={cx} cy={cy + r + (i === 2 ? 18 : 12)} r="3.2" fill="#fde68a" />
-                </g>
-              );
-            })}
+            <path
+              d="M20 56 Q160 10 320 12 Q480 10 620 56"
+              stroke="url(#templeArchGold)"
+              strokeWidth="5"
+              strokeLinecap="round"
+            />
+            <path
+              d="M44 58 Q175 22 320 24 Q465 22 596 58"
+              stroke="#fef08a"
+              strokeOpacity="0.6"
+              strokeWidth="1.8"
+              strokeDasharray="4 6"
+            />
+            <circle cx="320" cy="14" r="9" fill="url(#templeArchGold)" />
+            <circle cx="320" cy="14" r="4" fill="#fffbeb" />
           </svg>
 
-          {/* Outer Ornate Crimson & Gold Doorway Frame */}
+          {/* SCENE 2 – Realistic 3D Hanging Golden South Indian Temple Bell (கோயில் மணி) */}
           <div
-            className="relative h-full w-full overflow-hidden rounded-t-[36px] border-[3px] border-amber-300/85 bg-[#2a0004] shadow-[0_30px_90px_rgba(0,0,0,0.85),0_0_75px_rgba(254,0,0,0.38),0_0_45px_rgba(251,191,36,0.3)]"
-            style={{ transformStyle: "preserve-3d" }}
+            className={`pointer-events-none absolute -top-4 left-1/2 z-40 flex -translate-x-1/2 flex-col items-center transition-all duration-1000 ${
+              showGanesha ? "-translate-y-12 scale-90 opacity-30" : "translate-y-0 scale-100 opacity-100"
+            }`}
           >
-            {/* Radiant Warm Crimson-Gold Sanctuary Backdrop Behind Doors */}
-            <div
-              aria-hidden
-              className="absolute inset-0 transition-opacity duration-1000"
+            {/* Synchronized golden soundwave echo ripples when the bell rings */}
+            {bellRinging && !reducedMotion && (
+              <>
+                <span
+                  aria-hidden
+                  className="absolute top-[68%] h-14 w-14 rounded-full border-2 border-amber-200/90"
+                  style={{ animation: "bell-echo-ring 1.5s ease-out infinite" }}
+                />
+                <span
+                  aria-hidden
+                  className="absolute top-[68%] h-14 w-14 rounded-full border-2 border-amber-300/75"
+                  style={{ animation: "bell-echo-ring 1.5s ease-out 0.45s infinite" }}
+                />
+                <span
+                  aria-hidden
+                  className="absolute top-[68%] h-14 w-14 rounded-full border border-yellow-100/60"
+                  style={{ animation: "bell-echo-ring 1.5s ease-out 0.9s infinite" }}
+                />
+              </>
+            )}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/images/intro/golden-temple-bell.png"
+              alt="Traditional South Indian Golden Temple Bell"
+              className="h-32 w-auto origin-top select-none drop-shadow-[0_12px_24px_rgba(0,0,0,0.9)] sm:h-40"
               style={{
-                opacity: doorsOpen ? 1 : 0.25,
-                background:
-                  "radial-gradient(ellipse at 50% 45%, #fff9ed 0%, #fde68a 38%, #c80000 80%, #5c0000 100%)",
+                animation: reducedMotion
+                  ? undefined
+                  : bellRinging
+                    ? "temple-bell-ring 1.8s ease-in-out infinite"
+                    : "temple-bell-breeze 4.2s ease-in-out infinite",
               }}
             />
+          </div>
 
-            {/* Scene 3A (Act 4): Luxury Royal Invitation-Style Brand Banner */}
+          {/* Outer Ornate Antique Gold Temple Sanctum Frame */}
+          <div
+            className="relative h-full w-full overflow-hidden rounded-t-[42px] border-[3px] border-amber-400/80 bg-[#0d0703] shadow-[0_35px_100px_rgba(0,0,0,0.95),0_0_70px_rgba(217,119,6,0.32)]"
+            style={{ transformStyle: "preserve-3d" }}
+          >
+            {/* SCENE 3 – Traditional South Indian Golden Temple Sanctuary Interior (revealed behind doors) */}
             <div
-              className={`absolute inset-0 z-10 flex items-center justify-center p-4 sm:p-7 transition-all duration-1000 ${
-                showBrandReveal ? "opacity-100 scale-100" : "opacity-0 scale-95 pointer-events-none"
-              }`}
+              aria-hidden
+              className="absolute inset-0 transition-all duration-[2600ms] ease-out"
+              style={{
+                opacity: doorsOpen ? 1 : 0.15,
+                transform: doorsOpen ? "scale(1.06)" : "scale(1)",
+              }}
             >
-              <div className="relative w-full max-w-lg overflow-hidden rounded-2xl border-2 border-amber-400/90 bg-gradient-to-b from-[#fffdf8] via-[#fff7ea] to-[#fdecc8] p-5 text-center shadow-[0_24px_60px_rgba(92,0,0,0.45)] sm:p-8">
-                {/* Inner luxury gold hairline frame */}
-                <div aria-hidden className="pointer-events-none absolute inset-2 rounded-xl border border-amber-500/45" />
-                {/* Top Royal Crimson Ribbon */}
-                <div className="relative mx-auto inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#8a0000] via-[#e00000] to-[#8a0000] px-4 py-1 text-[10px] font-bold tracking-[0.22em] text-amber-200 uppercase shadow sm:text-[11px]">
-                  <Sparkles className="h-3 w-3 text-amber-300" />
-                  A World of Beautiful Impressions
-                  <Sparkles className="h-3 w-3 text-amber-300" />
-                </div>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/images/intro/golden-sanctuary-interior.jpg"
+                alt=""
+                className="h-full w-full object-cover"
+              />
+              {/* Warm sanctum vignette & radiant center glow */}
+              <div
+                className="absolute inset-0"
+                style={{
+                  background:
+                    "radial-gradient(ellipse at 50% 44%, rgba(255,248,220,0.34) 0%, rgba(180,83,9,0.22) 48%, rgba(10,5,1,0.78) 100%)",
+                }}
+              />
+            </div>
 
-                <p
-                  className="relative mt-4 font-serif text-sm font-semibold tracking-[0.28em] text-[#b45309] uppercase sm:text-base"
+            {/* SCENE 4 & 5 – Adorable 3D Golden Baby Lord Ganesha + Tamil Welcome & Brand Reveal */}
+            <div className="relative z-10 flex h-full w-full flex-col items-center justify-center px-4 py-6 text-center sm:px-8">
+              {/* Adorable Golden Baby Ganesha emerging in the center of the golden entrance */}
+              <div
+                className={`relative flex flex-col items-center transition-all duration-[1400ms] ease-out ${
+                  showGanesha
+                    ? showWelcome
+                      ? "translate-y-0 scale-90 opacity-100 sm:scale-95"
+                      : "translate-y-4 scale-100 opacity-100"
+                    : "translate-y-10 scale-75 opacity-0 pointer-events-none"
+                }`}
+              >
+                {/* Warm divine golden halo behind Baby Ganesha */}
+                <div
+                  aria-hidden
+                  className="pointer-events-none absolute -inset-6 rounded-full blur-2xl"
                   style={{
-                    transition: "opacity 0.8s ease 0.25s, transform 0.8s ease 0.25s",
-                    opacity: showBrandReveal ? 1 : 0,
-                    transform: showBrandReveal ? "translateY(0)" : "translateY(12px)",
+                    background:
+                      "radial-gradient(circle, rgba(255,248,200,0.85) 0%, rgba(245,158,11,0.42) 48%, transparent 74%)",
+                    animation: !reducedMotion && showGanesha ? "ganesha-aura-pulse 3.4s ease-in-out infinite" : undefined,
+                  }}
+                />
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src="/images/intro/golden-baby-ganesha.png"
+                  alt="Adorable Golden Baby Lord Ganesha blessing visitors"
+                  className={`relative select-none drop-shadow-[0_16px_30px_rgba(0,0,0,0.8)] transition-all duration-1000 ${
+                    showWelcome ? "h-40 w-40 sm:h-48 sm:w-48" : "h-56 w-56 sm:h-68 sm:w-68"
+                  }`}
+                  style={{
+                    animation:
+                      !reducedMotion && showGanesha
+                        ? "ganesha-divine-float 3.8s ease-in-out infinite"
+                        : undefined,
+                  }}
+                />
+              </div>
+
+              {/* SCENE 5 – Traditional Tamil Welcome Typography & SERKAR SWISS PRINTERS Brand Reveal */}
+              <div
+                className={`relative mt-2 w-full max-w-xl rounded-2xl border border-amber-300/55 bg-gradient-to-b from-[#1a0d04]/85 via-[#241206]/88 to-[#120802]/92 px-4 py-4 shadow-[0_20px_50px_rgba(0,0,0,0.75)] backdrop-blur-md transition-all duration-1000 sm:mt-3 sm:px-7 sm:py-5 ${
+                  showWelcome
+                    ? "translate-y-0 opacity-100"
+                    : "pointer-events-none translate-y-6 opacity-0"
+                }`}
+              >
+                {/* Inner hairline gold border */}
+                <div aria-hidden className="pointer-events-none absolute inset-1.5 rounded-xl border border-amber-400/30" />
+
+                {/* Traditional Tamil Greeting: "வணக்கம்!" */}
+                <p
+                  lang="ta"
+                  className="relative bg-gradient-to-r from-amber-200 via-yellow-100 to-amber-300 bg-clip-text text-2xl font-bold tracking-wide text-transparent drop-shadow-[0_2px_10px_rgba(251,191,36,0.45)] sm:text-3xl"
+                  style={{
+                    fontFamily: "var(--font-tamil)",
+                    transition: "opacity 0.9s ease 0.15s, transform 0.9s ease 0.15s",
+                    opacity: showWelcome ? 1 : 0,
+                    transform: showWelcome ? "translateY(0)" : "translateY(10px)",
                   }}
                 >
-                  Welcome to
+                  வணக்கம்!
                 </p>
 
-                <h1
-                  className="relative mt-1.5 bg-clip-text font-serif text-3xl font-extrabold leading-tight tracking-[0.05em] text-transparent sm:text-5xl"
+                {/* Traditional Tamil Welcome Line */}
+                <p
+                  lang="ta"
+                  className="relative mt-1.5 text-sm font-semibold leading-relaxed text-amber-100 sm:text-base md:text-lg"
                   style={{
-                    backgroundImage:
-                      "linear-gradient(120deg, #7a0000 0%, #e00000 25%, #d97706 50%, #fe0000 75%, #7a0000 100%)",
-                    backgroundSize: "220% 220%",
-                    animation: showBrandReveal && !reducedMotion ? "intro-gold-shimmer 4s ease infinite" : undefined,
-                    transition: "opacity 0.9s ease 0.45s, transform 0.9s ease 0.45s",
-                    opacity: showBrandReveal ? 1 : 0,
-                    transform: showBrandReveal ? "translateY(0) scale(1)" : "translateY(16px) scale(0.95)",
+                    fontFamily: "var(--font-tamil)",
+                    transition: "opacity 0.9s ease 0.55s, transform 0.9s ease 0.55s",
+                    opacity: showWelcome ? 1 : 0,
+                    transform: showWelcome ? "translateY(0)" : "translateY(10px)",
                   }}
                 >
-                  SERKAR SWISS
-                  <span className="block text-xl tracking-[0.22em] sm:text-3xl">PRINTERS</span>
-                </h1>
+                  எங்கள் இல்லத்திற்கு உங்களை அன்புடன் வரவேற்கிறோம்!
+                </p>
 
+                {/* Ornamental Gold Divider */}
                 <div
-                  className="relative my-4 flex items-center justify-center gap-3"
+                  className="relative my-3 flex items-center justify-center gap-3"
                   style={{
-                    transition: "opacity 0.8s ease 0.75s",
-                    opacity: showBrandReveal ? 1 : 0,
+                    transition: "opacity 0.8s ease 0.9s",
+                    opacity: showWelcome ? 1 : 0,
                   }}
                 >
-                  <span className="h-[1.5px] w-14 bg-gradient-to-r from-transparent to-[#e00000]" />
-                  <span className="text-sm text-[#d97706]" aria-hidden>❖</span>
-                  <span className="h-[1.5px] w-14 bg-gradient-to-l from-transparent to-[#e00000]" />
+                  <span className="h-[1px] w-16 bg-gradient-to-r from-transparent to-amber-400/80" />
+                  <Sparkles className="h-3.5 w-3.5 text-amber-300" />
+                  <span className="h-[1px] w-16 bg-gradient-to-l from-transparent to-amber-400/80" />
                 </div>
 
-                <p
-                  className="relative font-serif text-sm font-semibold italic tracking-[0.08em] text-[#5c0000] sm:text-base"
+                {/* Brand Name: SERKAR SWISS PRINTERS */}
+                <h1
+                  className="relative bg-clip-text font-serif text-xl font-extrabold tracking-[0.14em] text-transparent sm:text-3xl"
                   style={{
-                    transition: "opacity 0.8s ease 0.95s, transform 0.8s ease 0.95s",
-                    opacity: showBrandReveal ? 1 : 0,
-                    transform: showBrandReveal ? "translateY(0)" : "translateY(10px)",
+                    backgroundImage:
+                      "linear-gradient(110deg, #b45309 0%, #fde68a 28%, #f59e0b 52%, #fef9c3 75%, #b45309 100%)",
+                    backgroundSize: "220% 220%",
+                    animation: showWelcome && !reducedMotion ? "intro-gold-shimmer 4s ease infinite" : undefined,
+                    transition: "opacity 1s ease 1.15s, transform 1s ease 1.15s",
+                    opacity: showWelcome ? 1 : 0,
+                    transform: showWelcome ? "translateY(0) scale(1)" : "translateY(12px) scale(0.96)",
+                  }}
+                >
+                  SERKAR SWISS PRINTERS
+                </h1>
+
+                {/* Tagline */}
+                <p
+                  className="relative mt-1 font-serif text-xs italic tracking-[0.14em] text-amber-200/90 sm:text-sm"
+                  style={{
+                    transition: "opacity 0.9s ease 1.5s, transform 0.9s ease 1.5s",
+                    opacity: showWelcome ? 1 : 0,
+                    transform: showWelcome ? "translateY(0)" : "translateY(8px)",
                   }}
                 >
                   Where Every Print Tells a Story
@@ -601,289 +631,112 @@ export function WelcomeIntro() {
               </div>
             </div>
 
-            {/* Scene 3B (Act 6): Luxury Craft & 25+ Years Heritage Banner */}
-            <div
-              className={`absolute inset-0 z-10 flex items-center justify-center p-4 sm:p-7 transition-all duration-1000 ${
-                showCraftBanner ? "opacity-100 scale-100" : "opacity-0 scale-95 pointer-events-none"
-              }`}
-            >
-              <div className="relative w-full max-w-lg overflow-hidden rounded-2xl border-2 border-amber-400/95 bg-gradient-to-b from-[#fffdf8] via-[#fff7ea] to-[#fdecc8] p-5 text-center shadow-[0_24px_60px_rgba(92,0,0,0.45)] sm:p-8">
-                <div aria-hidden className="pointer-events-none absolute inset-2 rounded-xl border border-amber-500/45" />
-                <span className="relative inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-[#8a0000] via-[#e00000] to-[#8a0000] px-4 py-1 text-[10px] font-bold tracking-[0.2em] text-amber-200 uppercase shadow sm:text-[11px]">
-                  <Sparkles className="h-3 w-3 text-amber-300" />
-                  25+ Years in Switzerland
-                </span>
-                <h2 className="relative mt-4 font-serif text-2xl font-extrabold text-[#7a0000] sm:text-3xl">
-                  Crafted With Royal Precision
-                </h2>
-                <p className="relative mx-auto mt-2.5 max-w-md font-serif text-sm font-medium leading-relaxed text-[#4a0404] sm:text-base">
-                  Trusted by families &amp; businesses across Switzerland for timeless prints &amp; luxury finishing.
-                </p>
-                <div className="relative mt-4 flex flex-wrap items-center justify-center gap-2">
-                  {[
-                    "Wedding Invitations",
-                    "Birthday Cards",
-                    "Arangetram",
-                    "Flyers & Banners",
-                    "Visiting Cards",
-                    "Gift Bags",
-                    "Books & Kalvettu",
-                  ].map((tag) => (
-                    <span
-                      key={tag}
-                      className="rounded-full border border-amber-400/70 bg-white/90 px-3 py-1 text-[11px] font-bold text-[#7a0000] shadow-sm"
-                    >
-                      {tag}
-                    </span>
-                  ))}
-                </div>
-              </div>
-            </div>
-
-            {/* Scene 3C (Act 7): Luxury Royal Grand Finale Banner */}
-            <div
-              className={`absolute inset-0 z-10 flex items-center justify-center p-4 sm:p-7 transition-all duration-1000 ${
-                showFinale ? "opacity-100 scale-100" : "opacity-0 scale-95 pointer-events-none"
-              }`}
-            >
-              <div className="relative w-full max-w-lg overflow-hidden rounded-2xl border-2 border-amber-400/95 bg-gradient-to-b from-[#fffdf8] via-[#fff6e6] to-[#fde8be] p-5 text-center shadow-[0_26px_65px_rgba(92,0,0,0.5)] sm:p-8">
-                {/* Inner luxury gold hairline frame */}
-                <div aria-hidden className="pointer-events-none absolute inset-2 rounded-xl border border-amber-500/45" />
-
-                <span
-                  className="relative inline-flex items-center gap-1.5 rounded-full border border-amber-300/80 bg-gradient-to-r from-[#8a0000] via-[#e00000] to-[#8a0000] px-4 py-1 text-[10px] font-bold tracking-[0.2em] text-amber-200 uppercase shadow-md sm:text-[11px]"
-                  style={{
-                    transition: "opacity 0.7s ease 0.1s, transform 0.7s ease 0.1s",
-                    opacity: showFinale ? 1 : 0,
-                    transform: showFinale ? "translateY(0)" : "translateY(10px)",
-                  }}
-                >
-                  <Sparkles className="h-3.5 w-3.5 text-amber-300" />
-                  SERKAR SWISS PRINTERS
-                </span>
-
-                <h2
-                  className="relative mt-4 font-serif text-2xl font-extrabold leading-snug text-[#7a0000] sm:text-3xl md:text-4xl"
-                  style={{
-                    transition: "opacity 0.85s ease 0.3s, transform 0.85s ease 0.3s",
-                    opacity: showFinale ? 1 : 0,
-                    transform: showFinale ? "translateY(0)" : "translateY(14px)",
-                  }}
-                >
-                  Welcome to the Best Printing Shop!
-                </h2>
-
-                <p
-                  className="relative mx-auto mt-3 max-w-md font-serif text-sm font-medium leading-relaxed text-[#4a0404] sm:text-base md:text-lg"
-                  style={{
-                    transition: "opacity 0.85s ease 0.6s, transform 0.85s ease 0.6s",
-                    opacity: showFinale ? 1 : 0,
-                    transform: showFinale ? "translateY(0)" : "translateY(12px)",
-                  }}
-                >
-                  Where <span className="font-bold text-[#c80000]">Quality</span>,{" "}
-                  <span className="font-bold text-[#b45309]">Creativity</span> &amp;{" "}
-                  <span className="font-bold text-[#c80000]">Perfection</span> Come Together.
-                </p>
-
-                <div
-                  className="relative my-4 flex items-center justify-center gap-3"
-                  style={{
-                    transition: "opacity 0.8s ease 0.85s",
-                    opacity: showFinale ? 1 : 0,
-                  }}
-                >
-                  <span className="h-[1.5px] w-14 bg-gradient-to-r from-transparent to-[#d97706]" />
-                  <span className="text-base text-[#e00000]" aria-hidden>✦</span>
-                  <span className="h-[1.5px] w-14 bg-gradient-to-l from-transparent to-[#d97706]" />
-                </div>
-
-                {/* Highlighted Royal Crimson-Gold Signature Pill */}
-                <div
-                  className="relative mx-auto inline-flex items-center justify-center rounded-xl border border-amber-300/90 bg-gradient-to-r from-[#8a0000] via-[#e00000] to-[#990000] px-5 py-2.5 shadow-lg"
-                  style={{
-                    transition: "opacity 0.9s ease 1.05s, transform 0.9s ease 1.05s",
-                    opacity: showFinale ? 1 : 0,
-                    transform: showFinale ? "translateY(0) scale(1)" : "translateY(12px) scale(0.95)",
-                  }}
-                >
-                  <p className="font-serif text-base font-extrabold tracking-wide text-amber-200 sm:text-xl md:text-2xl">
-                    Your Ideas, Our Creativity! <span className="inline-block animate-pulse text-white">❤️</span>
-                  </p>
-                </div>
-              </div>
-            </div>
-
-            {/* Golden seam light glow right before doors open */}
+            {/* Golden seam light bursting between the massive antique doors as they begin to open */}
             <div
               aria-hidden
-              className="pointer-events-none absolute inset-y-0 left-1/2 z-20 w-5 -translate-x-1/2 transition-all duration-500"
+              className="pointer-events-none absolute inset-y-0 left-1/2 z-20 w-7 -translate-x-1/2 transition-all duration-700"
               style={{
-                opacity: phase === "pushing" ? 1 : phase === "running" ? 0.6 : doorsOpen ? 0 : 0.35,
+                opacity: bellRinging ? 0.9 : doorsOpen ? 0 : 0.3,
                 background:
-                  "linear-gradient(180deg, transparent 0%, rgba(254,240,138,0.98) 50%, transparent 100%)",
-                filter: "blur(6px)",
+                  "linear-gradient(180deg, transparent 0%, rgba(254,240,138,0.95) 50%, transparent 100%)",
+                filter: "blur(7px)",
               }}
             />
 
-            {/* Golden handle glow right on the brass ring handles (kampi) when Baby Ganesha grasps them */}
+            {/* SCENE 1 & 3 – LEFT Massive Antique Golden Temple Door Leaf (opens smoothly INWARD) */}
             <div
               aria-hidden
-              className="pointer-events-none absolute left-1/2 top-1/2 z-30 -translate-x-1/2 -translate-y-1/2 rounded-full transition-all duration-700"
-              style={{
-                width: phase === "pushing" ? "110px" : "44px",
-                height: phase === "pushing" ? "110px" : "44px",
-                opacity: phase === "pushing" ? 0.95 : phase === "running" ? 0.3 : 0,
-                background:
-                  "radial-gradient(circle, rgba(255,251,235,0.95) 0%, rgba(253,224,71,0.7) 40%, rgba(245,158,11,0) 75%)",
-                filter: "blur(6px)",
-              }}
-            />
-
-            {/* LEFT 3D Carved Wooden Door Leaf */}
-            <div
-              aria-hidden
-              className="absolute inset-y-0 left-0 z-20 w-1/2 overflow-hidden border-r border-amber-500/40 shadow-[inset_-12px_0_24px_rgba(0,0,0,0.45)]"
+              className="absolute inset-y-0 left-0 z-20 w-1/2 overflow-hidden border-r border-amber-400/50 shadow-[inset_-14px_0_28px_rgba(0,0,0,0.65)]"
               style={{
                 transformOrigin: "left center",
-                transform: doorsOpen ? "rotateY(-118deg)" : "rotateY(0deg)",
-                transition: reducedMotion ? "opacity 0.4s ease" : "transform 1.3s cubic-bezier(0.22, 1, 0.36, 1)",
+                transform: doorsOpen ? "rotateY(108deg)" : "rotateY(0deg)",
+                transition: reducedMotion
+                  ? "opacity 0.5s ease"
+                  : "transform 2.6s cubic-bezier(0.22, 1, 0.36, 1)",
                 opacity: reducedMotion && doorsOpen ? 0 : 1,
                 backfaceVisibility: "hidden",
               }}
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/images/intro/carved-door.jpg" alt="" className="h-full w-full object-cover" />
+              <img
+                src="/images/intro/golden-temple-door.jpg"
+                alt=""
+                className="h-full w-full object-cover"
+              />
+              {/* Metallic sheen & shadow depth */}
               <div
-                className="absolute inset-0 bg-gradient-to-r from-black/20 via-transparent to-amber-400/15 transition-opacity duration-1000"
-                style={{ opacity: doorsOpen ? 0.65 : 0.25 }}
+                className="absolute inset-0 bg-gradient-to-r from-black/35 via-transparent to-amber-300/20 transition-opacity duration-1000"
+                style={{ opacity: doorsOpen ? 0.75 : 0.35 }}
               />
             </div>
 
-            {/* RIGHT 3D Carved Wooden Door Leaf */}
+            {/* SCENE 1 & 3 – RIGHT Massive Antique Golden Temple Door Leaf (mirrored, opens smoothly INWARD) */}
             <div
               aria-hidden
-              className="absolute inset-y-0 right-0 z-20 w-1/2 overflow-hidden border-l border-amber-500/40 shadow-[inset_12px_0_24px_rgba(0,0,0,0.45)]"
+              className="absolute inset-y-0 right-0 z-20 w-1/2 overflow-hidden border-l border-amber-400/50 shadow-[inset_14px_0_28px_rgba(0,0,0,0.65)]"
               style={{
                 transformOrigin: "right center",
-                transform: doorsOpen ? "rotateY(118deg)" : "rotateY(0deg)",
-                transition: reducedMotion ? "opacity 0.4s ease" : "transform 1.3s cubic-bezier(0.22, 1, 0.36, 1)",
+                transform: doorsOpen ? "rotateY(-108deg)" : "rotateY(0deg)",
+                transition: reducedMotion
+                  ? "opacity 0.5s ease"
+                  : "transform 2.6s cubic-bezier(0.22, 1, 0.36, 1)",
                 opacity: reducedMotion && doorsOpen ? 0 : 1,
                 backfaceVisibility: "hidden",
               }}
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/images/intro/carved-door.jpg" alt="" className="h-full w-full -scale-x-100 object-cover" />
+              <img
+                src="/images/intro/golden-temple-door.jpg"
+                alt=""
+                className="h-full w-full -scale-x-100 object-cover"
+              />
               <div
-                className="absolute inset-0 bg-gradient-to-l from-black/20 via-transparent to-amber-400/15 transition-opacity duration-1000"
-                style={{ opacity: doorsOpen ? 0.65 : 0.25 }}
+                className="absolute inset-0 bg-gradient-to-l from-black/35 via-transparent to-amber-300/20 transition-opacity duration-1000"
+                style={{ opacity: doorsOpen ? 0.75 : 0.35 }}
               />
             </div>
           </div>
 
-          {/* Warm stone courtyard floor shadow beneath the doorway */}
+          {/* Warm golden floor reflection beneath the temple doorway */}
           <div
             aria-hidden
-            className="pointer-events-none absolute -bottom-5 left-1/2 h-10 w-[112%] -translate-x-1/2 rounded-full blur-xl"
+            className="pointer-events-none absolute -bottom-5 left-1/2 h-10 w-[110%] -translate-x-1/2 rounded-full blur-xl transition-all duration-1000"
             style={{
               background: doorsOpen
-                ? "radial-gradient(ellipse, rgba(253,230,138,0.68) 0%, rgba(224,0,0,0.28) 50%, transparent 75%)"
-                : "radial-gradient(ellipse, rgba(0,0,0,0.85) 0%, transparent 75%)",
+                ? "radial-gradient(ellipse, rgba(254,240,138,0.65) 0%, rgba(217,119,6,0.3) 50%, transparent 75%)"
+                : "radial-gradient(ellipse, rgba(0,0,0,0.9) 0%, transparent 75%)",
             }}
           />
-
-          {/* Scene 2 & Blessing Host: Adorable 3D Baby Lord Ganesha */}
-          {!reducedMotion && (
-            <div
-              className="pointer-events-none absolute bottom-1 left-1/2 z-30 -translate-x-1/2 sm:bottom-3"
-              style={ganeshaContainerStyle}
-            >
-              <div className="relative flex flex-col items-center">
-                {/* Warm radiant golden aura behind Baby Ganesha */}
-                <div
-                  aria-hidden
-                  className="absolute inset-1 rounded-full blur-2xl"
-                  style={{
-                    background:
-                      "radial-gradient(circle, rgba(254,240,138,0.75) 0%, rgba(251,191,36,0.3) 55%, transparent 75%)",
-                  }}
-                />
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src="/images/intro/baby-ganesha.png"
-                  alt="Baby Lord Ganesha welcoming you to Serkar Swiss Printers"
-                  className="relative w-44 select-none drop-shadow-[0_14px_24px_rgba(0,0,0,0.65)] sm:w-56 md:w-64"
-                  style={{
-                    animation:
-                      phase === "running"
-                        ? "ganesha-run-bounce 0.9s ease-in-out infinite"
-                        : phase === "pushing"
-                          ? "ganesha-push-door 0.85s ease-in-out forwards"
-                          : doorsOpen
-                            ? "ganesha-blessing-float 3.6s ease-in-out infinite"
-                            : undefined,
-                  }}
-                />
-                {/* Synchronized ground contact shadow under Baby Ganesha's feet */}
-                <div
-                  aria-hidden
-                  className="-mt-3 h-4 w-28 rounded-full bg-black/60 blur-md sm:w-40"
-                  style={{
-                    animation:
-                      phase === "running"
-                        ? "ganesha-shadow-bounce 1.35s ease-in-out infinite"
-                        : undefined,
-                  }}
-                />
-              </div>
-            </div>
-          )}
         </div>
 
-        {/* Subtle progress bar + caption + autoplay sound helper */}
-        <div className="mt-7 flex w-full max-w-xs flex-col items-center gap-2">
-          {audioBlocked && !muted && (
-            <button
-              type="button"
-              onClick={toggleAudio}
-              className="mb-1 inline-flex animate-pulse items-center gap-2 rounded-full border border-amber-300 bg-gradient-to-r from-amber-400 via-yellow-300 to-amber-400 px-4 py-1.5 text-xs font-extrabold text-[#4a0404] shadow-[0_0_24px_rgba(251,191,36,0.65)] transition hover:scale-105"
-            >
-              <Volume2 className="h-3.5 w-3.5" />
-              <span>Tap Anywhere for Music &amp; Voice</span>
-            </button>
-          )}
+        {/* Subtle cinematic progress bar & status caption */}
+        <div className="mt-6 flex w-full max-w-xs flex-col items-center gap-2">
           {!reducedMotion && (
-            <div className="h-1 w-full overflow-hidden rounded-full bg-white/15">
+            <div className="h-1 w-full overflow-hidden rounded-full bg-amber-100/15">
               <div
-                className="h-full rounded-full bg-gradient-to-r from-[#fe0000] via-amber-300 to-amber-500"
+                className="h-full rounded-full bg-gradient-to-r from-amber-600 via-yellow-300 to-amber-400"
                 style={{
                   width:
-                    phase === "entrance"
-                      ? "5%"
-                      : phase === "running"
-                        ? "20%"
-                        : phase === "pushing"
-                          ? "28%"
-                          : phase === "opening"
-                            ? "36%"
-                            : phase === "reveal"
-                              ? "56%"
-                              : phase === "craft"
-                                ? "76%"
-                                : "100%",
-                  transition: `width ${TOTAL_DURATION_MS / 7}ms linear`,
+                    phase === "doors"
+                      ? "12%"
+                      : phase === "bell"
+                        ? "28%"
+                        : phase === "opening"
+                          ? "50%"
+                          : phase === "ganesha"
+                            ? "72%"
+                            : "100%",
+                  transition: `width ${TOTAL_DURATION_MS / 5}ms linear`,
                 }}
               />
             </div>
           )}
-          <p className="text-[11px] font-medium tracking-[0.22em] text-amber-200/85 uppercase">
-            {phase === "entrance" && "Welcome to Sekar Swiss"}
-            {phase === "running" && "Opening the doors of fine printing…"}
-            {phase === "pushing" && "Opening the doors…"}
-            {phase === "opening" && "Entering Serkar Swiss Printers"}
-            {phase === "reveal" && "Where Every Print Tells a Story"}
-            {phase === "craft" && "25+ Years of Swiss Print Excellence"}
-            {(phase === "finale" || phase === "exiting") && "Your Ideas, Our Creativity!"}
+          <p className="text-[11px] font-medium tracking-[0.22em] text-amber-200/80 uppercase">
+            {phase === "doors" && "Grand Golden Temple Entrance"}
+            {phase === "bell" && "Sacred Temple Bell"}
+            {phase === "opening" && "Opening the Golden Doors"}
+            {phase === "ganesha" && "Divine Blessings of Lord Ganesha"}
+            {(phase === "welcome" || phase === "exiting") && "Serkar Swiss Printers"}
           </p>
         </div>
       </div>
