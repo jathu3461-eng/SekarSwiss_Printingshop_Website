@@ -190,23 +190,13 @@ export function WelcomeIntro() {
           className="h-full w-full object-cover"
         />
 
-        {/* Top-Left SEKAR SWISS Brand Badge */}
-        <div className="pointer-events-none absolute left-[1.2%] top-[1.8%] z-20 flex w-[18%] min-w-[110px] max-w-[210px] items-center justify-center rounded-xl border-2 border-amber-400/90 bg-white px-2 py-1 shadow-[0_8px_24px_rgba(0,0,0,0.65)]">
+        {/* Small Circular SEKAR SWISS Brand Emblem (Top-Left Corner) */}
+        <div className="pointer-events-none absolute left-[1.5%] top-[2%] z-20 aspect-square w-[7%] min-w-[46px] max-w-[74px] overflow-hidden rounded-full border-2 border-amber-400/90 bg-white shadow-[0_6px_18px_rgba(0,0,0,0.65)]">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src="/images/intro/sekar-badge-logo.jpg"
+            src="/images/intro/sekar-round-logo.png"
             alt="Sekar Swiss Printers"
-            className="h-auto w-full object-contain"
-          />
-        </div>
-
-        {/* Bottom-Right SEKAR SWISS Brand Badge */}
-        <div className="pointer-events-none absolute bottom-[2%] right-[1.2%] z-20 flex w-[25%] min-w-[150px] max-w-[280px] items-center justify-center rounded-xl border-2 border-amber-400/90 bg-white px-2.5 py-1.5 shadow-[0_8px_24px_rgba(0,0,0,0.65)]">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src="/images/intro/sekar-badge-logo.jpg"
-            alt="Sekar Swiss Printers"
-            className="h-auto w-full object-contain"
+            className="h-full w-full object-cover"
           />
         </div>
       </div>
