@@ -21,7 +21,7 @@ export const DEFAULT_SETTINGS = {
   bankAccount: "16 550.339.4.85",
   bankSwift: "BCJUCH 22",
   bankIban: "CH67 0078 9016 5503 39 485",
-  facebook: "https://www.facebook.com/search/top?q=sekar%20offset%20printers",
+  facebook: "https://www.facebook.com/share/1AXyHFYqr6/",
   instagram: "https://www.instagram.com/sekarswiss",
   youtube: "",
   tiktok: "",
