@@ -4,7 +4,8 @@ import { prisma } from "./db";
 export const DEFAULT_SETTINGS = {
   siteName: "SEKAR SWISS",
   tagline: "Your Ideas… Our Print Perfection!",
-  phone: "+41 79 524 95 85",
+  telephone: "032 951 25 08",
+  phone: "079 524 95 85",
   whatsapp: "+41795249585",
   email: "sekarswiss@gmail.com",
   orderEmail: "jathuthana76@gmail.com",
@@ -20,8 +21,8 @@ export const DEFAULT_SETTINGS = {
   bankAccount: "16 550.339.4.85",
   bankSwift: "BCJUCH 22",
   bankIban: "CH67 0078 9016 5503 39 485",
-  facebook: "",
-  instagram: "",
+  facebook: "https://www.facebook.com/search/top?q=sekar%20offset%20printers",
+  instagram: "https://www.instagram.com/sekarswiss",
   youtube: "",
   tiktok: "",
   mapEmbed: "https://www.google.com/maps?q=Route+de+B%C3%A2le+87,+2800+Del%C3%A9mont,+Switzerland&output=embed",
@@ -36,11 +37,16 @@ export const DEFAULT_SETTINGS = {
 export type SiteSettings = typeof DEFAULT_SETTINGS;
 export type SettingKey = keyof SiteSettings;
 
+const NON_EMPTY_FALLBACK_KEYS = new Set<string>(["telephone", "facebook", "instagram", "website", "mapEmbed"]);
+
 export const getSettings = cache(async (): Promise<SiteSettings> => {
   const rows = await prisma.setting.findMany();
   const s: SiteSettings = { ...DEFAULT_SETTINGS };
   for (const r of rows) {
-    if (r.key in s) (s as Record<string, string>)[r.key] = r.value;
+    if (r.key in s) {
+      if (NON_EMPTY_FALLBACK_KEYS.has(r.key) && !r.value.trim()) continue;
+      (s as Record<string, string>)[r.key] = r.value;
+    }
   }
   return s;
 });

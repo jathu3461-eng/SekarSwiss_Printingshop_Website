@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Mail, MapPin, Phone } from "lucide-react";
+import { Globe, Mail, MapPin, Phone } from "lucide-react";
 import { getNavCategories } from "@/lib/queries";
 import { getSettings } from "@/lib/settings";
 import { whatsappLink } from "@/lib/utils";
@@ -9,6 +9,8 @@ import { FacebookIcon, InstagramIcon, TiktokIcon, WhatsAppIcon, YoutubeIcon } fr
 export async function Footer() {
   const [cats, s] = await Promise.all([getNavCategories(), getSettings()]);
   const waHref = whatsappLink(s.whatsapp, `Hello ${s.siteName}, I would like to enquire about printing.`);
+  const telHref = `tel:+41${s.telephone.replace(/\D/g, "").replace(/^0/, "")}`;
+  const websiteHref = s.website.startsWith("http") ? s.website : `https://${s.website}`;
 
   return (
     <footer className="mt-16 bg-gradient-to-b from-brand-800 to-brand-900 text-white no-print">
@@ -59,15 +61,41 @@ export async function Footer() {
           <h3 className="text-base font-bold">Contact Us</h3>
           <ul className="mt-3 space-y-2.5 text-sm text-brand-100">
             <li>
-              <a href={`tel:${s.phone.replace(/\s/g, "")}`} className="flex items-center gap-2 hover:text-white">
-                <Phone className="h-4 w-4 shrink-0" /> {s.phone}
+              <a href={telHref} className="flex items-center gap-2 hover:text-white hover:underline">
+                <Phone className="h-4 w-4 shrink-0 text-amber-300" /> {s.telephone}
               </a>
             </li>
             <li>
-              <a href={`mailto:${s.email}`} className="flex items-center gap-2 hover:text-white">
-                <Mail className="h-4 w-4 shrink-0" /> {s.email}
+              <a href={waHref} target="_blank" rel="noreferrer" className="flex items-center gap-2 hover:text-white hover:underline">
+                <WhatsAppIcon className="h-4 w-4 shrink-0 text-[#4ade80]" /> 079 524 95 85 (WhatsApp)
               </a>
             </li>
+            <li>
+              <a href={`mailto:${s.email}`} className="flex items-center gap-2 hover:text-white hover:underline">
+                <Mail className="h-4 w-4 shrink-0 text-amber-300" /> {s.email}
+              </a>
+            </li>
+            {s.instagram && (
+              <li>
+                <a href={s.instagram} target="_blank" rel="noreferrer" className="flex items-center gap-2 hover:text-white hover:underline">
+                  <InstagramIcon className="h-4 w-4 shrink-0 text-amber-300" /> Instagram: sekarswiss
+                </a>
+              </li>
+            )}
+            {s.facebook && (
+              <li>
+                <a href={s.facebook} target="_blank" rel="noreferrer" className="flex items-center gap-2 hover:text-white hover:underline">
+                  <FacebookIcon className="h-4 w-4 shrink-0 text-amber-300" /> Facebook: sekar offset printers
+                </a>
+              </li>
+            )}
+            {s.website && (
+              <li>
+                <a href={websiteHref} target="_blank" rel="noreferrer" className="flex items-center gap-2 hover:text-white hover:underline">
+                  <Globe className="h-4 w-4 shrink-0 text-amber-300" /> {s.website}
+                </a>
+              </li>
+            )}
             <li>
               <a
                 href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(s.address)}`}
@@ -75,7 +103,7 @@ export async function Footer() {
                 rel="noreferrer"
                 className="flex items-start gap-2 hover:text-white hover:underline"
               >
-                <MapPin className="mt-0.5 h-4 w-4 shrink-0" /> {s.address}
+                <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-amber-300" /> {s.address}
               </a>
             </li>
           </ul>
