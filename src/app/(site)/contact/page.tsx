@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Clock, ExternalLink, Globe, Mail, MapPin, Navigation, Phone } from "lucide-react";
 import { BankInfoCard } from "@/components/site/BankInfoCard";
 import { QuoteForm } from "@/components/site/QuoteForm";
@@ -14,7 +15,6 @@ export default async function ContactPage() {
   const s = await getSettings();
   const waHref = whatsappLink(s.whatsapp, `Hello ${s.siteName}, I would like to request a printing quote.`);
   const telHref = `tel:+41${s.telephone.replace(/\D/g, "").replace(/^0/, "")}`;
-  const websiteHref = s.website.startsWith("http") ? s.website : `https://${s.website}`;
   const encodedAddress = encodeURIComponent(s.address);
   const mapsSearchUrl = `https://www.google.com/maps/search/?api=1&query=${encodedAddress}`;
   const mapsDirectionsUrl = `https://www.google.com/maps/dir/?api=1&destination=${encodedAddress}`;
@@ -71,10 +71,10 @@ export default async function ContactPage() {
                     </a>
                   )}
                   {s.website && (
-                    <a href={websiteHref} target="_blank" rel="noreferrer" className="flex items-center gap-3 rounded-xl bg-white/5 px-3 py-2 transition hover:bg-white/15 hover:text-amber-200">
+                    <Link href="/" className="flex items-center gap-3 rounded-xl bg-white/5 px-3 py-2 transition hover:bg-white/15 hover:text-amber-200">
                       <Globe className="h-5 w-5 shrink-0 text-amber-300" />
                       <span className="underline decoration-amber-300/60 underline-offset-2">{s.website}</span>
-                    </a>
+                    </Link>
                   )}
                   <a href={mapsSearchUrl} target="_blank" rel="noreferrer" className="flex items-start gap-3 rounded-xl bg-white/5 px-3 py-2 transition hover:bg-white/15 hover:text-amber-200">
                     <MapPin className="mt-0.5 h-5 w-5 shrink-0 text-amber-300" />

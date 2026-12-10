@@ -10,7 +10,6 @@ export async function Footer() {
   const [cats, s] = await Promise.all([getNavCategories(), getSettings()]);
   const waHref = whatsappLink(s.whatsapp, `Hello ${s.siteName}, I would like to enquire about printing.`);
   const telHref = `tel:+41${s.telephone.replace(/\D/g, "").replace(/^0/, "")}`;
-  const websiteHref = s.website.startsWith("http") ? s.website : `https://${s.website}`;
 
   return (
     <footer className="mt-16 bg-gradient-to-b from-brand-800 to-brand-900 text-white no-print">
@@ -91,9 +90,9 @@ export async function Footer() {
             )}
             {s.website && (
               <li>
-                <a href={websiteHref} target="_blank" rel="noreferrer" className="flex items-center gap-2 hover:text-white hover:underline">
+                <Link href="/" className="flex items-center gap-2 hover:text-white hover:underline">
                   <Globe className="h-4 w-4 shrink-0 text-amber-300" /> {s.website}
-                </a>
+                </Link>
               </li>
             )}
             <li>
