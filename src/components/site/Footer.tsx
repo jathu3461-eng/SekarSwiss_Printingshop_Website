@@ -20,6 +20,22 @@ export async function Footer() {
           </div>
           <p className="mt-4 text-sm text-brand-100/90">{s.tagline}</p>
           <p className="mt-2 text-xs text-brand-200/80">{s.openingHours}</p>
+          <div className="mt-4 inline-flex items-center gap-3 rounded-2xl border border-amber-300/40 bg-white/10 p-2.5 backdrop-blur-sm">
+            <div className="h-20 w-20 shrink-0 overflow-hidden rounded-xl bg-white p-1 shadow">
+              <Img src="/images/brand/sekar-swiss-qr.png" alt="Scan to open SEKAR SWISS website" className="h-full w-full object-contain" />
+            </div>
+            <div className="pr-1">
+              <p className="text-xs font-bold text-amber-200">Scan to Visit</p>
+              <p className="mt-0.5 text-[11px] leading-snug text-brand-100/85">Open our online print shop on your phone</p>
+              <a
+                href="/images/brand/sekar-swiss-qr.png"
+                download="sekar-swiss-website-qr.png"
+                className="mt-1.5 inline-block text-[11px] font-semibold text-amber-300 underline underline-offset-2 hover:text-white"
+              >
+                Download QR
+              </a>
+            </div>
+          </div>
         </div>
 
         <div>

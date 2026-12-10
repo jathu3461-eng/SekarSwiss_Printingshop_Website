@@ -98,6 +98,27 @@ export default async function ContactPage() {
                     <WhatsAppIcon className="h-4 w-4" /> WhatsApp
                   </a>
                 </div>
+                <div className="flex items-center gap-3.5 rounded-2xl border border-amber-300/35 bg-black/25 p-3">
+                  <div className="h-20 w-20 shrink-0 overflow-hidden rounded-xl bg-white p-1 shadow-md">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src="/images/brand/sekar-swiss-qr.png"
+                      alt="Scan to open SEKAR SWISS website"
+                      className="h-full w-full object-contain"
+                    />
+                  </div>
+                  <div className="min-w-0">
+                    <p className="text-xs font-bold uppercase tracking-wider text-amber-300">Website QR Code</p>
+                    <p className="mt-0.5 text-xs text-rose-100/90">Scan with any phone camera to open SEKAR SWISS instantly.</p>
+                    <a
+                      href="/images/brand/sekar-swiss-qr.png"
+                      download="sekar-swiss-website-qr.png"
+                      className="mt-1.5 inline-block text-xs font-semibold text-amber-200 underline underline-offset-2 hover:text-white"
+                    >
+                      Download Print-Ready QR
+                    </a>
+                  </div>
+                </div>
               </div>
             </Tilt3D>
 
