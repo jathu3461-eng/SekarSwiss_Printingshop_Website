@@ -54,16 +54,27 @@ export function HeaderNav({ categories }: { categories: NavCat[] }) {
   }
 
   return (
-    <div className={cn("border-b border-amber-200/60 bg-[#fff9f7]/95 backdrop-blur transition-shadow", scrolled && "shadow-lg shadow-brand-900/10")}>
-      <div className="container-x flex h-14 items-center justify-between gap-2 sm:h-20 sm:gap-3">
-        <Link href="/" className="flex shrink-0 items-center" aria-label="SEKAR SWISS home">
-          <Img
-            src="/images/brand/logo-full.jpg"
-            alt="SEKAR SWISS – Sekar Offset Printers"
-            loading="eager"
-            className="h-10 w-auto mix-blend-multiply sm:h-16"
-          />
-        </Link>
+    <>
+      <div className={cn("border-b border-amber-200/60 bg-[#fff9f7]/95 backdrop-blur transition-shadow", scrolled && "shadow-lg shadow-brand-900/10")}>
+        <div className="container-x flex h-14 items-center justify-between gap-2 sm:h-20 sm:gap-3">
+          <div className="flex items-center gap-1.5 sm:gap-2.5">
+            <button
+              type="button"
+              onClick={() => setOpen(true)}
+              className="rounded-xl p-2 text-gray-800 transition hover:bg-brand-50 hover:text-brand-600"
+              aria-label="Open menu"
+            >
+              <Menu className="h-6 w-6" />
+            </button>
+            <Link href="/" className="flex shrink-0 items-center" aria-label="SEKAR SWISS home">
+              <Img
+                src="/images/brand/logo-full.jpg"
+                alt="SEKAR SWISS – Sekar Offset Printers"
+                loading="eager"
+                className="h-10 w-auto mix-blend-multiply sm:h-16"
+              />
+            </Link>
+          </div>
 
         <nav className="hidden items-center gap-1 lg:flex">
           {LINKS.map((l) =>
@@ -137,13 +148,6 @@ export function HeaderNav({ categories }: { categories: NavCat[] }) {
               {ready ? count : 0}
             </span>
           </Link>
-          <button
-            onClick={() => setOpen(true)}
-            className="rounded-full p-2.5 text-gray-700 hover:bg-brand-50 lg:hidden"
-            aria-label="Open menu"
-          >
-            <Menu className="h-6 w-6" />
-          </button>
         </div>
       </div>
 
@@ -161,42 +165,60 @@ export function HeaderNav({ categories }: { categories: NavCat[] }) {
           </form>
         </div>
       )}
+      </div>
 
-      {/* Mobile drawer */}
-      <div className={cn("fixed inset-0 z-50 lg:hidden", open ? "visible" : "invisible")}>
+      {/* Full-Height Left Slide-Out Navigation Drawer (placed OUTSIDE backdrop-blur so fixed inset-0 fills the entire screen) */}
+      <div
+        className={cn(
+          "fixed inset-0 z-[100] h-[100dvh] w-screen transition-opacity duration-300",
+          open ? "pointer-events-auto opacity-100" : "pointer-events-none opacity-0",
+        )}
+        aria-hidden={!open}
+      >
         <div
-          className={cn("absolute inset-0 bg-black/40 transition-opacity", open ? "opacity-100" : "opacity-0")}
+          className="absolute inset-0 bg-black/50 backdrop-blur-[2px]"
           onClick={() => setOpen(false)}
         />
         <aside
           className={cn(
-            "absolute right-0 top-0 flex h-full w-[85%] max-w-sm flex-col bg-white shadow-2xl transition-transform duration-300",
-            open ? "translate-x-0" : "translate-x-full",
+            "absolute left-0 top-0 flex h-full w-[82%] max-w-xs flex-col bg-white shadow-2xl transition-transform duration-300 ease-out",
+            open ? "translate-x-0" : "-translate-x-full",
           )}
         >
-          <div className="flex items-center justify-between border-b p-4">
-            <Img src="/images/brand/logo-full.jpg" alt="SEKAR SWISS" className="h-12 w-auto mix-blend-multiply" />
-            <button onClick={() => setOpen(false)} className="rounded-full p-2 hover:bg-gray-100" aria-label="Close menu">
+          <div className="flex items-center justify-between border-b border-amber-200/70 bg-[#fff9f7] p-4">
+            <Link href="/" onClick={() => setOpen(false)}>
+              <Img src="/images/brand/logo-full.jpg" alt="SEKAR SWISS" className="h-11 w-auto mix-blend-multiply" />
+            </Link>
+            <button
+              type="button"
+              onClick={() => setOpen(false)}
+              className="rounded-full p-2 text-gray-700 hover:bg-brand-50 hover:text-brand-600"
+              aria-label="Close menu"
+            >
               <X className="h-6 w-6" />
             </button>
           </div>
-          <nav className="flex-1 overflow-y-auto p-3">
+          <nav className="flex-1 space-y-1 overflow-y-auto p-3">
             {LINKS.map((l) => (
               <div key={l.href}>
                 <div className="flex items-center">
                   <Link
                     href={l.href}
+                    onClick={() => setOpen(false)}
                     className={cn(
-                      "flex-1 rounded-xl px-4 py-3 font-medium",
-                      isActive(l.href) ? "bg-brand-50 text-brand-600" : "text-gray-800",
+                      "flex-1 rounded-xl px-4 py-3 text-base font-semibold transition",
+                      isActive(l.href)
+                        ? "bg-brand-600 text-white shadow-sm"
+                        : "text-gray-800 hover:bg-brand-50 hover:text-brand-700",
                     )}
                   >
                     {l.label}
                   </Link>
                   {l.mega && (
                     <button
+                      type="button"
                       onClick={() => setExpanded(expanded === "products" ? null : "products")}
-                      className="rounded-xl p-3 text-gray-600"
+                      className="ml-1 rounded-xl p-3 text-gray-600 hover:bg-brand-50"
                       aria-label="Show categories"
                     >
                       <ChevronDown className={cn("h-5 w-5 transition", expanded === "products" && "rotate-180")} />
@@ -204,12 +226,13 @@ export function HeaderNav({ categories }: { categories: NavCat[] }) {
                   )}
                 </div>
                 {l.mega && expanded === "products" && (
-                  <div className="mb-2 ml-4 border-l-2 border-brand-100 pl-2">
+                  <div className="mb-2 ml-4 mt-1 border-l-2 border-brand-200 pl-2">
                     {categories.map((c) => (
                       <Link
                         key={c.slug}
                         href={`/category/${c.slug}`}
-                        className="flex items-center justify-between rounded-lg px-3 py-2.5 text-sm text-gray-700 hover:bg-brand-50"
+                        onClick={() => setOpen(false)}
+                        className="flex items-center justify-between rounded-lg px-3 py-2 text-sm font-medium text-gray-700 hover:bg-brand-50 hover:text-brand-700"
                       >
                         {c.name} <ChevronRight className="h-4 w-4 text-gray-400" />
                       </Link>
@@ -218,17 +241,26 @@ export function HeaderNav({ categories }: { categories: NavCat[] }) {
                 )}
               </div>
             ))}
-            <Link href="/track" className="block rounded-xl px-4 py-3 font-medium text-gray-800">
+            <Link
+              href="/track"
+              onClick={() => setOpen(false)}
+              className={cn(
+                "block rounded-xl px-4 py-3 text-base font-semibold transition",
+                isActive("/track")
+                  ? "bg-brand-600 text-white shadow-sm"
+                  : "text-gray-800 hover:bg-brand-50 hover:text-brand-700",
+              )}
+            >
               Track Order
             </Link>
           </nav>
-          <div className="border-t p-4">
-            <Link href="/contact" className="btn-primary w-full">
+          <div className="border-t border-gray-100 p-4">
+            <Link href="/contact" onClick={() => setOpen(false)} className="btn-primary w-full">
               Request a Quote
             </Link>
           </div>
         </aside>
       </div>
-    </div>
+    </>
   );
 }
