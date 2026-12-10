@@ -46,7 +46,7 @@ export default async function HomePage() {
       <HeroSlider slides={slides} />
 
       {/* Colourful 3D Feature strip */}
-      <section className="container-x -mt-5 relative z-20 sm:-mt-7">
+      <section className="container-x mt-6 relative z-20 sm:mt-8">
         <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
           {features.map((f, idx) => (
             <Reveal3D key={f.title} delay={idx * 70}>
