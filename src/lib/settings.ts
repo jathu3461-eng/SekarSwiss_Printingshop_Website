@@ -24,7 +24,7 @@ export const DEFAULT_SETTINGS = {
   facebook: "https://www.facebook.com/share/1AXyHFYqr6/",
   instagram: "https://www.instagram.com/sekarswiss",
   youtube: "",
-  tiktok: "",
+  tiktok: "https://www.tiktok.com/@sekar.tamil.print?_r=1&_t=ZS-9C74WACSK0N",
   mapEmbed: "https://www.google.com/maps?q=Route+de+B%C3%A2le+87,+2800+Del%C3%A9mont,+Switzerland&output=embed",
   openingHours: "Mon – Sat: 9:00 AM – 7:00 PM",
   deliveryNote: "Fast Delivery",
@@ -37,7 +37,7 @@ export const DEFAULT_SETTINGS = {
 export type SiteSettings = typeof DEFAULT_SETTINGS;
 export type SettingKey = keyof SiteSettings;
 
-const NON_EMPTY_FALLBACK_KEYS = new Set<string>(["telephone", "facebook", "instagram", "website", "mapEmbed"]);
+const NON_EMPTY_FALLBACK_KEYS = new Set<string>(["telephone", "facebook", "instagram", "tiktok", "website", "mapEmbed"]);
 
 export const getSettings = cache(async (): Promise<SiteSettings> => {
   const rows = await prisma.setting.findMany();

@@ -88,6 +88,13 @@ export async function Footer() {
                 </a>
               </li>
             )}
+            {s.tiktok && (
+              <li>
+                <a href={s.tiktok} target="_blank" rel="noreferrer" className="flex items-center gap-2 hover:text-white hover:underline">
+                  <TiktokIcon className="h-4 w-4 shrink-0 text-amber-300" /> TikTok: @sekar.tamil.print
+                </a>
+              </li>
+            )}
             {s.website && (
               <li>
                 <Link href="/" className="flex items-center gap-2 hover:text-white hover:underline">

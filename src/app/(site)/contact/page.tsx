@@ -4,7 +4,7 @@ import { BankInfoCard } from "@/components/site/BankInfoCard";
 import { QuoteForm } from "@/components/site/QuoteForm";
 import { Reveal3D } from "@/components/ui/Reveal3D";
 import { Tilt3D } from "@/components/ui/Tilt3D";
-import { FacebookIcon, InstagramIcon, WhatsAppIcon } from "@/components/ui/icons";
+import { FacebookIcon, InstagramIcon, TiktokIcon, WhatsAppIcon } from "@/components/ui/icons";
 import { getSettings } from "@/lib/settings";
 import { whatsappLink } from "@/lib/utils";
 
@@ -68,6 +68,12 @@ export default async function ContactPage() {
                     <a href={s.facebook} target="_blank" rel="noreferrer" className="flex items-center gap-3 rounded-xl bg-white/5 px-3 py-2 transition hover:bg-white/15 hover:text-amber-200">
                       <FacebookIcon className="h-5 w-5 shrink-0 text-amber-300" />
                       <span>Facebook: <b className="text-white">sekar offset printers</b></span>
+                    </a>
+                  )}
+                  {s.tiktok && (
+                    <a href={s.tiktok} target="_blank" rel="noreferrer" className="flex items-center gap-3 rounded-xl bg-white/5 px-3 py-2 transition hover:bg-white/15 hover:text-amber-200">
+                      <TiktokIcon className="h-5 w-5 shrink-0 text-amber-300" />
+                      <span>TikTok: <b className="text-white">@sekar.tamil.print</b></span>
                     </a>
                   )}
                   {s.website && (
