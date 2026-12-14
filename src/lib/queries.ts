@@ -43,13 +43,26 @@ export async function getHomeCategories() {
 export async function getFeaturedProducts(limit = 8) {
   const [weddingItems, otherItems] = await Promise.all([
     prisma.product.findMany({
-      where: { published: true, category: { active: true, slug: "wedding-invitation" } },
+      where: {
+        published: true,
+        category: {
+          active: true,
+          OR: [{ slug: { contains: "wedding" } }, { name: { contains: "Wedding" } }],
+        },
+      },
       orderBy: [{ featured: "desc" }, { sortOrder: "asc" }, { createdAt: "desc" }],
       include: productCardInclude,
       take: limit,
     }),
     prisma.product.findMany({
-      where: { published: true, featured: true, category: { active: true, slug: { not: "wedding-invitation" } } },
+      where: {
+        published: true,
+        featured: true,
+        category: {
+          active: true,
+          NOT: { OR: [{ slug: { contains: "wedding" } }, { name: { contains: "Wedding" } }] },
+        },
+      },
       orderBy: [{ sortOrder: "asc" }, { createdAt: "desc" }],
       include: productCardInclude,
       take: limit,

@@ -6,9 +6,13 @@ export const dynamic = "force-dynamic";
 
 export default async function GalleryPage() {
   const rawImages = await prisma.galleryImage.findMany({ orderBy: [{ sortOrder: "asc" }, { createdAt: "desc" }] });
+  const isWeddingInvitation = (img: { caption: string; url: string }) => {
+    const cap = img.caption.toLowerCase();
+    return img.url.toLowerCase().includes("/images/wedding/") || cap.startsWith("wedding invitation");
+  };
   const images = [...rawImages].sort((a, b) => {
-    const aW = a.caption.toLowerCase().includes("wedding") || a.url.includes("/wedding/") ? 0 : 1;
-    const bW = b.caption.toLowerCase().includes("wedding") || b.url.includes("/wedding/") ? 0 : 1;
+    const aW = isWeddingInvitation(a) ? 0 : 1;
+    const bW = isWeddingInvitation(b) ? 0 : 1;
     return aW - bW;
   });
 
