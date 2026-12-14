@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ShoppingCart, Zap } from "lucide-react";
 import type { ProductCardData } from "@/lib/queries";
-import { isOrderable, priceLabel, whatsappLink } from "@/lib/utils";
+import { isOrderable, whatsappLink } from "@/lib/utils";
 import { BUY_NOW_KEY, useCart } from "./CartProvider";
 import { useSettings } from "./SettingsProvider";
 import { Img } from "@/components/ui/Img";
@@ -97,10 +97,6 @@ export function ProductCard({ product }: { product: ProductCardData }) {
           <Link href={`/product/${product.slug}`} className="mt-1 line-clamp-2 font-semibold text-gray-900 hover:text-brand-600">
             {product.name}
           </Link>
-          <div className="mt-2 inline-flex w-fit items-baseline gap-1.5 rounded-lg bg-brand-50 px-2.5 py-1">
-            <span className="text-sm font-extrabold text-brand-700">{priceLabel(product, s.currency)}</span>
-            {product.priceType !== "REQUEST" && <span className="text-[11px] text-gray-500">{product.priceUnit}</span>}
-          </div>
 
           <div className="mt-auto grid grid-cols-2 gap-1.5 pt-3">
             <button onClick={addToCart} disabled={!orderable} className="btn-outline btn-sm px-2">

@@ -3,8 +3,7 @@
 import { Suspense, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { CheckCircle2, Search } from "lucide-react";
-import { useSettings } from "@/components/site/SettingsProvider";
-import { ORDER_STATUSES, formatDate, formatPrice, statusInfo } from "@/lib/utils";
+import { ORDER_STATUSES, formatDate, statusInfo } from "@/lib/utils";
 
 type TrackResult = {
   orderNo: string;
@@ -19,7 +18,6 @@ type TrackResult = {
 
 function TrackContent() {
   const sp = useSearchParams();
-  const s = useSettings();
   const [orderNo, setOrderNo] = useState(sp.get("order") || "");
   const [phone, setPhone] = useState("");
   const [loading, setLoading] = useState(false);
@@ -98,7 +96,7 @@ function TrackContent() {
             )}
 
             <div>
-              <h2 className="font-semibold text-gray-900">Items ({formatPrice(data.estTotal, s.currency)} est.)</h2>
+              <h2 className="font-semibold text-gray-900">Items Ordered</h2>
               <ul className="mt-2 space-y-1 text-sm text-gray-600">
                 {data.items.map((i) => (
                   <li key={i.id}>• {i.nameSnapshot} × <b>{i.qty}</b> {i.options ? `(${i.options})` : ""}</li>

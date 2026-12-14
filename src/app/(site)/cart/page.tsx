@@ -2,14 +2,14 @@
 
 import Link from "next/link";
 import { ArrowRight, Minus, Plus, ShoppingBag, Trash2 } from "lucide-react";
-import { lineTotal, useCart } from "@/components/site/CartProvider";
+import { useCart } from "@/components/site/CartProvider";
 import { useSettings } from "@/components/site/SettingsProvider";
 import { Img } from "@/components/ui/Img";
-import { formatPrice, priceLabel } from "@/lib/utils";
 
 export default function CartPage() {
-  const { items, ready, total, update, remove, clear } = useCart();
+  const { items, ready, update, remove, clear } = useCart();
   const s = useSettings();
+  const totalQty = items.reduce((n, i) => n + i.qty, 0);
 
   if (!ready) return <div className="container-x py-16 text-center text-gray-500">Loading cart…</div>;
 
@@ -48,9 +48,6 @@ export default function CartPage() {
                   {item.name}
                 </Link>
                 {item.options && <p className="mt-0.5 text-xs text-gray-600">{item.options}</p>}
-                <p className="mt-1 text-sm font-semibold text-brand-600">
-                  {priceLabel(item, s.currency)} <span className="text-xs font-normal text-gray-500">{item.priceUnit}</span>
-                </p>
               </div>
 
               <div className="flex items-center justify-between gap-4 sm:justify-end">
@@ -79,10 +76,7 @@ export default function CartPage() {
                 </div>
 
                 <div className="text-right">
-                  <p className="text-sm font-bold text-gray-900">
-                    {item.priceType === "REQUEST" ? "On request" : formatPrice(lineTotal(item), s.currency)}
-                  </p>
-                  <button onClick={() => remove(item.key)} className="mt-1 inline-flex items-center gap-1 text-xs text-red-600 hover:underline">
+                  <button onClick={() => remove(item.key)} className="inline-flex items-center gap-1 text-xs text-red-600 hover:underline">
                     <Trash2 className="h-3.5 w-3.5" /> Remove
                   </button>
                 </div>
@@ -100,8 +94,8 @@ export default function CartPage() {
                 <span className="font-semibold">{items.length}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-gray-600">Estimated Total</span>
-                <span className="text-lg font-extrabold text-brand-600">{formatPrice(total, s.currency)}</span>
+                <span className="text-gray-600">Total Quantity</span>
+                <span className="text-base font-extrabold text-brand-600">{totalQty}</span>
               </div>
             </div>
             <p className="mt-3 text-xs text-gray-500">{s.orderNote}</p>

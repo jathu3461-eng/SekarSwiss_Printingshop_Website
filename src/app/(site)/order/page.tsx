@@ -5,10 +5,9 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
 import { Send, ShoppingBag } from "lucide-react";
 import { BankInfoCard } from "@/components/site/BankInfoCard";
-import { BUY_NOW_KEY, lineTotal, useCart, type CartItem } from "@/components/site/CartProvider";
+import { BUY_NOW_KEY, useCart, type CartItem } from "@/components/site/CartProvider";
 import { useSettings } from "@/components/site/SettingsProvider";
 import { Img } from "@/components/ui/Img";
-import { formatPrice } from "@/lib/utils";
 
 function OrderFormContent() {
   const router = useRouter();
@@ -36,7 +35,7 @@ function OrderFormContent() {
   }, [isDirect]);
 
   const orderItems = isDirect && directItems.length ? directItems : cartItems;
-  const estTotal = orderItems.reduce((n, i) => n + lineTotal(i), 0);
+  const totalQty = orderItems.reduce((n, i) => n + i.qty, 0);
 
   if (!ready) return <div className="container-x py-16 text-center text-gray-500">Loading…</div>;
 
@@ -196,15 +195,12 @@ function OrderFormContent() {
                       {i.code} · Qty: <b>{i.qty}</b> {i.options ? `· ${i.options}` : ""}
                     </p>
                   </div>
-                  <p className="text-sm font-bold text-brand-600">
-                    {i.priceType === "REQUEST" ? "On request" : formatPrice(lineTotal(i), s.currency)}
-                  </p>
                 </div>
               ))}
             </div>
-            <div className="mt-4 flex justify-between border-t border-gray-100 pt-4">
-              <span className="font-semibold text-gray-700">Estimated Total</span>
-              <span className="text-xl font-extrabold text-brand-600">{formatPrice(estTotal, s.currency)}</span>
+            <div className="mt-4 flex justify-between border-t border-gray-100 pt-4 text-sm">
+              <span className="font-semibold text-gray-700">Total Quantity</span>
+              <span className="font-extrabold text-brand-600">{totalQty}</span>
             </div>
             <p className="mt-2 text-xs text-gray-500">{s.orderNote}</p>
           </div>

@@ -5,7 +5,7 @@ import { BankInfoCard } from "@/components/site/BankInfoCard";
 import { WhatsAppIcon } from "@/components/ui/icons";
 import { prisma } from "@/lib/db";
 import { getSettings } from "@/lib/settings";
-import { formatDate, formatPrice, whatsappLink } from "@/lib/utils";
+import { formatDate, whatsappLink } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
 
@@ -46,15 +46,9 @@ export default async function OrderSuccessPage({ params }: { params: Promise<{ o
                   <p className="font-medium text-gray-900">{i.nameSnapshot}</p>
                   <p className="text-xs text-gray-500">Qty: {i.qty} {i.options ? `· ${i.options}` : ""}</p>
                 </div>
-                <span className="font-semibold">
-                  {i.priceType === "REQUEST" ? "On request" : formatPrice(i.priceSnapshot * i.qty, s.currency)}
-                </span>
+                <span className="font-semibold text-brand-600">× {i.qty}</span>
               </div>
             ))}
-          </div>
-          <div className="mt-3 flex justify-between text-base font-bold">
-            <span>Estimated Total</span>
-            <span className="text-brand-600">{formatPrice(order.estTotal, s.currency)}</span>
           </div>
         </div>
 

@@ -8,39 +8,54 @@ export const productCardInclude = {
   subcategory: { select: { name: true, slug: true } },
 };
 
+function prioritizeWedding<T extends { slug: string; name: string }>(list: T[]): T[] {
+  return [...list].sort((a, b) => {
+    const aW = a.slug === "wedding-invitation" || a.name.toLowerCase().includes("wedding") ? 0 : 1;
+    const bW = b.slug === "wedding-invitation" || b.name.toLowerCase().includes("wedding") ? 0 : 1;
+    return aW - bW;
+  });
+}
+
 export async function getNavCategories() {
-  return prisma.category.findMany({
+  const cats = await prisma.category.findMany({
     where: { active: true },
     orderBy: [{ sortOrder: "asc" }, { name: "asc" }],
     include: {
       subcategories: { where: { active: true }, orderBy: [{ sortOrder: "asc" }, { name: "asc" }] },
     },
   });
+  return prioritizeWedding(cats);
 }
 
 export async function getHomeCategories() {
   const cats = await prisma.category.findMany({
     where: { active: true, showOnHome: true },
     orderBy: [{ sortOrder: "asc" }, { name: "asc" }],
-    include: { products: { where: { published: true }, select: { price: true, priceType: true } } },
+    include: { products: { where: { published: true }, select: { id: true } } },
   });
-  return cats.map((c) => {
-    const priced = c.products.filter((p) => p.priceType !== "REQUEST" && p.price > 0);
-    return {
-      ...c,
-      productCount: c.products.length,
-      minPrice: priced.length ? Math.min(...priced.map((p) => p.price)) : null,
-    };
-  });
+  return prioritizeWedding(cats).map((c) => ({
+    ...c,
+    productCount: c.products.length,
+    minPrice: null as number | null,
+  }));
 }
 
 export async function getFeaturedProducts(limit = 8) {
-  return prisma.product.findMany({
-    where: { published: true, featured: true, category: { active: true } },
-    orderBy: [{ sortOrder: "asc" }, { createdAt: "desc" }],
-    include: productCardInclude,
-    take: limit,
-  });
+  const [weddingItems, otherItems] = await Promise.all([
+    prisma.product.findMany({
+      where: { published: true, category: { active: true, slug: "wedding-invitation" } },
+      orderBy: [{ featured: "desc" }, { sortOrder: "asc" }, { createdAt: "desc" }],
+      include: productCardInclude,
+      take: limit,
+    }),
+    prisma.product.findMany({
+      where: { published: true, featured: true, category: { active: true, slug: { not: "wedding-invitation" } } },
+      orderBy: [{ sortOrder: "asc" }, { createdAt: "desc" }],
+      include: productCardInclude,
+      take: limit,
+    }),
+  ]);
+  return [...weddingItems, ...otherItems].slice(0, limit);
 }
 
 export async function getLatestProducts(limit = 8) {

@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { Check, Minus, Plus, ShoppingCart, Zap } from "lucide-react";
 import { BUY_NOW_KEY, useCart } from "./CartProvider";
 import { useSettings } from "./SettingsProvider";
-import { formatPrice, parseOptions, priceLabel, whatsappLink } from "@/lib/utils";
+import { parseOptions, whatsappLink } from "@/lib/utils";
 import { WhatsAppIcon } from "@/components/ui/icons";
 
 type Props = {
@@ -69,11 +69,6 @@ export function ProductDetailClient({ product, orderable }: Props) {
 
   return (
     <div className="space-y-5">
-      <div className="flex flex-wrap items-baseline gap-3">
-        <span className="text-3xl font-extrabold text-brand-600">{priceLabel(product, s.currency)}</span>
-        {product.priceType !== "REQUEST" && <span className="text-sm text-gray-500">{product.priceUnit}</span>}
-      </div>
-
       <div className="flex flex-wrap items-center gap-2">
         {orderable ? (
           <span className="badge bg-green-100 text-green-700">
@@ -138,12 +133,6 @@ export function ProductDetailClient({ product, orderable }: Props) {
               <Plus className="h-4 w-4" />
             </button>
           </div>
-          {product.priceType !== "REQUEST" && (
-            <div className="text-sm text-gray-600">
-              Est. total:{" "}
-              <span className="font-bold text-gray-900">{formatPrice(product.price * qty, s.currency)}</span>
-            </div>
-          )}
         </div>
       </div>
 

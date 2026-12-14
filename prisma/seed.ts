@@ -1404,7 +1404,7 @@ async function seedWeddingInvitations() {
         slug: "wedding-invitation",
         description: "Luxury Tamil & English wedding & reception invitation cards with laser-cut, gold foil and matching envelopes.",
         image: "/images/wedding/wd-12.jpg",
-        sortOrder: 10,
+        sortOrder: 0,
         active: true,
         showOnHome: true,
       },
@@ -1413,7 +1413,7 @@ async function seedWeddingInvitations() {
     const updateData: { active: boolean; showOnHome: boolean; sortOrder: number; image?: string } = {
       active: true,
       showOnHome: true,
-      sortOrder: 10,
+      sortOrder: 0,
     };
     if (!wdCat.image || wdCat.image.includes("placeholder") || wdCat.image.includes("/images/seed/")) {
       updateData.image = "/images/wedding/wd-12.jpg";

@@ -10,7 +10,6 @@ import { Tilt3D } from "@/components/ui/Tilt3D";
 import { prisma } from "@/lib/db";
 import { getActiveOffers, getFeaturedProducts, getHomeCategories } from "@/lib/queries";
 import { getSettings } from "@/lib/settings";
-import { formatPrice } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
 
@@ -92,11 +91,7 @@ export default async function HomePage() {
                       {c.name}
                     </h3>
                     <p className="mt-0.5 text-xs text-gray-500">
-                      {c.minPrice !== null ? (
-                        <>From <span className="font-bold text-brand-600">{formatPrice(c.minPrice, s.currency)}</span></>
-                      ) : (
-                        `${c.productCount} designs`
-                      )}
+                      {c.productCount} {c.productCount === 1 ? "design" : "designs"}
                     </p>
                     <span className="btn-primary btn-sm mt-auto pt-0 w-full mt-3">
                       View Details <ArrowRight className="h-3.5 w-3.5" />
